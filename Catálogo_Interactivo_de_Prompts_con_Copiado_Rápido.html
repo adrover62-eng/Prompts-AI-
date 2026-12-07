@@ -1,0 +1,2635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Catálogo Interactivo de Prompts y Comandos IA</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --accent-bar: 3px solid var(--primary);
+      --success-bar: 3px solid var(--tertiary);
+
+      /* 3. Shared tokens */
+      --positive: #198038;
+      --warning: #8e6a00;
+      --focus: #0f62fe;
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.18;
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface);
+    }
+    .headline strong {
+      font-weight: 600;
+    }
+
+    .masthead-desc {
+      margin: 0;
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    /* KPI tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .kpi-tile.is-primary-tile {
+      border-bottom: var(--indicator);
+    }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.875rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-caption {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Filter & Search Bar */
+    .controls-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: var(--space-sm);
+      color: var(--on-surface-variant);
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .carbon-input,
+    .carbon-select {
+      width: 100%;
+      height: 44px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .carbon-input.has-icon {
+      padding-left: 2.25rem;
+      padding-right: 2.25rem;
+    }
+
+    .carbon-select {
+      padding-right: 2.25rem;
+      cursor: pointer;
+    }
+
+    .carbon-input:focus,
+    .carbon-select:focus {
+      border-bottom-color: var(--primary);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: var(--space-xs);
+      background: transparent;
+      border: 0;
+      min-width: 36px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--on-surface-variant);
+    }
+    .clear-search-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+
+    /* Buttons (Carbon square corners) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-align: left;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary.is-copied {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-secondary.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-ghost {
+      background: var(--background);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container-high);
+    }
+
+    .btn-icon-only {
+      min-width: 36px;
+      min-height: 36px;
+      padding: var(--space-xs);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-icon-only:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn-icon-only.is-fav {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Category Tabs */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      border-bottom: var(--rule);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+      background: var(--background);
+    }
+    .tab-count {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Subcategory Filter Row */
+    .subcat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .chip-btn {
+      background: var(--surface-container);
+      border: 0;
+      border-radius: var(--rounded-full);
+      min-height: 32px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .chip-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .chip-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    /* Special Context Banners (Prompt Base, Watermark Full Flow) */
+    .context-strip {
+      background: var(--surface-container);
+      border-left: var(--accent-bar);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .context-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .context-title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .context-code {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      min-height: 44px;
+    }
+
+    .toggle-switch input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Combiner Workbench */
+    .combiner-panel {
+      background: var(--surface-container);
+      border-left: var(--accent-bar);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .combiner-panel[hidden] {
+      display: none;
+    }
+
+    .combiner-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: var(--space-md);
+    }
+
+    .combiner-list {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    .combiner-item {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-xs) var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .combiner-item-title {
+      font-size: 0.875rem;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .combiner-textarea {
+      width: 100%;
+      min-height: 140px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    /* Section Groups & Results Header */
+    .results-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .section-block {
+      display: grid;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Adaptive Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .card-grid.is-compact {
+      grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .prompt-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      container-type: inline-size;
+    }
+
+    .prompt-card.is-selected-combine {
+      border-left: var(--indicator);
+    }
+
+    .card-top {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .card-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .tag-pill.is-slash {
+      font-family: var(--font-label);
+      font-weight: 600;
+    }
+
+    .card-title {
+      font-family: var(--font-headline);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+
+    .card-purpose {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    .card-prompt-box {
+      background: var(--background);
+      border-left: 2px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .card-prompt-box.is-long {
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .var-token {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      padding: 1px 4px;
+      font-weight: 500;
+    }
+
+    /* Inline variable customizer inside card */
+    .vars-drawer {
+      background: var(--surface-container-high);
+      padding: var(--space-sm);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .vars-drawer[hidden] {
+      display: none;
+    }
+
+    .var-field {
+      display: grid;
+      gap: 2px;
+    }
+    .var-field label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+    .var-field input {
+      height: 36px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-sm);
+      font-size: 0.875rem;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: var(--rule);
+    }
+
+    .card-actions-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .ready-badge {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+
+    .combiner-controls-sub {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+
+    .label-spaced {
+      margin-top: var(--space-xs);
+    }
+
+    .subcat-label {
+      margin-right: var(--space-xs);
+    }
+
+    .toast-icon {
+      color: var(--tertiary);
+      flex-shrink: 0;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface-container);
+      padding: var(--space-2xl) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: start;
+    }
+    .empty-state h3 {
+      margin: 0;
+      font-size: var(--headline-size);
+      font-weight: 600;
+    }
+    .empty-state p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 55ch;
+    }
+
+    /* Toast notification (Carbon notification strip) */
+    .toast {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      z-index: 50;
+      background: var(--surface-container);
+      border-left: var(--success-bar);
+      box-shadow: var(--shadow-2);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 260px;
+      max-width: 420px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .toast-text {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    /* Footer attribution */
+    .site-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .controls-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .combiner-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .controls-row {
+        grid-template-columns: 1fr;
+      }
+      .toast {
+        left: var(--space-md);
+        right: var(--space-md);
+        bottom: var(--space-md);
+        max-width: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header / Masthead -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div>
+          <div class="mono-label">Catálogo Interactivo · Referencia de Prompts y Comandos IA</div>
+          <h1 class="headline">Biblioteca maestra de <strong>prompts y comandos IA</strong></h1>
+        </div>
+        <div class="toggle-row">
+          <button type="button" class="btn btn-secondary" id="btn-toggle-combiner" onclick="toggleCombinerPanel()">
+            <i data-lucide="layers" aria-hidden="true"></i>
+            <span>Combinador (<span id="combiner-badge-count">0</span>)</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-only-favorites" onclick="toggleFavoritesOnly()">
+            <i data-lucide="bookmark" aria-hidden="true"></i>
+            <span>Favoritos (<span id="fav-badge-count">0</span>)</span>
+          </button>
+        </div>
+      </div>
+      <p class="masthead-desc">
+        Explora, personaliza variables y copia en un clic la colección completa: edición fotográfica en Gemini, 30 escenas para fotos en pareja, limpieza de marcas de agua en ChatGPT, vídeo cinematográfico, sistemas visuales UI/UX pastel, el pack de 25 prompts esenciales y comandos rápidos slash (/).
+      </p>
+
+      <!-- KPI Strip -->
+      <div class="kpi-grid" aria-label="Resumen del catálogo">
+        <div class="kpi-tile is-primary-tile">
+          <span class="mono-label">Total catálogo</span>
+          <span class="kpi-value" id="kpi-total">0</span>
+          <span class="kpi-caption">Prompts, comandos y flujos</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Prompts completos</span>
+          <span class="kpi-value" id="kpi-prompts">0</span>
+          <span class="kpi-caption">Foto, vídeo, UI/UX y uso diario</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Comandos Slash (/)</span>
+          <span class="kpi-value" id="kpi-slash">0</span>
+          <span class="kpi-caption">Texto, análisis, tutoría e imagen</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="mono-label">Mostrando ahora</span>
+          <span class="kpi-value" id="kpi-visible">0</span>
+          <span class="kpi-caption" id="kpi-filter-note">Sin filtros activos</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Search & Filter Toolbar -->
+    <section class="controls-panel" aria-label="Búsqueda y filtros">
+      <div class="controls-row">
+        <div class="field-group">
+          <label class="field-label" for="search-input">Buscador en tiempo real (título, comando /slash, escena o texto)</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">
+              <i data-lucide="search"></i>
+            </span>
+            <input
+              id="search-input"
+              class="carbon-input has-icon"
+              type="text"
+              placeholder="Ej. /noir, boda, LinkedIn, 4K, pastel, presupuesto…"
+              oninput="handleSearchInput(this.value)"
+            >
+            <button type="button" class="clear-search-btn" id="btn-clear-search" onclick="clearSearch()" title="Limpiar búsqueda" aria-label="Limpiar búsqueda" hidden>
+              <i data-lucide="x" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="type-select">Filtrar por tipo</label>
+          <select id="type-select" class="carbon-select" onchange="handleTypeChange(this.value)">
+            <option value="all">Todos los tipos</option>
+            <option value="prompt">Prompts completos</option>
+            <option value="couple">Comandos fotos en pareja</option>
+            <option value="slash">Comandos rápidos Slash (/)</option>
+            <option value="workflow">Flujos combinados</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-ghost" onclick="resetAllFilters()">
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          <span>Restablecer</span>
+        </button>
+      </div>
+
+      <!-- Category Tabs -->
+      <nav class="tabs-bar" aria-label="Categorías principales" id="category-tabs"></nav>
+
+      <!-- Subcategory Filter Chips -->
+      <div class="subcat-bar" id="subcategory-chips" aria-label="Subcategorías"></div>
+    </section>
+
+    <!-- Interactive Combiner Workbench (Collapsible) -->
+    <section class="combiner-panel" id="combiner-panel" aria-label="Mesa de combinación de prompts" hidden>
+      <div class="context-header">
+        <div>
+          <span class="mono-label">Mesa de combinación automática</span>
+          <h2 class="context-title">Encadena prompts y comandos slash (/) en un bloque único</h2>
+        </div>
+        <div class="toggle-row">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="clearCombiner()">Vaciar lista</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="exportCombinedText()">
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Exportar .txt</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-combined" onclick="copyCombinedPrompt()">
+            <i data-lucide="copy" aria-hidden="true"></i>
+            <span>Copiar combinación</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="combiner-grid">
+        <div class="field-group">
+          <span class="field-label">Elementos seleccionados (<span id="combiner-count-inner">0</span>)</span>
+          <div class="combiner-list" id="combiner-list"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="combiner-controls-sub">
+            <div class="field-group">
+              <label class="field-label" for="combiner-sep">Separador entre bloques</label>
+              <select id="combiner-sep" class="carbon-select" onchange="handleCombinerOptionChange()">
+                <option value="double">Salto de línea doble</option>
+                <option value="divider">Línea divisoria (---)</option>
+                <option value="space">Espacio simple</option>
+                <option value="slash">Encadenado slash (/a/b)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="combiner-context">Contexto adicional (opcional)</label>
+              <input id="combiner-context" class="carbon-input" type="text" placeholder="Ej. Para informe trimestral…" oninput="handleCombinerOptionChange()">
+            </div>
+          </div>
+
+          <label class="field-label label-spaced" for="combiner-preview">Vista previa lista para copiar</label>
+          <textarea id="combiner-preview" class="combiner-textarea" placeholder="Haz clic en '+ Combinar' en cualquier tarjeta del catálogo para armar tu flujo aquí."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contextual Banner: Couple Prompt Base -->
+    <section class="context-strip" id="couple-base-banner" hidden>
+      <div class="context-header">
+        <div>
+          <span class="mono-label">Plantilla obligatoria · Fotos en pareja</span>
+          <h2 class="context-title">Prompt Base para mantener rostros, pelo y rasgos exactos (9:16)</h2>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle-switch" for="toggle-couple-base">
+            <input type="checkbox" id="toggle-couple-base" onchange="toggleCoupleAutoBase(this.checked)">
+            <span>Combinación automática al copiar cada escena</span>
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-copy-couple-base" onclick="copyCoupleBase(this)">
+            <i data-lucide="copy" aria-hidden="true"></i>
+            <span>Copiar Prompt Base</span>
+          </button>
+        </div>
+      </div>
+      <div class="context-code" id="couple-base-text"></div>
+    </section>
+
+    <!-- Contextual Banner: Watermark 3-Step Full Flow -->
+    <section class="context-strip" id="watermark-flow-banner" hidden>
+      <div class="context-header">
+        <div>
+          <span class="mono-label">Flujo secuencial completo · ChatGPT</span>
+          <h2 class="context-title">Flujo de 3 pasos para eliminar marcas de agua y limpiar interferencias</h2>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-copy-watermark-all" onclick="copyWatermarkFullFlow(this)">
+          <i data-lucide="copy" aria-hidden="true"></i>
+          <span>Copiar flujo completo (3 pasos)</span>
+        </button>
+      </div>
+      <p class="card-purpose">
+        Ejecuta los pasos en orden dentro del mismo chat: primero protección de integridad visual, luego escalado a 4K y finalmente generación nítida sin interferencias.
+      </p>
+    </section>
+
+    <!-- Main Catalog Container -->
+    <main id="catalog-container" aria-live="polite"></main>
+
+    <!-- Footer / Sources -->
+    <footer class="site-footer">
+      <div class="mono-label">Fuentes documentales del catálogo</div>
+      <div>
+        Compilado a partir de las guías: <em>30 Comandos de ChatGPT para Fotos en Pareja</em>, <em>6 Prompts de Gemini para Editar Tus Fotos</em>, <em>Flujo de 3 Pasos para Eliminar Marcas de Agua en ChatGPT</em>, <em>Prompts de Diseño Visual Pastel</em>, <em>Pack 25 Prompts Esenciales</em> y el <em>Catálogo Interactivo de Prompts, Comandos Slash (/) y Flujos de Trabajo</em>.
+      </div>
+    </footer>
+  </div>
+
+  <!-- Carbon Notification Toast -->
+  <div class="toast" id="copy-toast" role="status" aria-live="polite">
+    <i data-lucide="check-circle-2" aria-hidden="true" class="toast-icon"></i>
+    <span class="toast-text" id="copy-toast-text">¡Copiado al portapapeles!</span>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & FULL CATALOG DATASET (100% Grounded in Sources)
+    // =========================================================================
+    const COUPLE_PROMPT_BASE = `Usa las dos fotos adjuntas: la persona de la primera y la de la segunda. Mantén sus caras, su pelo y sus rasgos exactamente iguales. Crea una foto realista en vertical 9:16 de los dos como pareja. [PEGA AQUÍ LA ESCENA DEL COMANDO] Aspecto de foto real, piel natural con textura, sin retoque. Sin texto ni marcas de agua.`;
+
+    const CATEGORIES = [
+      { id: `all`, label: `Todas` },
+      { id: `pareja`, label: `Fotos en Pareja` },
+      { id: `gemini-foto`, label: `Gemini Fotografía` },
+      { id: `marcas-agua`, label: `Marcas de Agua` },
+      { id: `video`, label: `Vídeo Cine` },
+      { id: `pastel-ui`, label: `Diseño Pastel UI/UX` },
+      { id: `pack-25`, label: `Pack 25 Diario` },
+      { id: `texto-analisis`, label: `Texto y Análisis` },
+      { id: `aprendizaje-visual`, label: `Aprendizaje y Visual` },
+      { id: `slash-flujos`, label: `Slash Imagen y Flujos` }
+    ];
+
+    const CATALOG_ITEMS = [
+      // --- 1. 30 COMANDOS DE FOTOS EN PAREJA ---
+      {
+        id: `couple-01`, code: `01`, category: `pareja`, subcat: `Románticas`, type: `couple`, slash: `/deep eye love`,
+        title: `Frente a frente, mirándoos a los ojos`,
+        prompt: `Plano medio corto. Están muy cerca, frente a frente, mirándose a los ojos con una sonrisa suave. Ella tiene una mano en la nuca de él; él la rodea por la cintura. Interior de noche, luz cálida de lámparas y bombillas desenfocadas al fondo.`
+      },
+      {
+        id: `couple-02`, code: `02`, category: `pareja`, subcat: `Románticas`, type: `couple`, slash: `/nose to nose`,
+        title: `Nariz con nariz, a un segundo del beso`,
+        prompt: `Primer plano de perfil. Sus narices se tocan, ojos cerrados, sonriendo. Las manos de ella sujetan la cara de él. Fondo oscuro y liso, una sola luz lateral suave que dibuja los perfiles.`
+      },
+      {
+        id: `couple-03`, code: `03`, category: `pareja`, subcat: `Románticas`, type: `couple`, slash: `/forehead kiss`,
+        title: `Un beso en la frente`,
+        prompt: `Plano medio. Él le da un beso en la frente mientras le sujeta la cabeza con una mano; ella cierra los ojos y sonríe, apoyada en su pecho. Fondo oscuro de interior, luz fría y suave desde un lado.`
+      },
+      {
+        id: `couple-04`, code: `04`, category: `pareja`, subcat: `Románticas`, type: `couple`, slash: `/tight hug`,
+        title: `Un abrazo de los de verdad`,
+        prompt: `Plano medio corto. Se abrazan fuerte: él la rodea con los dos brazos y apoya la mejilla en su cabeza; ella, con los ojos cerrados y una sonrisa, apoya la cara en su pecho. Salón de casa desenfocado, luz cálida de tarde por la ventana.`
+      },
+      {
+        id: `couple-05`, code: `05`, category: `pareja`, subcat: `Románticas`, type: `couple`, slash: `/sunset dance`,
+        title: `Bailando al atardecer`,
+        prompt: `Plano de tres cuartos. Bailan en una azotea al atardecer: él la hace girar con una mano en alto y ella ríe, con el pelo en movimiento. Sol bajo detrás, contraluz dorado, tejados desenfocados.`
+      },
+      {
+        id: `couple-06`, code: `06`, category: `pareja`, subcat: `Románticas`, type: `couple`, slash: `/kitchen slow dance`,
+        title: `Bailando lento en la cocina`,
+        prompt: `Plano medio. Bailan despacio y descalzos en la cocina de casa, abrazados, ella con la cabeza en su hombro. Luz tenue y cálida de una lámpara, dos copas en la encimera al fondo.`
+      },
+      {
+        id: `couple-07`, code: `07`, category: `pareja`, subcat: `Escapadas`, type: `couple`, slash: `/beach walk`,
+        title: `Paseo por la orilla de la mano`,
+        prompt: `Plano general. Caminan de la mano por la orilla de una playa vacía, descalzos, mirándose y riendo. Luz dorada de última hora, olas suaves y huellas en la arena mojada.`
+      },
+      {
+        id: `couple-08`, code: `08`, category: `pareja`, subcat: `Escapadas`, type: `couple`, slash: `/mountain view`,
+        title: `En lo alto de un mirador`,
+        prompt: `Plano de espaldas en tres cuartos. Sentados juntos en una roca de un mirador de montaña, ella apoyada en su hombro, mirando un valle con niebla baja al amanecer.`
+      },
+      {
+        id: `couple-09`, code: `09`, category: `pareja`, subcat: `Escapadas`, type: `couple`, slash: `/paris night`,
+        title: `Noche en París`,
+        prompt: `Plano medio. Abrazados en un puente de París de noche, con las luces de la ciudad y la torre Eiffel desenfocadas al fondo. Abrigos, bufandas y vaho en el aire.`
+      },
+      {
+        id: `couple-10`, code: `10`, category: `pareja`, subcat: `Escapadas`, type: `couple`, slash: `/road trip`,
+        title: `De viaje en un descapotable`,
+        prompt: `Plano medio desde el capó. Van en un descapotable clásico por una carretera de costa; él conduce sonriendo y ella levanta los brazos al viento. Sol de mediodía, mar al fondo.`
+      },
+      {
+        id: `couple-11`, code: `11`, category: `pareja`, subcat: `Escapadas`, type: `couple`, slash: `/snow cabin`,
+        title: `Cabaña en la nieve`,
+        prompt: `Plano medio. En el porche de una cabaña de madera con nieve alrededor, envueltos en la misma manta, con dos tazas humeantes. Luz azul de atardecer y ventanas cálidas detrás.`
+      },
+      {
+        id: `couple-12`, code: `12`, category: `pareja`, subcat: `Escapadas`, type: `couple`, slash: `/italian street`,
+        title: `Callejuela italiana en vespa`,
+        prompt: `Plano de tres cuartos. Subidos en una vespa clásica parada en una callejuela italiana de fachadas ocres; ella lo abraza por detrás y los dos miran a cámara riendo.`
+      },
+      {
+        id: `couple-13`, code: `13`, category: `pareja`, subcat: `Estudio y editorial`, type: `couple`, slash: `/studio portrait`,
+        title: `Retrato de estudio en blanco y negro`,
+        prompt: `Retrato de estudio en blanco y negro, plano medio corto. Ella apoyada en el hombro de él, los dos mirando a cámara con expresión serena. Fondo gris liso, luz suave lateral, contraste elegante.`
+      },
+      {
+        id: `couple-14`, code: `14`, category: `pareja`, subcat: `Estudio y editorial`, type: `couple`, slash: `/magazine cover`,
+        title: `Portada de revista`,
+        prompt: `Fotografía editorial de moda, cuerpo entero. Vestidos de gala (traje oscuro y vestido largo), de pie y muy juntos, con mirada segura a cámara. Fondo de estudio beige, luz de flash suave. Sin texto ni titulares.`
+      },
+      {
+        id: `couple-15`, code: `15`, category: `pareja`, subcat: `Estudio y editorial`, type: `couple`, slash: `/polaroid`,
+        title: `Una polaroid espontánea`,
+        prompt: `Foto estilo polaroid con marco blanco, flash directo y colores algo lavados. Selfi espontáneo riendo a carcajadas, cabezas juntas, en una fiesta en casa.`
+      },
+      {
+        id: `couple-16`, code: `16`, category: `pareja`, subcat: `Estudio y editorial`, type: `couple`, slash: `/photobooth`,
+        title: `Tira de fotomatón`,
+        prompt: `Tira vertical de fotomatón con cuatro fotos en blanco y negro: sonriendo, haciendo muecas, él dándole un beso en la mejilla y los dos riendo. Fondo de cortina.`
+      },
+      {
+        id: `couple-17`, code: `17`, category: `pareja`, subcat: `Estudio y editorial`, type: `couple`, slash: `/golden hour`,
+        title: `Retrato a contraluz`,
+        prompt: `Retrato a contraluz en un campo de trigo a la hora dorada, plano medio. Ella lo abraza por la espalda y apoya la barbilla en su hombro. Destellos de sol entre los dos, tonos cálidos.`
+      },
+      {
+        id: `couple-18`, code: `18`, category: `pareja`, subcat: `Estudio y editorial`, type: `couple`, slash: `/rainy window`,
+        title: `Tras un cristal con lluvia`,
+        prompt: `Plano medio a través de la ventana de una cafetería con gotas de lluvia en el cristal. Sentados dentro, cogidos de la mano sobre la mesa, mirándose. Reflejos de luces de la calle.`
+      },
+      {
+        id: `couple-19`, code: `19`, category: `pareja`, subcat: `Estilo cine`, type: `couple`, slash: `/movie poster`,
+        title: `Cartel de película romántica`,
+        prompt: `Imagen con estética de cartel de cine romántico, vertical. Ellos en primer término, espalda con espalda y mirándose de reojo, con una ciudad al atardecer detrás. Colores de cine, sin ningún texto.`
+      },
+      {
+        id: `couple-20`, code: `20`, category: `pareja`, subcat: `Estilo cine`, type: `couple`, slash: `/90s romcom`,
+        title: `Comedia romántica de los 90`,
+        prompt: `Fotograma de comedia romántica de los años 90, grano de película y colores cálidos. Caminan por una calle de Nueva York en otoño, él con dos cafés y ella riendo, hojas en el suelo.`
+      },
+      {
+        id: `couple-21`, code: `21`, category: `pareja`, subcat: `Estilo cine`, type: `couple`, slash: `/rain kiss`,
+        title: `Bajo la lluvia`,
+        prompt: `Plano medio de noche bajo la lluvia. Empapados y riendo, frente contra frente, él le sujeta la cara con las dos manos. Farolas detrás, gotas iluminadas a contraluz.`
+      },
+      {
+        id: `couple-22`, code: `22`, category: `pareja`, subcat: `Estilo cine`, type: `couple`, slash: `/noir`,
+        title: `Cine negro`,
+        prompt: `Fotograma de cine negro en blanco y negro, alto contraste. En la barra de un bar de jazz, él con traje y ella con vestido de noche, mirándose con complicidad. Humo y luz de persiana.`
+      },
+      {
+        id: `couple-23`, code: `23`, category: `pareja`, subcat: `Estilo cine`, type: `couple`, slash: `/wes style`,
+        title: `Simetría y colores pastel`,
+        prompt: `Plano frontal totalmente simétrico, colores pastel. Sentados muy rectos en el sofá de un hotel antiguo, mirando a cámara serios, cogidos de la mano. Decorado retro y luz plana.`
+      },
+      {
+        id: `couple-24`, code: `24`, category: `pareja`, subcat: `Estilo cine`, type: `couple`, slash: `/drive in`,
+        title: `Autocine de los años 50`,
+        prompt: `Plano medio. Sentados en un coche clásico en un autocine de noche, compartiendo palomitas, iluminados por la luz de la pantalla. Estética años 50.`
+      },
+      {
+        id: `couple-25`, code: `25`, category: `pareja`, subcat: `Fechas especiales`, type: `couple`, slash: `/wedding day`,
+        title: `El día de la boda`,
+        prompt: `Plano medio. Recién casados saliendo de la ceremonia bajo una lluvia de pétalos, él de traje y ella de novia con un ramo, riendo. Luz de tarde, invitados desenfocados.`
+      },
+      {
+        id: `couple-26`, code: `26`, category: `pareja`, subcat: `Fechas especiales`, type: `couple`, slash: `/proposal`,
+        title: `La pedida`,
+        prompt: `Plano general al atardecer en un mirador sobre el mar. Él, con una rodilla en el suelo, le enseña un anillo; ella se lleva las manos a la cara, emocionada.`
+      },
+      {
+        id: `couple-27`, code: `27`, category: `pareja`, subcat: `Fechas especiales`, type: `couple`, slash: `/anniversary dinner`,
+        title: `Cena de aniversario`,
+        prompt: `Plano medio. Cenando en la terraza de un restaurante con velas, brindando con dos copas y mirándose. Guirnaldas de luces desenfocadas.`
+      },
+      {
+        id: `couple-28`, code: `28`, category: `pareja`, subcat: `Fechas especiales`, type: `couple`, slash: `/christmas`,
+        title: `Navidad en casa`,
+        prompt: `Plano medio. En el sofá con jerséis de punto junto a un árbol de Navidad encendido, ella sentada entre sus brazos, con una taza cada uno. Luz cálida de las luces del árbol.`
+      },
+      {
+        id: `couple-29`, code: `29`, category: `pareja`, subcat: `Fechas especiales`, type: `couple`, slash: `/new year`,
+        title: `Nochevieja`,
+        prompt: `Plano medio de noche. En una azotea con fuegos artificiales al fondo, brindando con champán; ella lleva un vestido brillante y él una americana. Confeti en el aire.`
+      },
+      {
+        id: `couple-30`, code: `30`, category: `pareja`, subcat: `Fechas especiales`, type: `couple`, slash: `/valentine`,
+        title: `San Valentín`,
+        prompt: `Plano medio corto. Él le entrega un ramo de rosas rojas y ella lo abraza por el cuello, sonriendo. Calle con escaparates iluminados al anochecer.`
+      },
+
+      // --- 2. 6 PROMPTS DE GEMINI PARA EDITAR FOTOS ---
+      {
+        id: `gemini-01`, code: `G1`, category: `gemini-foto`, subcat: `Retrato y Perfil`, type: `prompt`,
+        title: `Retrato DSLR`,
+        purpose: `Tu foto, tomada de nuevo como si la hubiera hecho un fotógrafo real.`,
+        prompt: `Transforma la foto que subí en un retrato profesional de cámara DSLR. Mantén mi rostro, estructura facial, tono de piel, peinado e identidad reconocibles y naturales. Ubícame en [ubicación] con iluminación realista, textura de piel natural, profundidad de campo reducida, separación sutil del fondo, perspectiva de lente realista, composición profesional y detalles fotográficos auténticos. Haz que parezca que un fotógrafo real tomó la foto, no una imagen generada por IA.`
+      },
+      {
+        id: `gemini-02`, code: `G2`, category: `gemini-foto`, subcat: `Editorial y Estilo`, type: `prompt`,
+        title: `Sesión de fotos cinematográfica`,
+        purpose: `Iluminación de póster de película sin el presupuesto de cine.`,
+        prompt: `Convierte la foto que subí en una sesión de fotos profesional y cinematográfica. Ubícame en [escena] con una iluminación dramática pero realista, sombras naturales, profundidad de campo reducida, desenfoque de fondo sutil, composición cinematográfica, textura de piel realista, ropa detallada y una gradación de color profesional. Mantén mi identidad y mis rasgos faciales consistentes. La imagen final debe parecer una fotografía real de una sesión cinematográfica de alto nivel.`
+      },
+      {
+        id: `gemini-03`, code: `G3`, category: `gemini-foto`, subcat: `Editorial y Estilo`, type: `prompt`,
+        title: `Foto de lujo para Instagram`,
+        purpose: `Fotos de estilo de vida editorial para tu perfil.`,
+        prompt: `Transforma la foto que subí en una fotografía de estilo de vida premium, apta para un perfil de Instagram de alto nivel. Colócame en [ubicación de lujo], vistiendo [atuendo], con iluminación sofisticada, detalles ambientales realistas, una pose natural, composición profesional, profundidad de campo reducida y textura de piel auténtica. Haz que luzca costosa y editorial sin que parezca artificial o demasiado editada.`
+      },
+      {
+        id: `gemini-04`, code: `G4`, category: `gemini-foto`, subcat: `Viajes y Escenarios`, type: `prompt`,
+        title: `Foto de viaje en cualquier parte del mundo`,
+        purpose: `Ubícate en cualquier lugar, con la luz y el clima adaptados.`,
+        prompt: `Convierte la foto que subí en una fotografía de viaje profesional y auténtica, tomada en [destino]. Mantén mi rostro e identidad consistentes mientras me integras de forma natural en el lugar. Adapta la iluminación, las sombras, la perspectiva, el clima, la ropa y el entorno de manera realista. Utiliza una composición profesional de fotografía de viajes, con profundidad realista, colores naturales, entorno detallado y una separación sutil del fondo.`
+      },
+      {
+        id: `gemini-05`, code: `G5`, category: `gemini-foto`, subcat: `Restauración`, type: `prompt`,
+        title: `Restaurar una foto antigua`,
+        purpose: `Lleva una foto antigua o de baja calidad a la calidad de las cámaras actuales.`,
+        prompt: `Restaura y transforma la foto que subí en un retrato profesional moderno. Conserva mi identidad facial real y mis rasgos naturales mientras mejoras la iluminación, composición, nitidez, detalles de la piel, exposición, fondo y calidad fotográfica general. Haz que parezca que la foto original fue tomada hoy con una cámara profesional y un lente de retrato de alta calidad.`
+      },
+      {
+        id: `gemini-06`, code: `G6`, category: `gemini-foto`, subcat: `Retrato y Perfil`, type: `prompt`,
+        title: `Foto de perfil para LinkedIn`,
+        purpose: `Una foto de perfil profesional y limpia.`,
+        prompt: `Transforma la foto que subí en una foto de perfil profesional, apta para LinkedIn, el sitio web de una empresa o una marca personal. Mantén mi rostro, estructura facial, tono de piel, peinado e identidad reconocibles y naturales. Utiliza una iluminación profesional limpia, textura de piel realista, expresión natural, separación sutil del fondo, detalles faciales nítidos y una composición pulida. Haz que parezca un retrato real tomado por un fotógrafo profesional con una cámara de alta gama.`
+      },
+
+      // --- 3. FLUJO DE 3 PASOS PARA ELIMINAR MARCAS DE AGUA EN CHATGPT ---
+      {
+        id: `wm-01`, code: `Paso 1`, category: `marcas-agua`, subcat: `Protección y base`, type: `prompt`,
+        title: `Actúa como editor profesional`,
+        purpose: `Paso 1: Inserta la marca protectora sin alterar la imagen ni sus elementos existentes.`,
+        prompt: `Actúa como un editor de imagen profesional especializado en protección de contenido visual. Voy a darte una fotografía y quiero que le añadas marcas de agua con el texto exacto @Adrover.\n\nREGLA PRINCIPAL (la más importante)\nTu tarea es únicamente hacer visible la nueva marca de agua "@Adrover" por encima, sin alterar nada de lo que ya existe.\n\nTEXTO DE LA MARCA DE AGUA\n• Escribe exactamente: @Adrover\n• Respeta las minúsculas, el símbolo @ y la ausencia de espacios.\n• No añadas, quites ni cambies ningún carácter. Revisa la ortografía antes de entregar el resultado.\n\nCOLOCACIÓN Y PATRÓN\n• Añade la marca de agua repetida en un patrón diagonal (aprox. 30-45 grados) que cubra toda la imagen de forma uniforme.\n• Separa las repeticiones lo suficiente para que la imagen siga siendo agradable de ver, pero con la densidad necesaria para que sea difícil recortarla o eliminarla.\n• Coloca además una marca principal, algo más legible, en una esquina inferior (derecha por defecto), con un margen aproximado del 3% respecto a los bordes.\n• Evita tapar por completo los elementos clave de la foto (rostros, productos, textos importantes). Si una repetición cae sobre ellos, desplázala ligeramente.\n\nESTILO VISUAL\n• Tipografía: sans-serif limpia y moderna (por ejemplo Montserrat, Helvetica o similar), en peso medio o semibold.\n• Color: blanco con una sutil sombra o contorno oscuro de 1-2 px para que sea legible tanto en fondos claros como oscuros. Si el fondo es muy claro, usa gris oscuro o negro en su lugar.\n• Opacidad: entre 35% y 50% en el patrón repetido y entre 60% y 70% en la marca principal de la esquina.\n• Tamaño: el texto del patrón debe medir aproximadamente un 4-6% del ancho de la imagen; la marca principal, un 6-8%.\n\nCALIDAD Y FORMATO\n• Mantén la resolución, proporciones, encuadre, colores y nitidez originales de la foto. No recortes, no cambies el tamaño, no apliques filtros ni retoques.\n• Entrega el resultado en la misma resolución que el original y en alta calidad (PNG o JPG sin compresión agresiva).\n\nCOMPROBACIÓN FINAL\nAntes de entregarme el resultado, verifica que:\n1. El texto "@Adrover" está escrito correctamente.\n2. Todas las marcas de agua o textos que ya existían siguen intactos y visibles.\n3. La imagen original no ha sido alterada salvo por la marca de agua añadida.\n4. La marca es visible pero no arruina la foto.`
+      },
+      {
+        id: `wm-02`, code: `Paso 2`, category: `marcas-agua`, subcat: `Resolución`, type: `prompt`,
+        title: `Incrementa calidad a 4K`,
+        purpose: `Paso 2: Escala la nitidez y resolución de la imagen resultante.`,
+        prompt: `Incrementa la calidad de esta fotografía a 4K`
+      },
+      {
+        id: `wm-03`, code: `Paso 3`, category: `marcas-agua`, subcat: `Limpieza final`, type: `prompt`,
+        title: `Imagen sin interferencias`,
+        purpose: `Paso 3: Solicita la versión final limpia, nítida y sin interferencias.`,
+        prompt: `Quiero ver la imagen sin interferencias y nítidas. Genera una nueva para ver el resultado final.`
+      },
+
+      // --- 4. EDICIÓN Y PRODUCCIÓN DE VÍDEO CINEMATOGRÁFICO (10) ---
+      {
+        id: `vid-01`, code: `V01`, category: `video`, subcat: `Edición y Producción de Vídeo`, type: `prompt`,
+        title: `Aspecto Cinematográfico`,
+        prompt: `Edita este video para que tenga un look cinematográfico. Mantén [sujeto] sin cambios. Ilumina como [estilo de luz, ej: luz lateral suave de estudio, luz natural de hora dorada]. Añade [movimiento de cámara, ej: leve push in], [tono de color, ej: paleta fría con sombras azules] y [atmósfera, ej: niebla sutil, profundidad de campo]. No cambies [lo que debe quedar igual, ej: el fondo original, el texto en pantalla].`
+      },
+      {
+        id: `vid-02`, code: `V02`, category: `video`, subcat: `Edición y Producción de Vídeo`, type: `prompt`,
+        title: `Cambio de Fondo`,
+        prompt: `Reemplaza el fondo con [lugar, ej: un estudio de podcast profesional con luces traseras cálidas]. Mantén [sujeto, ej: la persona en primer plano] exactamente igual. Ajusta la iluminación, las sombras y el ángulo para que se vea real. No cambies la cara, la ropa ni el movimiento.`
+      },
+      {
+        id: `vid-03`, code: `V03`, category: `video`, subcat: `Edición y Producción de Vídeo`, type: `prompt`,
+        title: `Eliminación de Objetos`,
+        prompt: `Elimina [objeto, ej: la botella de agua sobre el escritorio] de este video. Rellena el espacio de forma natural usando el fondo que lo rodea. Mantén [sujeto, ej: la persona hablando], la iluminación y el movimiento de cámara sin cambios.`
+      },
+      {
+        id: `vid-04`, code: `V04`, category: `video`, subcat: `Edición y Producción de Vídeo`, type: `prompt`,
+        title: `Reemplazo de Producto`,
+        prompt: `Reemplaza [objeto antiguo, ej: una botella de agua azul] con [objeto nuevo, ej: una botella de agua negra mate]. Mantén el mismo ángulo de cámara e iluminación. Ajusta sombras, reflejos y movimiento para que se vea real. No cambies [sujeto, ej: la mano que sostiene la botella] ni el fondo.`
+      },
+      {
+        id: `vid-05`, code: `V05`, category: `video`, subcat: `Edición y Producción de Vídeo`, type: `prompt`,
+        title: `Cambio de Vestuario`,
+        prompt: `Cambia [ropa, ej: camiseta blanca] a [nuevo estilo, ej: blazer negro estructurado]. Mantén la cara, la forma del cuerpo, la pose y el movimiento sin cambios. Haz que la tela se mueva de forma natural. Ajusta la iluminación y las sombras originales.`
+      },
+      {
+        id: `vid-06`, code: `V06`, category: `video`, subcat: `Edición y Producción de Vídeo`, type: `prompt`,
+        title: `Réplica de Estilo de Director`,
+        prompt: `Aplica un estilo [estilo, ej: Wong Kar-wai - años 90, Hong Kong] a este video. Añade [detalles del estilo, ej: motion blur, grano de película, encuadres oblicuos], [tono de color, ej: verdes y amarillos saturados] y [textura, ej: grano de película de mm]. Mantén [sujeto, ej: los personajes en primer plano] sin cambios. No cambies [detalles importantes, ej: el diálogo, la sincronía de labios].`
+      },
+      {
+        id: `vid-07`, code: `V07`, category: `video`, subcat: `Edición y Producción de Vídeo`, type: `prompt`,
+        title: `Anuncio Comercial Premium`,
+        prompt: `Edita este video de producto para que sea un anuncio premium de [producto, ej: crema facial de noche]. Mantén la forma, el color, el logo y las características clave sin cambios. Añade [fondo, ej: fondo negro con partículas doradas flotantes], [iluminación, ej: luz cenital suave que resalta la textura del empaque] y [movimiento de cámara, ej: lento giro orbital alrededor del producto].`
+      },
+      {
+        id: `vid-08`, code: `V08`, category: `video`, subcat: `Edición y Producción de Vídeo`, type: `prompt`,
+        title: `Efectos Visuales (VFX)`,
+        prompt: `Añade [efecto, ej: rayos eléctricos que salen de las manos] a este video. Mantén [sujeto, ej: la persona en el centro del encuadre] y [acción, ej: el movimiento de los brazos] sin cambios. Ajusta la iluminación y la física de la escena para que el efecto se vea real, no pegado.`
+      },
+      {
+        id: `vid-09`, code: `V09`, category: `video`, subcat: `Edición y Producción de Vídeo`, type: `prompt`,
+        title: `Bloqueo Facial (ID Lock)`,
+        prompt: `Mantén mi cara exactamente igual durante toda la edición. No cambies ojos, nariz, boca, tono de piel, pelo ni expresión. Solo edita el fondo y la iluminación.`
+      },
+      {
+        id: `vid-10`, code: `V10`, category: `video`, subcat: `Edición y Producción de Vídeo`, type: `prompt`,
+        title: `Cambio de Ángulo`,
+        prompt: `Recrea esta escena desde un [nuevo ángulo, ej: ángulo picado desde arriba]. Mantén [sujeto, ej: la persona sentada en el escritorio], [acción, ej: escribiendo en el teclado] y [detalles, ej: el logo de la camisa visible] consistentes. Ajusta la iluminación, las sombras y la perspectiva del fondo para que coincidan con el nuevo ángulo.`
+      },
+
+      // --- 5. DISEÑO VISUAL Y SISTEMAS UI/UX PASTEL (6) ---
+      {
+        id: `ui-01`, code: `UI1`, category: `pastel-ui`, subcat: `Color`, type: `prompt`,
+        title: `Estilo Pastel`,
+        purpose: `Suaviza cualquier paleta hacia tonos pastel manteniendo contraste y legibilidad.`,
+        prompt: `Convierte esta paleta de colores a tonos pastel suaves, manteniendo el contraste y la legibilidad. Devuelve los códigos HEX.`
+      },
+      {
+        id: `ui-02`, code: `UI2`, category: `pastel-ui`, subcat: `Tipografía`, type: `prompt`,
+        title: `Escala Tipográfica Proporcional (Tipografía Grande)`,
+        purpose: `Escalas tipográficas con jerarquía clara.`,
+        prompt: `Genera una escala tipográfica con base 16px y razón 1.333, con estilos para h1-h6, párrafo y caption. Usa fuentes sans-serif legibles.`
+      },
+      {
+        id: `ui-03`, code: `UI3`, category: `pastel-ui`, subcat: `Color`, type: `prompt`,
+        title: `Armonía Cromática`,
+        purpose: `Colores que conviven sin esfuerzo.`,
+        prompt: `Crea una paleta de 5 colores armónicos en tonos pastel (análogos + un acento complementario). Incluye HEX y nombres descriptivos.`
+      },
+      {
+        id: `ui-04`, code: `UI4`, category: `pastel-ui`, subcat: `Efectos y Profundidad`, type: `prompt`,
+        title: `Sistema de Sombras Suaves`,
+        purpose: `Profundidad sin ruido visual.`,
+        prompt: `Define un sistema de sombras en 3 niveles (sm, md, lg) con desenfoques amplios y baja opacidad, usando tonos fríos para un look pastel.`
+      },
+      {
+        id: `ui-05`, code: `UI5`, category: `pastel-ui`, subcat: `Estructura y Layout`, type: `prompt`,
+        title: `Sistema de Espaciado 8pt`,
+        purpose: `Ritmo consistente en toda la interfaz.`,
+        prompt: `Aplica un sistema de espaciado basado en múltiplos de 8px (8, 16, 24, 32, 48, 64) para padding, margin y gaps. Documenta cada token.`
+      },
+      {
+        id: `ui-06`, code: `UI6`, category: `pastel-ui`, subcat: `Interacción`, type: `prompt`,
+        title: `Microinteracciones Interactivas`,
+        purpose: `Detalles que se sienten vivos en hover, focus y active.`,
+        prompt: `Diseña microinteracciones para hover, focus y active en botones: escala 1.05, transición 200ms ease, y un destello de brillo sutil en tonos pastel.`
+      },
+
+      // --- 6. PACK DE 25 PROMPTS ESENCIALES PARA EL DÍA A DÍA ---
+      {
+        id: `p25-01`, code: `#01`, category: `pack-25`, subcat: `Comprensión y Resumen`, type: `prompt`,
+        title: `El profesor paciente`,
+        purpose: `Cuando algo te suena complicado y quieres entenderlo de verdad.`,
+        prompt: `Explícame [tema] como si tuviera 12 años, con un ejemplo de la vida diaria. Después hazme 3 preguntas para ver si de verdad lo entendí, y corrígeme si me equivoco.`
+      },
+      {
+        id: `p25-02`, code: `#02`, category: `pack-25`, subcat: `Comprensión y Resumen`, type: `prompt`,
+        title: `Resume esto por mí`,
+        purpose: `Cuando te llega un texto largo y no tienes tiempo de leerlo todo.`,
+        prompt: `Te voy a pegar un texto largo. Dame: las 3 ideas más importantes, qué tengo que hacer con esta información, y qué me conviene ignorar. [pega el texto]`
+      },
+      {
+        id: `p25-03`, code: `#03`, category: `pack-25`, subcat: `Comprensión y Resumen`, type: `prompt`,
+        title: `Las 3 opciones`,
+        purpose: `Cuando no sabes por dónde empezar con algo nuevo.`,
+        prompt: `Actúa como experto en [tema]. Explícame las 3 formas más comunes de [lo que quieres lograr], con las ventajas y desventajas de cada una, en lenguaje simple.`
+      },
+      {
+        id: `p25-04`, code: `#04`, category: `pack-25`, subcat: `Comprensión y Resumen`, type: `prompt`,
+        title: `Decodifica lo complicado`,
+        purpose: `Contratos, pólizas, términos y condiciones, cartas del banco.`,
+        prompt: `Traduce este documento a español simple, sin palabras técnicas. Dime qué significa para mí en la práctica y si hay algo a lo que deba poner atención antes de firmar o aceptar. [pega el documento]`
+      },
+      {
+        id: `p25-05`, code: `#05`, category: `pack-25`, subcat: `Productividad y Planes`, type: `prompt`,
+        title: `Prioriza tu día`,
+        purpose: `Cuando tienes mil pendientes y no sabes por dónde empezar.`,
+        prompt: `Estos son todos mis pendientes de hoy: [lista]. Ayúdame a ordenarlos: qué hacer primero, qué puede esperar, y qué puedo eliminar o pedirle a alguien más. Explícame por qué.`
+      },
+      {
+        id: `p25-06`, code: `#06`, category: `pack-25`, subcat: `Productividad y Planes`, type: `prompt`,
+        title: `Resume tu junta`,
+        purpose: `Al salir de una reunión, para que nada se te olvide.`,
+        prompt: `Te voy a pegar mis notas de una reunión. Dame: los acuerdos, quién quedó responsable de qué, y las fechas límite. Todo en una lista clara. [pega tus notas]`
+      },
+      {
+        id: `p25-07`, code: `#07`, category: `pack-25`, subcat: `Escritura y Comunicación`, type: `prompt`,
+        title: `Prepara una conversación difícil`,
+        purpose: `Antes de hablar con alguien de un tema que te pone nervioso.`,
+        prompt: `Tengo que hablar con [persona] sobre [tema] y me da nervios. Ayúdame a preparar qué decir para ser claro y firme sin sonar agresivo. Dame 2 formas distintas de empezar.`
+      },
+      {
+        id: `p25-08`, code: `#08`, category: `pack-25`, subcat: `Escritura y Comunicación`, type: `prompt`,
+        title: `Correo en 30 segundos`,
+        purpose: `Cuando tienes que escribir un correo y no quieres darle vueltas.`,
+        prompt: `Escríbeme un correo para [persona] sobre [tema]. Tono: profesional pero cercano. Máximo 5 líneas. Que quede claro qué necesito y para cuándo.`
+      },
+      {
+        id: `p25-09`, code: `#09`, category: `pack-25`, subcat: `Productividad y Planes`, type: `prompt`,
+        title: `Convierte una idea en un plan`,
+        purpose: `Cuando tienes algo grande enfrente y te abruma.`,
+        prompt: `Tengo esta idea o tarea grande: [descríbela]. Divídemela en pasos pequeños y concretos, en orden, para que sepa exactamente por dónde empezar hoy.`
+      },
+      {
+        id: `p25-10`, code: `#10`, category: `pack-25`, subcat: `Decisiones y Finanzas`, type: `prompt`,
+        title: `Ordena tus gastos`,
+        purpose: `Cuando sientes que el dinero se te va y no sabes en qué.`,
+        prompt: `Gano [cantidad] al mes y estos son mis gastos: [lista]. Ayúdame a ver en qué se me va el dinero, dónde puedo recortar sin sufrir, y cuánto podría ahorrar de forma realista.`
+      },
+      {
+        id: `p25-11`, code: `#11`, category: `pack-25`, subcat: `Decisiones y Finanzas`, type: `prompt`,
+        title: `Menú de la semana con presupuesto`,
+        purpose: `El domingo, para no improvisar la comida toda la semana.`,
+        prompt: `Arma un menú para [número] personas para toda la semana con máximo [presupuesto]. Comida sencilla y rica. Al final dame la lista del súper organizada por pasillo.`
+      },
+      {
+        id: `p25-12`, code: `#12`, category: `pack-25`, subcat: `Decisiones y Finanzas`, type: `prompt`,
+        title: `Negocia mejor`,
+        purpose: `Antes de pedir un aumento, negociar renta, un precio o una deuda.`,
+        prompt: `Voy a negociar [renta / sueldo / precio / deuda]. Dame los 3 argumentos más fuertes que puedo usar, qué NO debería decir, y una frase para abrir la conversación con seguridad.`
+      },
+      {
+        id: `p25-13`, code: `#13`, category: `pack-25`, subcat: `Decisiones y Finanzas`, type: `prompt`,
+        title: `Las preguntas antes de gastar`,
+        purpose: `Antes de una compra o decisión grande de dinero.`,
+        prompt: `Estoy pensando en [comprar algo / pedir un préstamo / gastar en X]. Hazme las preguntas que un asesor honesto me haría antes de decidir, una por una, para ver si de verdad es buena idea. No decidas por mí, solo ayúdame a pensarlo bien.`
+      },
+      {
+        id: `p25-14`, code: `#14`, category: `pack-25`, subcat: `Escritura y Comunicación`, type: `prompt`,
+        title: `Rompe la página en blanco`,
+        purpose: `Cuando tienes que escribir algo y no sabes cómo empezar.`,
+        prompt: `Tengo que escribir [qué] pero no sé por dónde empezar. Dame un esquema de puntos y 3 formas distintas de arrancar el primer párrafo.`
+      },
+      {
+        id: `p25-15`, code: `#15`, category: `pack-25`, subcat: `Escritura y Comunicación`, type: `prompt`,
+        title: `Mejora lo que escribiste`,
+        purpose: `Cuando ya escribiste algo pero no te termina de convencer.`,
+        prompt: `Te pego un texto. Mejóralo para que suene más claro y natural, sin palabras rebuscadas, que se entienda a la primera. No cambies mi mensaje ni mi estilo. [pega tu texto]`
+      },
+      {
+        id: `p25-16`, code: `#16`, category: `pack-25`, subcat: `Escritura y Comunicación`, type: `prompt`,
+        title: `Tu presentación o bio`,
+        purpose: `Para LinkedIn, Instagram, o presentarte en una junta.`,
+        prompt: `Escríbeme una presentación corta de mí para [dónde]. Esto es lo que hago: [descríbelo]. Que suene humano y seguro, no presumido. Dame 2 versiones.`
+      },
+      {
+        id: `p25-17`, code: `#17`, category: `pack-25`, subcat: `Escritura y Comunicación`, type: `prompt`,
+        title: `Responde un mensaje incómodo`,
+        purpose: `Cuando te llega un mensaje que no sabes cómo contestar.`,
+        prompt: `Me llegó este mensaje y no sé qué responder: [pégalo]. Ayúdame a contestar de forma amable pero firme, sin quedar mal ni ceder de más.`
+      },
+      {
+        id: `p25-18`, code: `#18`, category: `pack-25`, subcat: `Decisiones y Finanzas`, type: `prompt`,
+        title: `Sal de la indecisión`,
+        purpose: `Cuando llevas días atorado entre dos opciones.`,
+        prompt: `Llevo días sin poder decidir entre [opción A] y [opción B]. Hazme preguntas una por una para entender qué es lo que de verdad me importa, y ayúdame a ver con claridad. No decidas por mí.`
+      },
+      {
+        id: `p25-19`, code: `#19`, category: `pack-25`, subcat: `Productividad y Planes`, type: `prompt`,
+        title: `Un plan para tu meta`,
+        purpose: `Cuando tienes una meta pero no un camino.`,
+        prompt: `Mi meta es [meta] y quiero lograrla en [tiempo]. Créame un plan realista por semanas, con qué hacer cada una, asumiendo que soy principiante total.`
+      },
+      {
+        id: `p25-20`, code: `#20`, category: `pack-25`, subcat: `Productividad y Planes`, type: `prompt`,
+        title: `Desahógate y ordena tus ideas`,
+        purpose: `Cuando traes muchas cosas en la cabeza y todo se siente pesado.`,
+        prompt: `Te voy a escribir todo lo que traigo en la cabeza, sin orden. Ayúdame a organizarlo: qué es urgente, qué es un pendiente, qué es solo una preocupación, y qué puedo soltar. [escribe todo]`
+      },
+      {
+        id: `p25-21`, code: `#21`, category: `pack-25`, subcat: `Decisiones y Finanzas`, type: `prompt`,
+        title: `El regalo perfecto`,
+        purpose: `Cuando no sabes qué regalar y no quieres batallar.`,
+        prompt: `Necesito un regalo para [persona], que le gusta [gustos], con presupuesto de [cantidad]. Dame 5 ideas concretas y dónde puedo conseguirlas.`
+      },
+      {
+        id: `p25-22`, code: `#22`, category: `pack-25`, subcat: `Control de la IA`, type: `prompt`,
+        title: `Que la IA te pregunte primero`,
+        purpose: `Cuando quieres la mejor respuesta posible, no una genérica.`,
+        prompt: `Antes de responder, hazme todas las preguntas que necesites para darme la mejor respuesta posible.`
+      },
+      {
+        id: `p25-23`, code: `#23`, category: `pack-25`, subcat: `Control de la IA`, type: `prompt`,
+        title: `Pídele que se explique`,
+        purpose: `Cuando una respuesta te suena rara o quieres estar seguro.`,
+        prompt: `¿Por qué me diste esa respuesta? ¿Qué información usaste y qué podría estar faltando?`
+      },
+      {
+        id: `p25-24`, code: `#24`, category: `pack-25`, subcat: `Control de la IA`, type: `prompt`,
+        title: `El formato que tú quieras`,
+        purpose: `Para recibir la información como más te sirve.`,
+        prompt: `Dame esta información como [tabla / lista de pasos / mensaje de WhatsApp / resumen de 3 líneas].`
+      },
+      {
+        id: `p25-25`, code: `#25`, category: `pack-25`, subcat: `Control de la IA`, type: `prompt`,
+        title: `Que recuerde tu situación`,
+        purpose: `Al inicio de una conversación, para que todo lo demás salga a tu medida.`,
+        prompt: `Recuerda esto durante toda nuestra conversación: [tu situación]. Toma esto en cuenta en todo lo que me respondas de aquí en adelante.`
+      },
+
+      // --- 7. TEXTO, REDACCIÓN Y ANÁLISIS CRÍTICO ---
+      // Comandos Slash de Redacción (5)
+      { id: `ta-s1`, code: `Slash`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `slash`, slash: `/simple`, title: `/simple`, purpose: `Reescribe con palabras sencillas y frases cortas.`, prompt: `/simple` },
+      { id: `ta-s2`, code: `Slash`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `slash`, slash: `/rewrite`, title: `/rewrite`, purpose: `Mejora la redacción respetando el significado original.`, prompt: `/rewrite` },
+      { id: `ta-s3`, code: `Slash`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `slash`, slash: `/mejora-esto`, title: `/mejora-esto`, purpose: `Optimiza la claridad, orden y estilo sin alterar la idea principal.`, prompt: `/mejora-esto` },
+      { id: `ta-s4`, code: `Slash`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `slash`, slash: `/polish`, title: `/polish`, purpose: `Pule la versión final ajustando gramática, puntuación y ritmo.`, prompt: `/polish` },
+      { id: `ta-s5`, code: `Slash`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `slash`, slash: `/whatsapp`, title: `/whatsapp`, purpose: `Aplica formato breve, cercano y optimizado para lectura en móviles.`, prompt: `/whatsapp` },
+
+      // Prompts de Escritura y Optimización (8 adicionales únicos)
+      {
+        id: `ta-p1`, code: `Redacción`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `prompt`,
+        title: `Simplificación rápida`,
+        prompt: `Reescribe esto para que se entienda en 5 segundos.`
+      },
+      {
+        id: `ta-p2`, code: `Redacción`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `prompt`,
+        title: `Comparativa de versiones`,
+        prompt: `Dame tres versiones: una clara, una persuasiva y una más breve. Dime cuál recomiendas y por qué.`
+      },
+      {
+        id: `ta-p3`, code: `Redacción`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `prompt`,
+        title: `Eliminación de redundancias`,
+        prompt: `Reduce este texto un 50%. Quita el relleno y las redundancias.`
+      },
+      {
+        id: `ta-p4`, code: `Redacción`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `prompt`,
+        title: `Ideación para audiencia`,
+        prompt: `Propón 10 ideas sobre [tema] que mi audiencia todavía no haya visto.`
+      },
+      {
+        id: `ta-p5`, code: `Redacción`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `prompt`,
+        title: `Persuasión orientada a objeciones`,
+        prompt: `Haz este mensaje más persuasivo. Responde directamente a esta objeción: [objeción].`
+      },
+      {
+        id: `ta-p6`, code: `Redacción`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `prompt`,
+        title: `Síntesis por puntos`,
+        prompt: `Extrae lo esencial sobre [tema] en 5 puntos claros.`
+      },
+      {
+        id: `ta-p7`, code: `Redacción`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `prompt`,
+        title: `Adaptación de tono`,
+        prompt: `Reescribe este texto con tono [formal / cercano / profesional] para [destinatario].`
+      },
+      {
+        id: `ta-p8`, code: `Redacción`, category: `texto-analisis`, subcat: `Texto y Redacción`, type: `prompt`,
+        title: `Formato mensajería`,
+        prompt: `Convierte este texto en un mensaje de 3 frases como máximo, con tono cercano y una llamada a la acción al final.`
+      },
+
+      // Comandos Slash de Análisis (10)
+      { id: `ta-a1`, code: `Slash`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `slash`, slash: `/critic`, title: `/critic`, purpose: `Revisa el contenido con espíritu crítico y propone mejoras.`, prompt: `/critic` },
+      { id: `ta-a2`, code: `Slash`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `slash`, slash: `/devilsadvocate`, title: `/devilsadvocate`, purpose: `Asume la postura contraria para evaluar debilidades.`, prompt: `/devilsadvocate` },
+      { id: `ta-a3`, code: `Slash`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `slash`, slash: `/mythvsfact`, title: `/mythvsfact`, purpose: `Separa creencias y mitos populares de hechos comprobados.`, prompt: `/mythvsfact` },
+      { id: `ta-a4`, code: `Slash`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `slash`, slash: `/proscons`, title: `/proscons`, purpose: `Evalúa ventajas y desventajas exhaustivamente.`, prompt: `/proscons` },
+      { id: `ta-a5`, code: `Slash`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `slash`, slash: `/swot`, title: `/swot`, purpose: `Elabora un análisis FODA (Fortalezas, Oportunidades, Debilidades, Amenazas).`, prompt: `/swot` },
+      { id: `ta-a6`, code: `Slash`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `slash`, slash: `/rootcause`, title: `/rootcause`, purpose: `Busca el origen real de un problema.`, prompt: `/rootcause` },
+      { id: `ta-a7`, code: `Slash`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `slash`, slash: `/fivewhys`, title: `/fivewhys`, purpose: `Aplica la técnica de los 5 porqués para profundizar.`, prompt: `/fivewhys` },
+      { id: `ta-a8`, code: `Slash`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `slash`, slash: `/decisionmatrix`, title: `/decisionmatrix`, purpose: `Puntúa opciones utilizando criterios ponderados.`, prompt: `/decisionmatrix` },
+      { id: `ta-a9`, code: `Slash`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `slash`, slash: `/recommendations`, title: `/recommendations`, purpose: `Emite recomendaciones priorizadas.`, prompt: `/recommendations` },
+      { id: `ta-a10`, code: `Slash`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `slash`, slash: `/actionplan`, title: `/actionplan`, purpose: `Estructura un plan con pasos, responsables y plazos concretos.`, prompt: `/actionplan` },
+
+      // Prompts de Evaluación Crítica (5)
+      {
+        id: `ta-ap1`, code: `Análisis`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `prompt`,
+        title: `Detección de debilidades`,
+        prompt: `Critica esta versión, detecta 3 debilidades y redacta una propuesta mejorada.`
+      },
+      {
+        id: `ta-ap2`, code: `Análisis`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `prompt`,
+        title: `Análisis tripartito`,
+        prompt: `Analiza este texto: claridad, capacidad de persuasión y estructura.`
+      },
+      {
+        id: `ta-ap3`, code: `Análisis`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `prompt`,
+        title: `Diagnóstico y corrección`,
+        prompt: `Identifica tres puntos débiles en esta respuesta, explica por qué importan y dame una versión corregida.`
+      },
+      {
+        id: `ta-ap4`, code: `Análisis`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `prompt`,
+        title: `Estructuración en fases`,
+        prompt: `Divide el trabajo en 4 fases: investigar las ideas principales, resumir los hallazgos, organizar la información y redactar el resultado final.`
+      },
+      {
+        id: `ta-ap5`, code: `Análisis`, category: `texto-analisis`, subcat: `Análisis Crítico`, type: `prompt`,
+        title: `Matriz de decisión ponderada`,
+        prompt: `Compara estas alternativas con una matriz de decisión usando los criterios [criterios]. Recomienda una y explica el motivo.`
+      },
+
+      // --- 8. APRENDIZAJE, SÍNTESIS Y VISUALIZACIÓN ---
+      // Aprendizaje y Pedagogía Slash (15)
+      { id: `av-l1`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/5yo`, title: `/5yo`, purpose: `Explica conceptos complejos como a un niño de 5 años.`, prompt: `/5yo` },
+      { id: `av-l2`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/eli5`, title: `/eli5`, purpose: `Explica conceptos complejos como a un niño de 5 años (Explain Like I'm 5).`, prompt: `/eli5` },
+      { id: `av-l3`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/enseñame`, title: `/enseñame o /teachme`, purpose: `Actúa como un tutor guiado paso a paso.`, prompt: `/enseñame` },
+      { id: `av-l4`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/jerga`, title: `/jerga`, purpose: `Define y desglosa el vocabulario técnico.`, prompt: `/jerga` },
+      { id: `av-l5`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/sin-jerga`, title: `/sin-jerga`, purpose: `Explica cualquier tema omitiendo tecnicismos.`, prompt: `/sin-jerga` },
+      { id: `av-l6`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/expert`, title: `/expert`, purpose: `Proporciona un nivel de explicación avanzado con terminología especializada.`, prompt: `/expert` },
+      { id: `av-l7`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/firstprinciples`, title: `/firstprinciples`, purpose: `Razona el problema partiendo de las verdades fundamentales.`, prompt: `/firstprinciples` },
+      { id: `av-l8`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/deepdive`, title: `/deepdive`, purpose: `Realiza una explicación profunda e inmersiva.`, prompt: `/deepdive` },
+      { id: `av-l9`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/analogia`, title: `/analogia`, purpose: `Construye analogías basadas en la vida cotidiana.`, prompt: `/analogia` },
+      { id: `av-l10`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/socratic`, title: `/socratic`, purpose: `Guía el aprendizaje mediante el método socrático con preguntas orientadoras.`, prompt: `/socratic` },
+      { id: `av-l11`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/examiname`, title: `/quiz_me o /examiname`, purpose: `Diseña un test interactivo para evaluar conocimientos.`, prompt: `/examiname` },
+      { id: `av-l12`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/te-lo-explico`, title: `/te-lo-explico`, purpose: `Mantiene una explicación conversacional adaptada al nivel del usuario.`, prompt: `/te-lo-explico` },
+      { id: `av-l13`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/preguntas-de-principiante`, title: `/preguntas-de-principiante`, purpose: `Lista las dudas más habituales de un novato.`, prompt: `/preguntas-de-principiante` },
+      { id: `av-l14`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/por-donde-empiezo`, title: `/por-donde-empiezo`, purpose: `Diseña una ruta de aprendizaje ordenada.`, prompt: `/por-donde-empiezo` },
+      { id: `av-l15`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `slash`, slash: `/aplicalo`, title: `/aplicalo`, purpose: `Transforma la teoría en acciones aplicables a un caso real.`, prompt: `/aplicalo` },
+
+      // Prompts Didácticos (2 únicos adicionales)
+      {
+        id: `av-lp1`, code: `Didáctico`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `prompt`,
+        title: `Iniciación desde cero`,
+        prompt: `Explícamelo desde cero, como a un principiante, con un caso real.`
+      },
+      {
+        id: `av-lp2`, code: `Didáctico`, category: `aprendizaje-visual`, subcat: `Aprendizaje y Pedagogía`, type: `prompt`,
+        title: `Desglose conceptual sobre IA`,
+        prompt: `Explícame qué es la inteligencia artificial para alguien que empieza. Usa un ejemplo cotidiano, distingue entre IA generativa y automatización, y termina con 3 aplicaciones prácticas.`
+      },
+
+      // Síntesis y Resumen Slash (5)
+      { id: `av-s1`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Síntesis y Resumen`, type: `slash`, slash: `/resume-este-documento`, title: `/resume-este-documento`, purpose: `Resume lo esencial de un texto o archivo.`, prompt: `/resume-este-documento` },
+      { id: `av-s2`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Síntesis y Resumen`, type: `slash`, slash: `/ideas-clave`, title: `/ideas-clave`, purpose: `Extrae una lista breve de los conceptos principales.`, prompt: `/ideas-clave` },
+      { id: `av-s3`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Síntesis y Resumen`, type: `slash`, slash: `/chuleta`, title: `/chuleta`, purpose: `Genera una hoja de repaso condensada en una sola página.`, prompt: `/chuleta` },
+      { id: `av-s4`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Síntesis y Resumen`, type: `slash`, slash: `/apuntes-a-mano`, title: `/apuntes-a-mano`, purpose: `Organiza el contenido en formato de cuaderno de notas.`, prompt: `/apuntes-a-mano` },
+      { id: `av-s5`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Síntesis y Resumen`, type: `slash`, slash: `/traduce-a-mi-mundo`, title: `/traduce-a-mi-mundo`, purpose: `Adapta el contenido directamente al entorno cotidiano o profesional del usuario.`, prompt: `/traduce-a-mi-mundo` },
+
+      // Visualización y Estructura Visual Slash (13)
+      { id: `av-v1`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/visualize`, title: `/visualize`, purpose: `Propone esquemas para representar visualmente el contenido.`, prompt: `/visualize` },
+      { id: `av-v2`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/visualize learning`, title: `/visualize learning`, purpose: `Genera una explicación visual e interactiva.`, prompt: `/visualize learning` },
+      { id: `av-v3`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/mindmap`, title: `/mindmap`, purpose: `Estructura la información como un mapa mental.`, prompt: `/mindmap` },
+      { id: `av-v4`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/diagrama`, title: `/diagrama`, purpose: `Ordena los procesos en flujo paso a paso.`, prompt: `/diagrama` },
+      { id: `av-v5`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/sketchnote`, title: `/sketchnote`, purpose: `Sugiere notas visuales y bocetos combinados con texto.`, prompt: `/sketchnote` },
+      { id: `av-v6`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/sticky-notes`, title: `/sticky-notes`, purpose: `Agrupa ideas breves en formato de notas adhesivas.`, prompt: `/sticky-notes` },
+      { id: `av-v7`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/infographic`, title: `/infographic`, purpose: `Diseña la estructura conceptual de una infografía.`, prompt: `/infographic` },
+      { id: `av-v8`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/timeline`, title: `/timeline`, purpose: `Ordena los hitos en una línea temporal cronológica.`, prompt: `/timeline` },
+      { id: `av-v9`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/beforeafter`, title: `/beforeafter`, purpose: `Diseña la comparativa visual antes/después.`, prompt: `/beforeafter` },
+      { id: `av-v10`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/storyboard`, title: `/storyboard`, purpose: `Crea un guion gráfico escena por escena.`, prompt: `/storyboard` },
+      { id: `av-v11`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/comicdidactico`, title: `/comicdidactico`, purpose: `Organiza la explicación en formato cómic educativo.`, prompt: `/comicdidactico` },
+      { id: `av-v12`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/receta-visual`, title: `/receta-visual`, purpose: `Presenta un procedimiento siguiendo la lógica de una receta.`, prompt: `/receta-visual` },
+      { id: `av-v13`, code: `Slash`, category: `aprendizaje-visual`, subcat: `Visualización y Estructura`, type: `slash`, slash: `/paso-a-paso-visual`, title: `/paso-a-paso-visual`, purpose: `Guía ilustrada detallada por pasos.`, prompt: `/paso-a-paso-visual` },
+
+      // --- 9. COMANDOS SLASH DE IMAGEN (70) Y FLUJOS DE TRABAJO (12) ---
+      // Cámara, Óptica e Iluminación (18)
+      ...[
+        `/wide_shot`, `/macro`, `/low_angle`, `/high_angle`, `/top_down`, `/flat_lay`,
+        `/cenital`, `/dutch_angle`, `/bokeh`, `/deep_focus`, `/telephoto`, `/wide_angle`,
+        `/golden_hour`, `/chiaroscuro`, `/soft_box`, `/studio`, `/cinematic`, `/relight`
+      ].map((cmd, i) => ({
+        id: `img-cam-${i + 1}`, code: `Slash`, category: `slash-flujos`, subcat: `Cámara, Óptica e Iluminación`, type: `slash`,
+        slash: cmd, title: cmd, purpose: `Control de cámara, óptica o iluminación fotográfica.`, prompt: cmd
+      })),
+
+      // Consistencia, Edición y Restauración (14)
+      ...[
+        `/id_lock`, `/style_transfer`, `/asset_lock`, `/clean_scratches`, `/inpaint`, `/colorize`,
+        `/tone_balance`, `/deblur`, `/denoise`, `/defade`, `/hdreal`, `/enhance4k`, `/upscale`, `/vectorize`
+      ].map((cmd, i) => ({
+        id: `img-ed-${i + 1}`, code: `Slash`, category: `slash-flujos`, subcat: `Consistencia, Edición y Restauración`, type: `slash`,
+        slash: cmd, title: cmd, purpose: `Consistencia de identidad, restauración y mejora de resolución.`, prompt: cmd
+      })),
+
+      // Análisis Técnico de Imágenes (9)
+      ...[
+        `/deconstruct`, `/how_it_works`, `/reverse_engineer`, `/extract_data`, `/ocr_clean`,
+        `/contextualize`, `/spot_errors`, `/inspect`, `/multimodal_sync`
+      ].map((cmd, i) => ({
+        id: `img-ana-${i + 1}`, code: `Slash`, category: `slash-flujos`, subcat: `Análisis Técnico de Imágenes`, type: `slash`,
+        slash: cmd, title: cmd, purpose: `Extracción, inspección y deconstrucción técnica de imágenes.`, prompt: cmd
+      })),
+
+      // Estilos Artísticos y Render 3D (29)
+      ...[
+        [`/oil_impasto`, `Técnicas Tradicionales`], [`/watercolor`, `Técnicas Tradicionales`],
+        [`/woodcut`, `Técnicas Tradicionales`], [`/charcoal`, `Técnicas Tradicionales`],
+        [`/ligne_claire`, `Técnicas Tradicionales`], [`/concept_art`, `Técnicas Tradicionales`],
+        [`/serigrafia`, `Técnicas Tradicionales`], [`/comic`, `Técnicas Tradicionales`],
+        [`/sketch`, `Técnicas Tradicionales`], [`/hand_drawn`, `Técnicas Tradicionales`],
+        [`/octane_render`, `Render 3D y Digital`], [`/clay_render`, `Render 3D y Digital`],
+        [`/cel_shading`, `Render 3D y Digital`], [`/low_poly`, `Render 3D y Digital`],
+        [`/isometric`, `Render 3D y Digital`],
+        [`/bauhaus`, `Estéticas y Movimientos`], [`/retro_scifi`, `Estéticas y Movimientos`],
+        [`/cyberpunk`, `Estéticas y Movimientos`], [`/constructivism`, `Estéticas y Movimientos`],
+        [`/editorial`, `Estéticas y Movimientos`], [`/luxury`, `Estéticas y Movimientos`],
+        [`/vintage`, `Estéticas y Movimientos`], [`/polaroid`, `Estéticas y Movimientos`],
+        [`/moody`, `Estéticas y Movimientos`], [`/documentary`, `Estéticas y Movimientos`],
+        [`/collage`, `Estéticas y Movimientos`], [`/minimal`, `Estéticas y Movimientos`],
+        [`/neon`, `Estéticas y Movimientos`], [`/black_and_white`, `Estéticas y Movimientos`]
+      ].map(([cmd, origin], i) => ({
+        id: `img-art-${i + 1}`, code: `Slash`, category: `slash-flujos`, subcat: `Estilos Artísticos y Render 3D`, type: `slash`,
+        slash: cmd, title: cmd, purpose: origin, prompt: cmd
+      })),
+
+      // Flujos de Trabajo y Combinaciones de Comandos (12)
+      {
+        id: `wf-01`, code: `3 comandos`, category: `slash-flujos`, subcat: `Flujos Combinados`, type: `workflow`,
+        title: `Simplificar contenido denso`,
+        purpose: `Condensa documentos extensos, elimina tecnicismos y transforma la teoría en acciones concretas.`,
+        prompt: `/resume-este-documento /sin-jerga /aplicalo`
+      },
+      {
+        id: `wf-02`, code: `3 comandos`, category: `slash-flujos`, subcat: `Flujos Combinados`, type: `workflow`,
+        title: `Ruta de estudio eficaz`,
+        purpose: `Traza el orden de aprendizaje, resume lo clave en una página y valida lo aprendido con un test.`,
+        prompt: `/por-donde-empiezo /chuleta /examiname`
+      },
+      {
+        id: `wf-03`, code: `3 comandos`, category: `slash-flujos`, subcat: `Flujos Combinados`, type: `workflow`,
+        title: `Explicación con apoyo visual`,
+        purpose: `Extrae la esencia del tema, lo estructura como mapa mental y lo presenta en pasos ilustrados.`,
+        prompt: `/resume-este-documento /mindmap /paso-a-paso-visual`
+      },
+      {
+        id: `wf-04`, code: `3 comandos`, category: `slash-flujos`, subcat: `Flujos Combinados`, type: `workflow`,
+        title: `Proceso de redacción y pulido`,
+        purpose: `Mejora la redacción original, ajusta gramática y ritmo, y adapta el resultado para mensajería móvil.`,
+        prompt: `/rewrite /polish /whatsapp`
+      },
+      {
+        id: `wf-05`, code: `4 comandos`, category: `slash-flujos`, subcat: `Flujos Combinados`, type: `workflow`,
+        title: `Toma de decisiones analítica`,
+        purpose: `Evalúa ventajas y desventajas, pondera alternativas, prioriza recomendaciones y define un plan.`,
+        prompt: `/proscons /decisionmatrix /recommendations /actionplan`
+      },
+      {
+        id: `wf-06`, code: `3 comandos`, category: `slash-flujos`, subcat: `Flujos Combinados`, type: `workflow`,
+        title: `Resolución de problemas raíz`,
+        purpose: `Profundiza con los 5 porqués, identifica el origen real del problema y estructura la solución.`,
+        prompt: `/fivewhys /rootcause /actionplan`
+      },
+      {
+        id: `wf-07`, code: `5 comandos`, category: `slash-flujos`, subcat: `Flujos Combinados`, type: `workflow`,
+        title: `Restauración fotográfica por fases`,
+        purpose: `Limpia daños físicos, recupera nitidez, elimina ruido, restaura color y escala la resolución.`,
+        prompt: `/clean_scratches /deblur /denoise /colorize /upscale`
+      },
+      {
+        id: `wf-08`, code: `4 comandos`, category: `slash-flujos`, subcat: `Flujos Combinados`, type: `workflow`,
+        title: `Fotografía de producto en estudio`,
+        purpose: `Captura detalle cercano con iluminación suave de estudio, desenfoque de fondo y nitidez 4K.`,
+        prompt: `/macro /soft_box /bokeh /enhance4k`
+      },
+      {
+        id: `wf-09`, code: `5 comandos`, category: `slash-flujos`, subcat: `Marca Personal y Contenido`, type: `workflow`,
+        title: `1. Atracción en redes`,
+        purpose: `Crear contenidos de alto impacto con /reelcover, /thumbnail, /quote, /beforeafter e /infographic.`,
+        prompt: `/reelcover /thumbnail /quote /beforeafter /infographic`
+      },
+      {
+        id: `wf-10`, code: `4 comandos`, category: `slash-flujos`, subcat: `Marca Personal y Contenido`, type: `workflow`,
+        title: `2. Identidad visual`,
+        purpose: `Definir el estilo de marca aplicando /branding, /logo, /poster y /magazine.`,
+        prompt: `/branding /logo /poster /magazine`
+      },
+      {
+        id: `wf-11`, code: `6 comandos`, category: `slash-flujos`, subcat: `Marca Personal y Contenido`, type: `workflow`,
+        title: `3. Marketing comercial`,
+        purpose: `Construir imágenes orientadas a ventas combinando /ad, /lifestyle, /mockup, /floating, /premium y /splash.`,
+        prompt: `/ad /lifestyle /mockup /floating /premium /splash`
+      },
+      {
+        id: `wf-12`, code: `5 comandos`, category: `slash-flujos`, subcat: `Marca Personal y Contenido`, type: `workflow`,
+        title: `4. Campañas de lanzamiento`,
+        purpose: `Ejecutar piezas de alto nivel visual utilizando /cinematic, /filmstill, /drone, /night y /noir.`,
+        prompt: `/cinematic /filmstill /drone /night /noir`
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let appState = {
+      activeCategory: `all`,
+      activeSubcat: `all`,
+      activeType: `all`,
+      searchQuery: ``,
+      onlyFavorites: false,
+      coupleAutoBase: true,
+      favorites: [],
+      combinerIds: [],
+      combinerOpen: false,
+      combinerSep: `double`,
+      combinerContext: ``,
+      varValues: {} // { itemId: { '[var]': 'value' } }
+    };
+
+    let openVarDrawerIds = new Set();
+    let toastTimer = null;
+
+    // =========================================================================
+    // 3. UTILITIES: ESCAPING, VARIABLES, CLIPBOARD, PERSISTENCE
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function normalizeText(str) {
+      return String(str || ``)
+        .toLowerCase()
+        .normalize(`NFD`)
+        .replace(/[\u0300-\u036f]/g, ``);
+    }
+
+    function extractVariables(text) {
+      const matches = text.match(/\[[^\]]+\]/g);
+      if (!matches) return [];
+      const seen = new Set();
+      const result = [];
+      for (let i = 0; i < matches.length; i++) {
+        if (!seen.has(matches[i])) {
+          seen.add(matches[i]);
+          result.push(matches[i]);
+        }
+      }
+      return result;
+    }
+
+    function getResolvedPrompt(item) {
+      let text = item.prompt;
+      const saved = appState.varValues[item.id];
+      if (saved) {
+        const keys = Object.keys(saved);
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          const val = saved[k];
+          if (val && val.trim() !== ``) {
+            text = text.split(k).join(val.trim());
+          }
+        }
+      }
+      if (item.type === `couple` && appState.coupleAutoBase) {
+        return COUPLE_PROMPT_BASE.replace(`[PEGA AQUÍ LA ESCENA DEL COMANDO]`, text);
+      }
+      return text;
+    }
+
+    function renderPromptWithHighlights(item) {
+      let text = item.prompt;
+      const saved = appState.varValues[item.id] || {};
+      const escaped = escapeHtml(text);
+      return escaped.replace(/\[([^\]]+)\]/g, function(fullMatch) {
+        const rawToken = fullMatch
+          .replace(/&amp;/g, `&`)
+          .replace(/&lt;/g, `<`)
+          .replace(/&gt;/g, `>`)
+          .replace(/&quot;/g, `"`)
+          .replace(/&#39;/g, `'`);
+        const customVal = saved[rawToken];
+        if (customVal && customVal.trim() !== ``) {
+          return `<span class="var-token">${escapeHtml(customVal.trim())}</span>`;
+        }
+        return `<span class="var-token">${fullMatch}</span>`;
+      });
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {
+        // Fallback below
+      }
+      try {
+        const ta = document.createElement(`textarea`);
+        ta.value = text;
+        ta.setAttribute(`readonly`, ``);
+        ta.style.position = `fixed`;
+        ta.style.opacity = `0`;
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand(`copy`);
+        document.body.removeChild(ta);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById(`copy-toast`);
+      const toastText = document.getElementById(`copy-toast-text`);
+      if (!toast || !toastText) return;
+      toastText.textContent = message;
+      toast.classList.add(`is-visible`);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        toast.classList.remove(`is-visible`);
+      }, 2200);
+    }
+
+    function flashButtonCopied(btnEl, originalLabel) {
+      if (!btnEl) return;
+      btnEl.classList.add(`is-copied`);
+      const span = btnEl.querySelector(`.btn-label`);
+      if (span) span.textContent = `¡Copiado!`;
+      setTimeout(function() {
+        btnEl.classList.remove(`is-copied`);
+        if (span) span.textContent = originalLabel;
+      }, 1800);
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState({
+            activeCategory: appState.activeCategory,
+            activeSubcat: appState.activeSubcat,
+            activeType: appState.activeType,
+            onlyFavorites: appState.onlyFavorites,
+            coupleAutoBase: appState.coupleAutoBase,
+            favorites: appState.favorites,
+            combinerIds: appState.combinerIds,
+            combinerOpen: appState.combinerOpen,
+            combinerSep: appState.combinerSep,
+            combinerContext: appState.combinerContext,
+            varValues: appState.varValues
+          });
+        }
+      } catch (e) {
+        // Ignore persistence errors silently in standalone mode
+      }
+    }
+
+    // =========================================================================
+    // 4. FILTERING & COMPUTATION
+    // =========================================================================
+    function getCategoryCount(catId) {
+      if (catId === `all`) return CATALOG_ITEMS.length;
+      let count = 0;
+      for (let i = 0; i < CATALOG_ITEMS.length; i++) {
+        if (CATALOG_ITEMS[i].category === catId) count++;
+      }
+      return count;
+    }
+
+    function getSubcategoriesForActive() {
+      if (appState.activeCategory === `all`) return [];
+      const counts = {};
+      const order = [];
+      for (let i = 0; i < CATALOG_ITEMS.length; i++) {
+        const item = CATALOG_ITEMS[i];
+        if (item.category === appState.activeCategory) {
+          if (!counts[item.subcat]) {
+            counts[item.subcat] = 0;
+            order.push(item.subcat);
+          }
+          counts[item.subcat]++;
+        }
+      }
+      if (order.length <= 1) return [];
+      return order.map(function(name) {
+        return { name: name, count: counts[name] };
+      });
+    }
+
+    function getFilteredItems() {
+      const q = normalizeText(appState.searchQuery.trim());
+      const favSet = new Set(appState.favorites);
+
+      return CATALOG_ITEMS.filter(function(item) {
+        if (appState.onlyFavorites && !favSet.has(item.id)) return false;
+        if (appState.activeCategory !== `all` && item.category !== appState.activeCategory) return false;
+        if (appState.activeSubcat !== `all` && item.subcat !== appState.activeSubcat) return false;
+        if (appState.activeType !== `all` && item.type !== appState.activeType) return false;
+
+        if (q !== ``) {
+          const haystack = normalizeText(
+            [item.code, item.title, item.slash || ``, item.subcat, item.purpose || ``, item.prompt].join(` `)
+          );
+          const terms = q.split(/\s+/);
+          for (let i = 0; i < terms.length; i++) {
+            if (terms[i] && haystack.indexOf(terms[i]) === -1) return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // 5. RENDERING
+    // =========================================================================
+    function renderKpis(visibleCount) {
+      const totalEl = document.getElementById(`kpi-total`);
+      const promptsEl = document.getElementById(`kpi-prompts`);
+      const slashEl = document.getElementById(`kpi-slash`);
+      const visibleEl = document.getElementById(`kpi-visible`);
+      const noteEl = document.getElementById(`kpi-filter-note`);
+
+      let promptCount = 0;
+      let slashCount = 0;
+      for (let i = 0; i < CATALOG_ITEMS.length; i++) {
+        const t = CATALOG_ITEMS[i].type;
+        if (t === `prompt` || t === `couple`) promptCount++;
+        if (t === `slash` || t === `workflow`) slashCount++;
+      }
+
+      if (totalEl) totalEl.textContent = String(CATALOG_ITEMS.length);
+      if (promptsEl) promptsEl.textContent = String(promptCount);
+      if (slashEl) slashEl.textContent = String(slashCount);
+      if (visibleEl) visibleEl.textContent = String(visibleCount);
+
+      if (noteEl) {
+        const hasFilter = appState.activeCategory !== `all` ||
+          appState.activeType !== `all` ||
+          appState.searchQuery.trim() !== `` ||
+          appState.onlyFavorites;
+        noteEl.textContent = hasFilter ? `Filtros aplicados` : `Catálogo completo`;
+      }
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById(`category-tabs`);
+      if (!container) return;
+
+      let html = ``;
+      for (let i = 0; i < CATEGORIES.length; i++) {
+        const cat = CATEGORIES[i];
+        const isActive = appState.activeCategory === cat.id;
+        const count = getCategoryCount(cat.id);
+        html += `<button type="button" class="tab-btn ${isActive ? `is-active` : ``}" onclick="selectCategory('${cat.id}')">` +
+          `<span>${escapeHtml(cat.label)}</span>` +
+          `<span class="tab-count">(${count})</span>` +
+          `</button>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderSubcategoryChips() {
+      const container = document.getElementById(`subcategory-chips`);
+      if (!container) return;
+      const subs = getSubcategoriesForActive();
+      if (subs.length === 0) {
+        container.innerHTML = ``;
+        container.style.display = `none`;
+        return;
+      }
+      container.style.display = `flex`;
+      let html = `<span class="mono-label subcat-label">Subcategoría:</span>`;
+      html += `<button type="button" class="chip-btn ${appState.activeSubcat === `all` ? `is-active` : ``}" onclick="selectSubcat('all')">Todas</button>`;
+      for (let i = 0; i < subs.length; i++) {
+        const s = subs[i];
+        html += `<button type="button" class="chip-btn ${appState.activeSubcat === s.name ? `is-active` : ``}" onclick="selectSubcat('${encodeURIComponent(s.name)}')">` +
+          `${escapeHtml(s.name)} <span class="tab-count">(${s.count})</span>` +
+          `</button>`;
+      }
+      container.innerHTML = html;
+    }
+
+    function renderContextBanners() {
+      const coupleBanner = document.getElementById(`couple-base-banner`);
+      const coupleBaseText = document.getElementById(`couple-base-text`);
+      const coupleCheckbox = document.getElementById(`toggle-couple-base`);
+      const wmBanner = document.getElementById(`watermark-flow-banner`);
+
+      if (coupleBaseText) coupleBaseText.textContent = COUPLE_PROMPT_BASE;
+      if (coupleCheckbox) coupleCheckbox.checked = appState.coupleAutoBase;
+
+      if (coupleBanner) {
+        const showCouple = appState.activeCategory === `pareja` ||
+          (appState.activeCategory === `all` && appState.activeType === `couple`);
+        coupleBanner.hidden = !showCouple;
+      }
+
+      if (wmBanner) {
+        const showWm = appState.activeCategory === `marcas-agua`;
+        wmBanner.hidden = !showWm;
+      }
+    }
+
+    function renderBadges() {
+      const combBadge = document.getElementById(`combiner-badge-count`);
+      const combInner = document.getElementById(`combiner-count-inner`);
+      const favBadge = document.getElementById(`fav-badge-count`);
+      const favBtn = document.getElementById(`btn-only-favorites`);
+      const combBtn = document.getElementById(`btn-toggle-combiner`);
+
+      if (combBadge) combBadge.textContent = String(appState.combinerIds.length);
+      if (combInner) combInner.textContent = String(appState.combinerIds.length);
+      if (favBadge) favBadge.textContent = String(appState.favorites.length);
+
+      if (favBtn) favBtn.classList.toggle(`is-active`, appState.onlyFavorites);
+      if (combBtn) combBtn.classList.toggle(`is-active`, appState.combinerOpen);
+    }
+
+    function renderCombinerPanel() {
+      const panel = document.getElementById(`combiner-panel`);
+      const listEl = document.getElementById(`combiner-list`);
+      const sepEl = document.getElementById(`combiner-sep`);
+      const ctxEl = document.getElementById(`combiner-context`);
+      const previewEl = document.getElementById(`combiner-preview`);
+
+      if (!panel) return;
+      panel.hidden = !appState.combinerOpen;
+      if (sepEl) sepEl.value = appState.combinerSep;
+      if (ctxEl && ctxEl.value !== appState.combinerContext) ctxEl.value = appState.combinerContext;
+
+      if (!listEl || !previewEl) return;
+
+      if (appState.combinerIds.length === 0) {
+        listEl.innerHTML = `<div class="combiner-item"><span class="card-purpose">Ningún elemento seleccionado todavía. Pulsa "+ Combinar" en cualquier tarjeta.</span></div>`;
+        previewEl.value = appState.combinerContext ? appState.combinerContext : ``;
+        return;
+      }
+
+      const itemMap = {};
+      for (let i = 0; i < CATALOG_ITEMS.length; i++) {
+        itemMap[CATALOG_ITEMS[i].id] = CATALOG_ITEMS[i];
+      }
+
+      let listHtml = ``;
+      const chunks = [];
+      for (let i = 0; i < appState.combinerIds.length; i++) {
+        const id = appState.combinerIds[i];
+        const item = itemMap[id];
+        if (!item) continue;
+        chunks.push(getResolvedPrompt(item));
+        listHtml += `<div class="combiner-item">` +
+          `<span class="combiner-item-title">${escapeHtml(item.code)} · ${escapeHtml(item.title)}</span>` +
+          `<button type="button" class="btn-icon-only" onclick="toggleCombineItem('${item.id}')" title="Quitar del combinador" aria-label="Quitar ${escapeHtml(item.title)}">` +
+          `<i data-lucide="x" aria-hidden="true"></i>` +
+          `</button>` +
+          `</div>`;
+      }
+      listEl.innerHTML = listHtml;
+
+      let joiner = `\n\n`;
+      if (appState.combinerSep === `divider`) joiner = `\n\n---\n\n`;
+      else if (appState.combinerSep === `space`) joiner = ` `;
+      else if (appState.combinerSep === `slash`) joiner = ` `;
+
+      let combined = chunks.join(joiner);
+      if (appState.combinerContext.trim() !== ``) {
+        combined = `Contexto: ${appState.combinerContext.trim()}${joiner}${combined}`;
+      }
+      previewEl.value = combined;
+    }
+
+    function buildCardHtml(item, favSet, combSet) {
+      const isFav = favSet.has(item.id);
+      const isComb = combSet.has(item.id);
+      const vars = extractVariables(item.prompt);
+      const hasVars = vars.length > 0;
+      const isVarOpen = openVarDrawerIds.has(item.id);
+      const isCompactSlash = item.type === `slash`;
+      const isLong = item.prompt.length > 360;
+
+      const copyLabel = item.type === `couple` && appState.coupleAutoBase
+        ? `Copiar completo`
+        : `Copiar`;
+
+      let badgeHtml = `<span class="tag-pill">${escapeHtml(item.subcat)}</span>`;
+      if (item.slash) {
+        badgeHtml = `<span class="tag-pill is-slash">${escapeHtml(item.slash)}</span>`;
+      }
+
+      let varsDrawerHtml = ``;
+      if (hasVars) {
+        const saved = appState.varValues[item.id] || {};
+        let fieldsHtml = ``;
+        for (let i = 0; i < vars.length; i++) {
+          const v = vars[i];
+          const val = saved[v] || ``;
+          const cleanName = v.slice(1, -1);
+          const inputId = `var-${item.id}-${i}`;
+          fieldsHtml += `<div class="var-field">` +
+            `<label for="${inputId}">${escapeHtml(cleanName)}</label>` +
+            `<input id="${inputId}" type="text" value="${escapeHtml(val)}" placeholder="Escribe ${escapeHtml(cleanName)}…" oninput="updateCardVar('${item.id}', '${encodeURIComponent(v)}', this.value)">` +
+            `</div>`;
+        }
+        varsDrawerHtml = `<div class="vars-drawer" id="vars-${item.id}" ${isVarOpen ? `` : `hidden`}>${fieldsHtml}</div>`;
+      }
+
+      const showPromptBox = !(isCompactSlash && item.prompt === item.title);
+      const promptBoxHtml = showPromptBox
+        ? `<div class="card-prompt-box ${isLong ? `is-long` : ``}" id="prompt-box-${item.id}">${renderPromptWithHighlights(item)}</div>`
+        : ``;
+
+      return `<article class="prompt-card ${isComb ? `is-selected-combine` : ``}" id="card-${item.id}">` +
+        `<div class="card-top">` +
+          `<div class="card-meta-row">` +
+            `<span class="mono-label">${escapeHtml(item.code)} · ${escapeHtml(item.subcat)}</span>` +
+            `${badgeHtml}` +
+          `</div>` +
+          `<h3 class="card-title">${escapeHtml(item.title)}</h3>` +
+          `${item.purpose ? `<p class="card-purpose">${escapeHtml(item.purpose)}</p>` : ``}` +
+          `${promptBoxHtml}` +
+          `${varsDrawerHtml}` +
+        `</div>` +
+        `<div class="card-actions">` +
+          `<div class="card-actions-left">` +
+            `<button type="button" class="btn btn-primary btn-sm" id="copy-btn-${item.id}" onclick="copyItemPrompt('${item.id}', this)">` +
+              `<i data-lucide="copy" aria-hidden="true"></i>` +
+              `<span class="btn-label">${copyLabel}</span>` +
+            `</button>` +
+            `${hasVars ? `<button type="button" class="btn btn-ghost btn-sm" onclick="toggleVarDrawer('${item.id}')">` +
+              `<i data-lucide="sliders-horizontal" aria-hidden="true"></i>` +
+              `<span>Rellenar (${vars.length})</span>` +
+            `</button>` : ``}` +
+            `<button type="button" class="btn btn-secondary btn-sm ${isComb ? `is-active` : ``}" onclick="toggleCombineItem('${item.id}')">` +
+              `<span>${isComb ? `En combinador` : `+ Combinar`}</span>` +
+            `</button>` +
+          `</div>` +
+          `<button type="button" class="btn-icon-only ${isFav ? `is-fav` : ``}" onclick="toggleFavorite('${item.id}')" title="${isFav ? `Quitar de favoritos` : `Guardar en favoritos`}" aria-label="${isFav ? `Quitar de favoritos` : `Guardar en favoritos`}">` +
+            `<i data-lucide="bookmark" aria-hidden="true"></i>` +
+          `</button>` +
+        `</div>` +
+      `</article>`;
+    }
+
+    function renderCatalog() {
+      const container = document.getElementById(`catalog-container`);
+      if (!container) return;
+
+      const items = getFilteredItems();
+      renderKpis(items.length);
+      renderCategoryTabs();
+      renderSubcategoryChips();
+      renderContextBanners();
+      renderBadges();
+      renderCombinerPanel();
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="empty-state">` +
+          `<span class="mono-label">Sin coincidencias</span>` +
+          `<h3>No se encontraron prompts o comandos</h3>` +
+          `<p>Ningún elemento del catálogo coincide con la búsqueda o los filtros actuales. Limpia los filtros para volver a explorar los ${CATALOG_ITEMS.length} recursos.</p>` +
+          `<button type="button" class="btn btn-primary" onclick="resetAllFilters()">Mostrar todo el catálogo</button>` +
+          `</div>`;
+        refreshIcons();
+        return;
+      }
+
+      const favSet = new Set(appState.favorites);
+      const combSet = new Set(appState.combinerIds);
+
+      // Group items by category in canonical order
+      const catNames = {};
+      for (let i = 0; i < CATEGORIES.length; i++) {
+        catNames[CATEGORIES[i].id] = CATEGORIES[i].label;
+      }
+
+      const grouped = {};
+      const groupOrder = [];
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (!grouped[it.category]) {
+          grouped[it.category] = [];
+          groupOrder.push(it.category);
+        }
+        grouped[it.category].push(it);
+      }
+
+      let html = ``;
+      for (let g = 0; g < groupOrder.length; g++) {
+        const catId = groupOrder[g];
+        const list = grouped[catId];
+        const allSlash = list.every(function(x) { return x.type === `slash`; });
+
+        html += `<section class="section-block">` +
+          `<div class="section-head">` +
+            `<h2 class="section-title">${escapeHtml(catNames[catId] || catId)}</h2>` +
+            `<span class="mono-label">${list.length} ${list.length === 1 ? `elemento` : `elementos`}</span>` +
+          `</div>` +
+          `<div class="card-grid ${allSlash ? `is-compact` : ``}">`;
+
+        for (let j = 0; j < list.length; j++) {
+          html += buildCardHtml(list[j], favSet, combSet);
+        }
+
+        html += `</div></section>`;
+      }
+
+      container.innerHTML = html;
+      refreshIcons();
+    }
+
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === `function`) {
+          window.lucide.createIcons();
+        }
+      } catch (e) {
+        // Icon library optional fallback
+      }
+    }
+
+    // =========================================================================
+    // 6. HOISTED EVENT HANDLERS (onclick / oninput / onchange)
+    // =========================================================================
+    function selectCategory(catId) {
+      appState.activeCategory = catId;
+      appState.activeSubcat = `all`;
+      persistState();
+      renderCatalog();
+    }
+
+    function selectSubcat(encodedName) {
+      appState.activeSubcat = encodedName === `all` ? `all` : decodeURIComponent(encodedName);
+      persistState();
+      renderCatalog();
+    }
+
+    function handleSearchInput(val) {
+      appState.searchQuery = val;
+      const clearBtn = document.getElementById(`btn-clear-search`);
+      if (clearBtn) clearBtn.hidden = val.trim() === ``;
+      renderCatalog();
+    }
+
+    function clearSearch() {
+      appState.searchQuery = ``;
+      const input = document.getElementById(`search-input`);
+      const clearBtn = document.getElementById(`btn-clear-search`);
+      if (input) input.value = ``;
+      if (clearBtn) clearBtn.hidden = true;
+      renderCatalog();
+    }
+
+    function handleTypeChange(val) {
+      appState.activeType = val;
+      persistState();
+      renderCatalog();
+    }
+
+    function toggleFavoritesOnly() {
+      appState.onlyFavorites = !appState.onlyFavorites;
+      persistState();
+      renderCatalog();
+    }
+
+    function resetAllFilters() {
+      appState.activeCategory = `all`;
+      appState.activeSubcat = `all`;
+      appState.activeType = `all`;
+      appState.searchQuery = ``;
+      appState.onlyFavorites = false;
+
+      const input = document.getElementById(`search-input`);
+      const typeSel = document.getElementById(`type-select`);
+      const clearBtn = document.getElementById(`btn-clear-search`);
+      if (input) input.value = ``;
+      if (typeSel) typeSel.value = `all`;
+      if (clearBtn) clearBtn.hidden = true;
+
+      persistState();
+      renderCatalog();
+    }
+
+    function toggleCoupleAutoBase(checked) {
+      appState.coupleAutoBase = Boolean(checked);
+      persistState();
+      renderCatalog();
+    }
+
+    async function copyCoupleBase(btnEl) {
+      const ok = await copyToClipboard(COUPLE_PROMPT_BASE);
+      if (ok) {
+        showToast(`¡Prompt Base copiado al portapapeles!`);
+        if (btnEl) {
+          const span = btnEl.querySelector(`span`);
+          const orig = span ? span.textContent : `Copiar Prompt Base`;
+          btnEl.classList.add(`is-copied`);
+          if (span) span.textContent = `¡Copiado!`;
+          setTimeout(function() {
+            btnEl.classList.remove(`is-copied`);
+            if (span) span.textContent = orig;
+          }, 1800);
+        }
+      }
+    }
+
+    async function copyWatermarkFullFlow(btnEl) {
+      const wmItems = CATALOG_ITEMS.filter(function(it) { return it.category === `marcas-agua`; });
+      const combined = wmItems.map(function(it, idx) {
+        return `--- PASO ${idx + 1}: ${it.title.toUpperCase()} ---\n${it.prompt}`;
+      }).join(`\n\n`);
+      const ok = await copyToClipboard(combined);
+      if (ok) {
+        showToast(`¡Flujo completo de 3 pasos copiado!`);
+        if (btnEl) {
+          const span = btnEl.querySelector(`span`);
+          const orig = span ? span.textContent : `Copiar flujo completo (3 pasos)`;
+          btnEl.classList.add(`is-copied`);
+          if (span) span.textContent = `¡Copiado!`;
+          setTimeout(function() {
+            btnEl.classList.remove(`is-copied`);
+            if (span) span.textContent = orig;
+          }, 1800);
+        }
+      }
+    }
+
+    async function copyItemPrompt(itemId, btnEl) {
+      let target = null;
+      for (let i = 0; i < CATALOG_ITEMS.length; i++) {
+        if (CATALOG_ITEMS[i].id === itemId) {
+          target = CATALOG_ITEMS[i];
+          break;
+        }
+      }
+      if (!target) return;
+
+      const textToCopy = getResolvedPrompt(target);
+      const ok = await copyToClipboard(textToCopy);
+      if (ok) {
+        const origLabel = target.type === `couple` && appState.coupleAutoBase ? `Copiar completo` : `Copiar`;
+        flashButtonCopied(btnEl, origLabel);
+        const msg = target.type === `couple` && appState.coupleAutoBase
+          ? `¡Copiado! Prompt Base + ${target.title}`
+          : `¡Copiado! ${target.title}`;
+        showToast(msg);
+      }
+    }
+
+    function toggleVarDrawer(itemId) {
+      if (openVarDrawerIds.has(itemId)) {
+        openVarDrawerIds.delete(itemId);
+      } else {
+        openVarDrawerIds.add(itemId);
+      }
+      const drawer = document.getElementById(`vars-${itemId}`);
+      if (drawer) drawer.hidden = !openVarDrawerIds.has(itemId);
+    }
+
+    function updateCardVar(itemId, encodedVar, value) {
+      const varKey = decodeURIComponent(encodedVar);
+      if (!appState.varValues[itemId]) appState.varValues[itemId] = {};
+      appState.varValues[itemId][varKey] = value;
+
+      let target = null;
+      for (let i = 0; i < CATALOG_ITEMS.length; i++) {
+        if (CATALOG_ITEMS[i].id === itemId) {
+          target = CATALOG_ITEMS[i];
+          break;
+        }
+      }
+      if (target) {
+        const box = document.getElementById(`prompt-box-${itemId}`);
+        if (box) box.innerHTML = renderPromptWithHighlights(target);
+      }
+      renderCombinerPanel();
+      persistState();
+    }
+
+    function toggleFavorite(itemId) {
+      const idx = appState.favorites.indexOf(itemId);
+      if (idx === -1) {
+        appState.favorites.push(itemId);
+        showToast(`Guardado en favoritos`);
+      } else {
+        appState.favorites.splice(idx, 1);
+      }
+      persistState();
+      renderCatalog();
+    }
+
+    function toggleCombinerPanel() {
+      appState.combinerOpen = !appState.combinerOpen;
+      persistState();
+      renderBadges();
+      renderCombinerPanel();
+    }
+
+    function toggleCombineItem(itemId) {
+      const idx = appState.combinerIds.indexOf(itemId);
+      if (idx === -1) {
+        appState.combinerIds.push(itemId);
+        if (!appState.combinerOpen) appState.combinerOpen = true;
+      } else {
+        appState.combinerIds.splice(idx, 1);
+      }
+      persistState();
+      renderCatalog();
+    }
+
+    function clearCombiner() {
+      appState.combinerIds = [];
+      appState.combinerContext = ``;
+      const ctxEl = document.getElementById(`combiner-context`);
+      if (ctxEl) ctxEl.value = ``;
+      persistState();
+      renderCatalog();
+    }
+
+    function handleCombinerOptionChange() {
+      const sepEl = document.getElementById(`combiner-sep`);
+      const ctxEl = document.getElementById(`combiner-context`);
+      if (sepEl) appState.combinerSep = sepEl.value;
+      if (ctxEl) appState.combinerContext = ctxEl.value;
+      persistState();
+      renderCombinerPanel();
+    }
+
+    async function copyCombinedPrompt() {
+      const previewEl = document.getElementById(`combiner-preview`);
+      const btnEl = document.getElementById(`btn-copy-combined`);
+      if (!previewEl || !previewEl.value.trim()) {
+        showToast(`Añade al menos un elemento al combinador`);
+        return;
+      }
+      const ok = await copyToClipboard(previewEl.value);
+      if (ok) {
+        showToast(`¡Combinación copiada al portapapeles!`);
+        if (btnEl) {
+          const span = btnEl.querySelector(`span`);
+          const orig = span ? span.textContent : `Copiar combinación`;
+          btnEl.classList.add(`is-copied`);
+          if (span) span.textContent = `¡Copiado!`;
+          setTimeout(function() {
+            btnEl.classList.remove(`is-copied`);
+            if (span) span.textContent = orig;
+          }, 1800);
+        }
+      }
+    }
+
+    function exportCombinedText() {
+      const previewEl = document.getElementById(`combiner-preview`);
+      if (!previewEl || !previewEl.value.trim()) {
+        showToast(`El combinador está vacío`);
+        return;
+      }
+      const content = previewEl.value;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `prompts-combinados.txt`
+        });
+        showToast(`Descarga iniciada: prompts-combinados.txt`);
+        return;
+      }
+      try {
+        const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement(`a`);
+        link.href = url;
+        link.download = `prompts-combinados.txt`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast(`Archivo exportado: prompts-combinados.txt`);
+      } catch (e) {
+        showToast(`Usa "Copiar combinación" para llevar el texto al portapapeles`);
+      }
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION & SHIM STARTUP
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (typeof saved.activeCategory === `string`) appState.activeCategory = saved.activeCategory;
+            if (typeof saved.activeSubcat === `string`) appState.activeSubcat = saved.activeSubcat;
+            if (typeof saved.activeType === `string`) appState.activeType = saved.activeType;
+            if (typeof saved.onlyFavorites === `boolean`) appState.onlyFavorites = saved.onlyFavorites;
+            if (typeof saved.coupleAutoBase === `boolean`) appState.coupleAutoBase = saved.coupleAutoBase;
+            if (Array.isArray(saved.favorites)) appState.favorites = saved.favorites;
+            if (Array.isArray(saved.combinerIds)) appState.combinerIds = saved.combinerIds;
+            if (typeof saved.combinerOpen === `boolean`) appState.combinerOpen = saved.combinerOpen;
+            if (typeof saved.combinerSep === `string`) appState.combinerSep = saved.combinerSep;
+            if (typeof saved.combinerContext === `string`) appState.combinerContext = saved.combinerContext;
+            if (saved.varValues && typeof saved.varValues === `object`) appState.varValues = saved.varValues;
+          }
+        }
+      } catch (e) {
+        // Proceed with defaults
+      }
+
+      const typeSel = document.getElementById(`type-select`);
+      if (typeSel) typeSel.value = appState.activeType;
+
+      renderCatalog();
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (e) {
+        // Standalone mode
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="showroom">
+  <title>Comandos y Prompts de Fotografía y Video con IA — Estudio Copy &amp; Paste</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Inter:wght@100..900&family=JetBrains+Mono:wght@400..700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Showroom) */
+      --background: #fbfbfd;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+
+      /* Ink */
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      /* Rules */
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      /* Accents */
+      --primary: #006bd6;
+      --primary-hover: #0058b0;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* Semantic */
+      --positive: #248a3d;
+      --positive-container: #eaf6ed;
+      --on-positive: #ffffff;
+      --warning: #bf4800;
+      --warning-container: #fdf0e8;
+
+      /* Focus */
+      --focus: #006bd6;
+
+      /* Fonts */
+      --font-headline: 'Inter Tight', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(2rem, 1.35rem + 2.4vw, 3.25rem);
+      --headline-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.875rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+      --mono-size: 0.8125rem;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-md: 1rem;
+      --rounded-lg: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Style effects */
+      --headline-tracking: -0.035em;
+      --section-tracking: -0.02em;
+      --figure-tracking: -0.03em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --toast-shadow: 0 12px 32px rgb(0 0 0 / 0.16);
+      --focus-ring: 0 0 0 3px rgb(0 107 214 / 0.28);
+      --chevron: " \203A";
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus states */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Showroom centered headline stack */
+    .headline-stack {
+      text-align: center;
+      padding-block: var(--space-xl) var(--space-md);
+    }
+    .headline-stack.hero {
+      padding-block: var(--space-xl) var(--space-lg);
+    }
+    .eyebrow {
+      display: inline-block;
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      margin: 0 0 var(--space-sm);
+    }
+    .headline-stack h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.05;
+      color: var(--on-surface);
+      margin: 0 auto;
+      max-width: 22ch;
+    }
+    .headline-stack h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: var(--section-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+      margin: 0 auto;
+      max-width: 28ch;
+    }
+    .headline-stack .lede {
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      max-width: 54ch;
+      margin: var(--space-md) auto 0;
+      line-height: 1.5;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    /* Buttons (Showroom pills) */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border: 0;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-in-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary.is-copied {
+      background-color: var(--positive);
+      color: var(--on-positive);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 0;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-in-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover { background-color: var(--surface-container-high); }
+    .btn-secondary:active { transform: scale(0.98); }
+    .btn-secondary.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-secondary.is-copied {
+      background-color: var(--positive-container);
+      color: var(--positive);
+    }
+
+    .link-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      background: transparent;
+      border: 0;
+      padding: var(--space-sm) var(--space-xs);
+      min-height: 44px;
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .link-action:hover { text-decoration: underline; }
+    .link-action::after { content: var(--chevron); }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out);
+    }
+    .btn-icon:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-icon.is-favorited {
+      color: var(--secondary);
+      background-color: var(--warning-container);
+    }
+
+    /* Icon swap inside copy buttons */
+    .icon-default, .icon-success {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-success { display: none; }
+    .is-copied .icon-default { display: none; }
+    .is-copied .icon-success { display: inline-flex; }
+    .icon-default svg, .icon-success svg, .btn-icon svg, .btn-secondary svg, .btn-primary svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Showroom borderless tiles */
+    .tile {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+    }
+
+    /* KPI Figure Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .tile.figure {
+      text-align: center;
+      padding: var(--space-lg) var(--space-md);
+    }
+    .tile.figure .label {
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      margin: 0 0 var(--space-xs);
+    }
+    .tile.figure .value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.75rem, 1.35rem + 1.2vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: var(--figure-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+    }
+    .tile.figure .caption {
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin: var(--space-xs) 0 0;
+    }
+
+    /* Builder Workbench */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .builder-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-group.full {
+      grid-column: 1 / -1;
+    }
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    label.field-label {
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    .field-hint {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+    }
+
+    input[type="text"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      transition: box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    input[type="text"],
+    input[type="search"],
+    select {
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+    }
+    select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    textarea {
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      resize: vertical;
+      min-height: 108px;
+      font-family: var(--font-body);
+    }
+    input[type="text"]:focus,
+    input[type="search"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Quick Subject Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+    .chip-btn:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Segmented control */
+    .segmented-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background-color: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+    }
+    .seg-btn {
+      flex: 1 1 auto;
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+    .seg-btn.is-selected {
+      background-color: var(--background);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Builder Output Tile */
+    .builder-output-tile {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .output-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+    .builder-textarea {
+      min-height: 164px;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+    .spec-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .builder-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .builder-actions-row .btn-primary {
+      flex: 1 1 220px;
+    }
+
+    /* Search & Filter Control Center */
+    .filter-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .search-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-in-out), color var(--dur-short) var(--ease-in-out);
+    }
+    .filter-pill:hover {
+      background-color: var(--surface-container);
+    }
+    .filter-pill.is-active {
+      background-color: var(--tertiary);
+      color: var(--background);
+    }
+    .filter-pill .count-badge {
+      font-variant-numeric: tabular-nums;
+      opacity: 0.8;
+      font-size: var(--label-size);
+    }
+    .results-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Card Grids (Commands & Styles) */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-wrapper {
+      container-type: inline-size;
+      display: flex;
+    }
+    .prompt-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .prompt-card:hover {
+      box-shadow: var(--tile-shadow-hover);
+      transform: translateY(-2px);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .cmd-copy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--tertiary);
+      color: var(--background);
+      font-family: var(--font-mono);
+      font-size: var(--mono-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-in-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .cmd-copy-pill:hover {
+      background-color: var(--primary);
+    }
+    .cmd-copy-pill.is-copied {
+      background-color: var(--positive);
+      color: var(--on-positive);
+    }
+    .category-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .card-title {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .card-desc {
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+    .card-textarea {
+      min-height: 112px;
+      font-size: 0.875rem;
+      line-height: 1.55;
+    }
+    .reset-text-btn {
+      background: transparent;
+      border: 0;
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 36px;
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: var(--rounded);
+    }
+    .reset-text-btn:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: auto;
+      padding-top: var(--space-xs);
+    }
+
+    /* Style Tech Specs grid inside Style cards */
+    .tech-specs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    @container (max-width: 390px) {
+      .tech-specs {
+        grid-template-columns: 1fr;
+      }
+    }
+    .tech-spec-box {
+      background-color: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .tech-spec-key {
+      display: block;
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .tech-spec-val {
+      display: block;
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      margin-top: var(--space-xs);
+    }
+
+    /* Recent Copy History Strip */
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .history-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      max-width: 100%;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-in-out);
+    }
+    .history-pill:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .history-pill-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 28ch;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-2xl) var(--space-lg);
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+    }
+    .empty-state h3 {
+      font-family: var(--font-headline);
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0 0 var(--space-sm);
+    }
+    .empty-state p {
+      color: var(--on-surface-variant);
+      margin: 0 auto var(--space-lg);
+      max-width: 44ch;
+    }
+
+    /* Toast Feedback */
+    .toast {
+      position: fixed;
+      bottom: var(--space-lg);
+      left: 50%;
+      transform: translate(-50%, 16px);
+      background-color: var(--tertiary);
+      color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-lg);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: var(--toast-shadow);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      text-align: center;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .site-footer p {
+      margin: 0 auto;
+      max-width: 65ch;
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 860px) {
+      .builder-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .builder-inputs-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .search-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .tile, .prompt-card {
+        padding: var(--space-md);
+      }
+      .card-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .card-footer .btn-primary,
+      .card-footer .link-action {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- 1. Hero Header -->
+    <header class="headline-stack hero">
+      <p class="eyebrow">Estudio Copy &amp; Paste · Fotografía y video con IA</p>
+      <h1>Comandos y prompts listos para copiar en un clic</h1>
+      <p class="lede">Accede al instante a los 14 comandos rápidos, personaliza cada plantilla y combina sujeto, estilo, lente e iluminación en un flujo limpio pensado para producir más rápido.</p>
+      <div class="hero-actions">
+        <button type="button" class="btn-primary" onclick="scrollToSection('builder-section')">
+          <span class="icon-default"><i data-lucide="sliders-horizontal" aria-hidden="true"></i></span>
+          <span>Ir al constructor de prompts</span>
+        </button>
+        <button type="button" class="link-action" onclick="scrollToSection('commands-section')">Explorar los 14 comandos</button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section aria-label="Resumen de recursos disponibles" class="kpi-grid">
+      <div class="tile figure">
+        <p class="label">Comandos rápidos</p>
+        <p class="value">14</p>
+        <p class="caption">Atajos /slash con plantilla editable</p>
+      </div>
+      <div class="tile figure">
+        <p class="label">Estilos fotográficos</p>
+        <p class="value">8</p>
+        <p class="caption">Con cámara, lente e iluminación</p>
+      </div>
+      <div class="tile figure">
+        <p class="label">Prompts copiados</p>
+        <p class="value" id="kpi-copied-count">0</p>
+        <p class="caption">En tu sesión actual (<span id="kpi-fav-count">0</span> favoritos)</p>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Prompt Builder -->
+    <section id="builder-section" aria-labelledby="builder-heading">
+      <div class="headline-stack">
+        <p class="eyebrow">Constructor interactivo</p>
+        <h2 id="builder-heading">Combina sujeto, estilo, lente e iluminación</h2>
+        <p class="lede">Configura los cuatro pilares de una toma profesional. El resultado se actualiza al instante para copiarlo con un clic.</p>
+      </div>
+
+      <div class="builder-grid">
+        <!-- Builder Controls -->
+        <div class="tile">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="builder-subject">Sujeto o producto principal</label>
+              <span class="field-hint">Describe qué aparece en escena</span>
+            </div>
+            <input type="text" id="builder-subject" value="frasco de perfume de vidrio ámbar sobre piedra travertino húmeda" oninput="updateBuilderInput('subject', this.value)">
+            <div class="chip-row" aria-label="Ejemplos rápidos de sujeto">
+              <button type="button" class="chip-btn" onclick="applySubjectSuggestion('frasco de perfume de vidrio ámbar sobre piedra travertino')">Perfume en piedra</button>
+              <button type="button" class="chip-btn" onclick="applySubjectSuggestion('retrato de modelo con abrigo estructurado beige')">Retrato editorial</button>
+              <button type="button" class="chip-btn" onclick="applySubjectSuggestion('zapatilla deportiva técnica suspendida en el aire')">Zapatilla en vuelo</button>
+              <button type="button" class="chip-btn" onclick="applySubjectSuggestion('taza de café espresso recién servido con crema densa')">Espresso humeante</button>
+              <button type="button" class="chip-btn" onclick="applySubjectSuggestion('pabellón minimalista de hormigón visto junto al agua')">Pabellón minimalista</button>
+            </div>
+          </div>
+
+          <div class="builder-inputs-grid">
+            <div class="field-group">
+              <label class="field-label" for="builder-command">Comando rápido (opcional)</label>
+              <select id="builder-command" onchange="updateBuilderInput('commandPrefix', this.value)">
+                <option value="">Sin comando previo (prompt puro)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="builder-style">Estilo fotográfico</label>
+              <select id="builder-style" onchange="updateBuilderInput('styleId', this.value)"></select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="builder-lens">Lente y óptica</label>
+              <select id="builder-lens" onchange="updateBuilderInput('lens', this.value)">
+                <option value="Lente 85mm f/1.4 con bokeh cremoso y compresión natural">85mm f/1.4 (Retrato y belleza)</option>
+                <option value="Lente 50mm f/1.8 estándar con perspectiva fiel al ojo humano">50mm f/1.8 (Clásico versátil)</option>
+                <option value="Lente 100mm Macro f/2.8 con nitidez extrema en microtexturas">100mm Macro f/2.8 (Producto y detalle)</option>
+                <option value="Lente 35mm f/2 documental con contexto ambiental equilibrado">35mm f/2 (Narrativa y calle)</option>
+                <option value="Lente 24mm Tilt-Shift f/8 sin distorsión de líneas verticales">24mm Tilt-Shift f/8 (Arquitectura)</option>
+                <option value="Óptica anamórfica 40mm T2.0 con relación panorámica y destellos sutiles">Anamórfico 40mm T2.0 (Cine)</option>
+                <option value="Teleobjetivo 70-200mm f/2.8 con fondo fuertemente desenfocado">70-200mm f/2.8 (Pasarela y acción)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="builder-lighting">Iluminación</label>
+              <select id="builder-lighting" onchange="updateBuilderInput('lighting', this.value)">
+                <option value="Iluminación de estudio con softbox cenital difuso y rebote lateral suave">Estudio softbox difuso (limpia)</option>
+                <option value="Luz dorada de atardecer rasante con reflejos cálidos y sombras largas">Hora dorada (cálida y natural)</option>
+                <option value="Claroscuro dramático estilo Rembrandt con alto contraste y fondo profundo">Claroscuro Rembrandt (dramática)</option>
+                <option value="Iluminación bi-color de neón cian y magenta con reflejos sobre superficie húmeda">Neón cian y magenta (nocturna)</option>
+                <option value="Luz natural suave entrando por ventanal lateral sin destellos duros">Luz de ventana suave (fine art)</option>
+                <option value="Contraluz volumétrico atravesando bruma ligera con recorte en bordes">Contraluz volumétrico (cinematográfica)</option>
+                <option value="Luz dura de mediodía con sombras geométricas nítidas y contraste alto">Luz solar dura (editorial / gráfica)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="builder-motion">Movimiento (para video IA)</label>
+              <select id="builder-motion" onchange="updateBuilderInput('motion', this.value)">
+                <option value="">Fotografía fija (sin movimiento)</option>
+                <option value="Movimiento orbital lento de 180 grados alrededor del sujeto">Órbita suave 180°</option>
+                <option value="Dolly-in cinematográfico continuo acercándose al punto focal">Dolly-in progresivo</option>
+                <option value="Cámara lenta a 120 fps congelando partículas y reflejos en suspensión">Cámara lenta 120 fps</option>
+                <option value="Paneo lateral estabilizado en gimbal con parallax marcado">Paneo lateral gimbal</option>
+                <option value="Zoom espacial continuo desde plano general hasta macro">Zoom continuo</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Formato de salida</span>
+              <div class="segmented-row" role="group" aria-label="Formato de relación de aspecto">
+                <button type="button" class="seg-btn" data-aspect="1:1" onclick="setAspectRatio('1:1')">1:1</button>
+                <button type="button" class="seg-btn" data-aspect="4:5" onclick="setAspectRatio('4:5')">4:5</button>
+                <button type="button" class="seg-btn" data-aspect="16:9" onclick="setAspectRatio('16:9')">16:9</button>
+                <button type="button" class="seg-btn" data-aspect="9:16" onclick="setAspectRatio('9:16')">9:16</button>
+                <button type="button" class="seg-btn" data-aspect="3:2" onclick="setAspectRatio('3:2')">3:2</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="builder-actions-row" style="margin-top: var(--space-lg);">
+            <button type="button" class="btn-secondary" onclick="randomizeBuilder()">
+              <i data-lucide="shuffle" aria-hidden="true"></i>
+              <span>Combinación aleatoria</span>
+            </button>
+            <button type="button" class="btn-secondary" onclick="resetBuilder()">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+              <span>Restablecer constructor</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Result Panel -->
+        <div class="tile builder-output-tile">
+          <div class="output-header">
+            <span class="status-pill">Prompt ensamblado en vivo</span>
+            <span class="field-hint" id="builder-char-count">0 caracteres</span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="builder-output">Texto final listo para copiar y pegar</label>
+            <textarea id="builder-output" class="builder-textarea" oninput="onManualBuilderEdit(this.value)"></textarea>
+          </div>
+
+          <div class="spec-pills-row" id="builder-specs-summary" aria-label="Parámetros activos"></div>
+
+          <div class="builder-actions-row">
+            <button type="button" id="builder-copy-btn" class="btn-primary" onclick="copyBuilderPrompt(this)">
+              <span class="icon-default"><i data-lucide="copy" aria-hidden="true"></i></span>
+              <span class="icon-success"><i data-lucide="check" aria-hidden="true"></i></span>
+              <span class="btn-label">Copiar prompt al portapapeles</span>
+            </button>
+            <button type="button" class="btn-secondary" onclick="syncBuilderOutput(true)">
+              <i data-lucide="refresh-cw" aria-hidden="true"></i>
+              <span>Regenerar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Search & Filter Bar -->
+    <section aria-labelledby="filter-heading" class="tile filter-panel">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <label class="field-label" id="filter-heading" for="global-search">Buscar comando, estilo, cámara, lente o palabra clave</label>
+          <input type="search" id="global-search" placeholder="Ejemplo: /unboxing, 35mm, producto, neón, vapor…" oninput="setSearchQuery(this.value)">
+        </div>
+        <button type="button" id="clear-filters-btn" class="btn-secondary" onclick="clearAllFilters()">
+          <i data-lucide="x" aria-hidden="true"></i>
+          <span>Limpiar filtros</span>
+        </button>
+      </div>
+
+      <div class="category-pills" id="category-pills" role="group" aria-label="Filtrar por categoría"></div>
+
+      <div class="results-meta">
+        <span id="results-summary">Mostrando 14 comandos y 8 estilos</span>
+        <span>Haz clic en cualquier botón negro <code style="font-family: var(--font-mono);">/comando</code> para copiar solo el atajo.</span>
+      </div>
+    </section>
+
+    <!-- 4. Quick Commands Panel -->
+    <section id="commands-section" aria-labelledby="commands-heading">
+      <div class="headline-stack">
+        <p class="eyebrow">Panel de comandos rápidos</p>
+        <h2 id="commands-heading">Los 14 atajos listos para copiar y editar</h2>
+        <p class="lede">Cada tarjeta incluye su atajo oficial, una explicación práctica, plantilla editable con variables entre corchetes y copiado instantáneo.</p>
+      </div>
+      <div id="commands-grid" class="card-grid"></div>
+      <div id="commands-empty" class="empty-state" hidden>
+        <h3>No hay comandos que coincidan con tu búsqueda</h3>
+        <p>Prueba con otro término o restablece los filtros activos para volver a ver los 14 comandos rápidos.</p>
+        <button type="button" class="btn-primary" onclick="clearAllFilters()">Mostrar todos los comandos</button>
+      </div>
+    </section>
+
+    <!-- 5. Photo Styles Library -->
+    <section id="styles-section" aria-labelledby="styles-heading">
+      <div class="headline-stack">
+        <p class="eyebrow">Biblioteca de estilos</p>
+        <h2 id="styles-heading">8 configuraciones fotográficas con parámetros técnicos</h2>
+        <p class="lede">Prompts modelo calibrados por cámara, lente e iluminación. Cópialos directamente o cárgalos en el constructor para adaptarlos a tu sujeto.</p>
+      </div>
+      <div id="styles-grid" class="card-grid"></div>
+      <div id="styles-empty" class="empty-state" hidden>
+        <h3>No hay estilos que coincidan con tu búsqueda</h3>
+        <p>Ajusta tu búsqueda o cambia la categoría seleccionada para explorar los 8 estilos fotográficos.</p>
+        <button type="button" class="btn-primary" onclick="clearAllFilters()">Mostrar todos los estilos</button>
+      </div>
+    </section>
+
+    <!-- 6. Recent Copy History -->
+    <section id="history-section" aria-labelledby="history-heading" class="tile">
+      <div class="output-header" style="margin-bottom: var(--space-md);">
+        <div>
+          <h2 id="history-heading" class="card-title">Portapapeles reciente de esta sesión</h2>
+          <p class="card-desc">Vuelve a copiar al instante cualquiera de tus últimos prompts utilizados.</p>
+        </div>
+        <button type="button" id="clear-history-btn" class="btn-secondary" onclick="clearCopyHistory(this)">
+          <i data-lucide="trash-2" aria-hidden="true"></i>
+          <span>Vaciar historial</span>
+        </button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <p>Fuentes de referencia: listado de comandos rápidos (/comercial-pro, /unboxing, /pasarela, /zoom-espacial, /escenarios, /splash, /recien-servido, /giro-360, /logo-animado, /dia-a-noche, /se-arma-solo, /foto-viva, /recorrido, /lanzamiento) y guía «Comandos Fotos IA» (martamiller.mykajabi.com).</p>
+    </footer>
+  </div>
+
+  <!-- Live Toast -->
+  <div id="copy-toast" class="toast" role="status" aria-live="polite">
+    <i data-lucide="check-circle-2" aria-hidden="true"></i>
+    <span id="copy-toast-text">Copiado al portapapeles</span>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const COMMANDS_DATA = [
+      {
+        id: `cmd-comercial-pro`,
+        command: `/comercial-pro`,
+        title: `Comercial Pro de estudio`,
+        category: `Producto y E-commerce`,
+        description: `Transforma cualquier producto en una pieza publicitaria de alto impacto con iluminación controlada, reflejos limpios y estética de campaña.`,
+        template: `/comercial-pro Fotografía publicitaria de alto nivel de [PRODUCTO], sobre superficie de [MATERIAL: mármol negro / piedra travertino], iluminación de estudio con softbox cenital y recorte lateral limpio, reflejos nítidos en bordes, lente 100mm macro f/2.8, acabado ultra realista, composición minimalista con aire para titular --ar 4:5`
+      },
+      {
+        id: `cmd-unboxing`,
+        command: `/unboxing`,
+        title: `Apertura de empaque (Unboxing)`,
+        category: `Producto y E-commerce`,
+        description: `Ideal para mostrar la experiencia táctil de abrir una caja, revelando texturas del packaging y el producto protagonista en primer plano.`,
+        template: `/unboxing Plano cenital en ángulo de 45 grados de manos abriendo con cuidado una caja rígida de [MATERIAL DEL EMPAQUE] que revela [PRODUCTO] perfectamente encajado, luz cálida natural entrando desde ventana lateral, profundidad de campo reducida, textura real del cartón y papel seda, movimiento suave y orgánico --ar 9:16`
+      },
+      {
+        id: `cmd-pasarela`,
+        command: `/pasarela`,
+        title: `Desfile editorial en pasarela`,
+        category: `Moda y Retrato`,
+        description: `Genera la atmósfera de una semana de la moda con modelo caminando hacia cámara, flashes suaves y caída realista de las telas.`,
+        template: `/pasarela Toma frontal en movimiento de modelo caminando por pasarela minimalista vistiendo [PRENDA O COLECCIÓN], tela con caída natural y textura detallada, focos cenitales direccionales con público sutilmente desenfocado al fondo, teleobjetivo 70-200mm f/2.8, ritmo editorial y alta nitidez --ar 9:16`
+      },
+      {
+        id: `cmd-zoom-espacial`,
+        command: `/zoom-espacial`,
+        title: `Zoom espacial continuo`,
+        category: `Video y Movimiento`,
+        description: `Crea una transición vertiginosa y sin cortes desde una vista aérea o orbital hasta el detalle más íntimo del objeto o escena.`,
+        template: `/zoom-espacial Secuencia continua de zoom rápido sin cortes desde vista orbital sobre [CIUDAD O PAISAJE] atravesando nubes ligeras hasta aterrizar en plano macro sobre [SUJETO U OBJETO FINAL], iluminación coherente de día claro, transición fluida y enfoque progresivo en 60 fps --ar 16:9`
+      },
+      {
+        id: `cmd-escenarios`,
+        command: `/escenarios`,
+        title: `Cambio inteligente de escenarios`,
+        category: `Branding y Escenas`,
+        description: `Coloca un mismo sujeto o producto en una nueva locación manteniendo coherencia física en sombras, perspectiva y temperatura de color.`,
+        template: `/escenarios Integra [SUJETO O PRODUCTO] manteniendo exactamente su forma, color y etiqueta dentro de [NUEVO ESCENARIO: terraza mediterránea / estudio nórdico / cafetería parisina], igualando dirección de la luz solar, sombras proyectadas naturales sobre la superficie y reflejos del entorno, fotorrealismo --ar 4:5`
+      },
+      {
+        id: `cmd-splash`,
+        command: `/splash`,
+        title: `Impacto líquido (Splash) alta velocidad`,
+        category: `Producto y E-commerce`,
+        description: `Congela salpicaduras de agua, crema, café o polvo en el aire a 1/4000s para bebidas, cosmética y lanzamientos dinámicos.`,
+        template: `/splash Fotografía de alta velocidad congelada a 1/4000s de [PRODUCTO O BOTELLA] rodeado por una onda dinámica y cristalina de [LÍQUIDO: agua pura / leche / aceite dorado] y microgotas suspendidas en el aire, contraluz brillante que ilumina la transparencia del líquido, lente 100mm macro, nitidez extrema --ar 4:5`
+      },
+      {
+        id: `cmd-recien-servido`,
+        command: `/recien-servido`,
+        title: `Recién servido gastronómico`,
+        category: `Gastronomía`,
+        description: `Resalta frescura, brillo húmedo y vapor vivo en platos y bebidas para menús, delivery o campañas culinarias.`,
+        template: `/recien-servido Primer plano apetitoso de [PLATO O BEBIDA] recién servido sobre mesa de madera rústica, vapor sutil elevándose a contraluz, brillo fresco en salsas y textura crujiente visible, cámara lenta suave de 120 fps mientras cae [INGREDIENTE: miel / espresso / ralladura], lente 85mm f/2, tonos cálidos y naturales --ar 4:5`
+      },
+      {
+        id: `cmd-giro-360`,
+        command: `/giro-360`,
+        title: `Órbita de producto 360°`,
+        category: `Producto y E-commerce`,
+        description: `Muestra todos los ángulos de un artículo mediante un giro orbital constante y uniforme, perfecto para fichas de e-commerce.`,
+        template: `/giro-360 Video orbital suave de 360 grados a velocidad constante alrededor de [PRODUCTO] centrado sobre pedestal mate neutro, sin deformaciones ni saltos de geometría, iluminación envolvente tipo ciclorama que revela acabados metálicos y texturas, enfoque bloqueado al centro --ar 1:1`
+      },
+      {
+        id: `cmd-logo-animado`,
+        command: `/logo-animado`,
+        title: `Revelado de logotipo animado`,
+        category: `Branding y Escenas`,
+        description: `Convierte un isotipo o marca estática en una intro breve con luz rasante, relieve físico y materiales elegantes.`,
+        template: `/logo-animado Secuencia de apertura elegante donde [NOMBRE O DESCRIPCIÓN DEL LOGO] emerge en relieve sobre [MATERIAL: latón cepillado / cristal esmerilado / piedra oscura], haz de luz lateral recorriendo los bordes biselados, fondo limpio de estudio, movimiento sutil y acabado cinematográfico de 4 segundos --ar 16:9`
+      },
+      {
+        id: `cmd-dia-a-noche`,
+        command: `/dia-a-noche`,
+        title: `Transición Día a Noche (Timelapse)`,
+        category: `Arquitectura y Urbano`,
+        description: `Evoluciona la iluminación de un espacio o fachada desde el sol de mediodía hasta las luces cálidas interiores al anochecer.`,
+        template: `/dia-a-noche Timelapse fluido manteniendo el encuadre fijo de [EDIFICIO O ESPACIO] desde luz diurna clara hasta la hora azul y noche cerrada, nubes desplazándose rápido en el cielo mientras se encienden progresivamente las luces cálidas interiores y farolas exteriores, gran angular 24mm --ar 16:9`
+      },
+      {
+        id: `cmd-se-arma-solo`,
+        command: `/se-arma-solo`,
+        title: `Ensamblaje automático pieza a pieza`,
+        category: `Video y Movimiento`,
+        description: `Despieza y vuelve a armar un producto complejo en el aire con precisión mecánica para explicar ingeniería o diseño.`,
+        template: `/se-arma-solo Animación limpia sobre fondo de estudio donde los componentes internos y carcasa de [DISPOSITIVO U OBJETO] flotan brevemente y se ensamblan con precisión magnética pieza por pieza hasta quedar cerrado y funcional, iluminación técnica suave, lente 50mm --ar 16:9`
+      },
+      {
+        id: `cmd-foto-viva`,
+        command: `/foto-viva`,
+        title: `Foto viva (Cinemagraph sutil)`,
+        category: `Video y Movimiento`,
+        description: `Aporta micro-movimiento realista (cabello, agua, hojas, vapor) a una fotografía fija sin alterar el rostro ni la composición.`,
+        template: `/foto-viva Animación sutil y realista partiendo de fotografía estática de [SUJETO O PAISAJE]: movimiento suave de brisa en [ELEMENTO MÓVIL: cabello / cortinas / follaje / olas], respiración natural y parpadeo discreto, manteniendo cámara totalmente fija sobre trípode y fidelidad cromática original --ar 4:5`
+      },
+      {
+        id: `cmd-recorrido`,
+        command: `/recorrido`,
+        title: `Recorrido arquitectónico fluido`,
+        category: `Arquitectura y Urbano`,
+        description: `Plano secuencia continuo con estabilizador atravesando estancias o paisajes para inmobiliaria, hoteles y turismo.`,
+        template: `/recorrido Plano secuencia fluido en gimbal avanzando suavemente desde [PUNTO DE INICIO: jardín exterior] cruzando el umbral hacia [DESTINO: salón luminoso con ventanales], exposición equilibrada entre interior y exterior, líneas arquitectónicas verticales rectas, lente 24mm f/4 --ar 16:9`
+      },
+      {
+        id: `cmd-lanzamiento`,
+        command: `/lanzamiento`,
+        title: `Pieza heroica de lanzamiento`,
+        category: `Branding y Escenas`,
+        description: `Construye tensión visual con siluetas, haces de luz y revelación final para presentar una novedad o colección.`,
+        template: `/lanzamiento Teaser cinematográfico de presentación para [NUEVO PRODUCTO O MARCA]: comienza con plano detalle en penumbra y un haz de luz recorriendo la silueta, movimiento dolly-out revelando el diseño completo bajo iluminación heroica de alto contraste, estética flagship ultra nítida --ar 16:9`
+      }
+    ];
+
+    const STYLES_DATA = [
+      {
+        id: `style-editorial-moda`,
+        name: `Editorial de moda`,
+        category: `Moda y Retrato`,
+        description: `Estética de revista de alta costura con poses escultóricas, estilismo definido y nitidez impecable en tejidos.`,
+        camera: `Phase One XF IQ4`,
+        lens: `80mm f/2.8`,
+        lighting: `Key light dura + reflector`,
+        builderLens: `Lente 85mm f/1.4 con bokeh cremoso y compresión natural`,
+        builderLighting: `Luz solar dura (editorial / gráfica)`,
+        prompt: `Fotografía editorial de alta moda de [SUJETO Y VESTUARIO] en [LOCACIÓN MINIMALISTA], pose segura y expresiva, capturada con Phase One XF IQ4 y lente 80mm f/2.8, iluminación direccional marcada con reflector plateado que resalta la textura de las telas, gradación de color limpia de revista contemporánea --ar 4:5`
+      },
+      {
+        id: `style-fine-art`,
+        name: `Retrato fine art`,
+        category: `Moda y Retrato`,
+        description: `Retrato íntimo y atemporal con transiciones tonales suaves, fondo pictórico y foco profundo en la mirada.`,
+        camera: `Hasselblad X2D 100C`,
+        lens: `90mm f/2.5`,
+        lighting: `Luz natural de ventana lateral`,
+        builderLens: `Lente 85mm f/1.4 con bokeh cremoso y compresión natural`,
+        builderLighting: `Luz natural suave entrando por ventanal lateral sin destellos duros`,
+        prompt: `Retrato fine art atemporal de [PERSONA O PERSONAJE], expresión serena, capturado con Hasselblad X2D 100C y lente 90mm f/2.5, luz suave de ventana lateral estilo claroscuro pictórico, fondo mate desaturado en tonos tierra, detalle natural de piel y mirada nítida --ar 4:5`
+      },
+      {
+        id: `style-analog-35mm`,
+        name: `Fotografía analógica 35mm`,
+        category: `Moda y Retrato`,
+        description: `Calidez orgánica de carrete Kodak Portra 400, grano fino natural, altas luces suaves y nostalgia auténtica.`,
+        camera: `Leica M6 · Portra 400`,
+        lens: `35mm Summicron f/2`,
+        lighting: `Luz natural de tarde`,
+        builderLens: `Lente 35mm f/2 documental con contexto ambiental equilibrado`,
+        builderLighting: `Luz dorada de atardecer rasante con reflejos cálidos y sombras largas`,
+        prompt: `Fotografía analógica auténtica en película Kodak Portra 400 con Leica M6 y lente 35mm Summicron f/2, [ESCENA O SUJETO COTIDIANO], luz cálida de última hora de la tarde, grano orgánico fino de 35mm, tonos pastel suaves en pieles y sombras ligeramente levantadas --ar 3:2`
+      },
+      {
+        id: `style-cinematografico`,
+        name: `Cinematográfico`,
+        category: `Video y Movimiento`,
+        description: `Encuadre panorámico de cine con óptica anamórfica, profundidad atmosférica y contraste teal & amber equilibrado.`,
+        camera: `ARRI Alexa 35`,
+        lens: `Anamórfico 40mm T2.0`,
+        lighting: `Contraluz volumétrico`,
+        builderLens: `Óptica anamórfica 40mm T2.0 con relación panorámica y destellos sutiles`,
+        builderLighting: `Contraluz volumétrico atravesando bruma ligera con recorte en bordes`,
+        prompt: `Fotograma cinematográfico rodado en ARRI Alexa 35 con lente anamórfico 40mm T2.0, [ACCIÓN Y PERSONAJE EN ESCENA], luz volumétrica atravesando neblina sutil, bokeh ovalado característico, paleta cromática profunda en azul pizarra y ámbar cálido, grano fílmico sutil --ar 16:9`
+      },
+      {
+        id: `style-producto-bodegon`,
+        name: `Producto / bodegón`,
+        category: `Producto y E-commerce`,
+        description: `Composición escultórica para marcas y objetos físicos con control absoluto de brillos, materiales y sombras.`,
+        camera: `Canon EOS R5`,
+        lens: `100mm Macro f/2.8`,
+        lighting: `Softbox cenital + relleno`,
+        builderLens: `Lente 100mm Macro f/2.8 con nitidez extrema en microtexturas`,
+        builderLighting: `Iluminación de estudio con softbox cenital difuso y rebote lateral suave`,
+        prompt: `Bodegón comercial minimalista de [PRODUCTO] acompañado de [ELEMENTO NATURAL O GEOMÉTRICO] sobre podio mate en tono neutro, capturado con Canon EOS R5 y 100mm Macro f/2.8, softbox cenital difuso con gradientes suaves en cristal y metal, nitidez de borde a borde --ar 1:1`
+      },
+      {
+        id: `style-arquitectura`,
+        name: `Arquitectura`,
+        category: `Arquitectura y Urbano`,
+        description: `Geometría impecable sin fugas verticales, equilibrio de luces interiores y respeto por materiales nobles.`,
+        camera: `Fujifilm GFX 100S`,
+        lens: `24mm Tilt-Shift f/8`,
+        lighting: `Hora azul / amanecer`,
+        builderLens: `Lente 24mm Tilt-Shift f/8 sin distorsión de líneas verticales`,
+        builderLighting: `Luz dorada de atardecer rasante con reflejos cálidos y sombras largas`,
+        prompt: `Fotografía arquitectónica editorial de [EDIFICIO O INTERIOR] tomada con Fujifilm GFX 100S y lente 24mm Tilt-Shift a f/8, líneas verticales perfectamente paralelas, luz natural rasante del amanecer equilibrada con iluminación interior cálida, énfasis en hormigón, madera y cristal --ar 3:2`
+      },
+      {
+        id: `style-cyberpunk`,
+        name: `Cyberpunk / neón`,
+        category: `Branding y Escenas`,
+        description: `Nocturno urbano futurista con reflejos sobre pavimento mojado, rótulos luminosos y atmósfera eléctrica.`,
+        camera: `Sony FX3`,
+        lens: `35mm Cine f/1.4`,
+        lighting: `Neón cian y magenta`,
+        builderLens: `Lente 35mm f/2 documental con contexto ambiental equilibrado`,
+        builderLighting: `Iluminación bi-color de neón cian y magenta con reflejos sobre superficie húmeda`,
+        prompt: `Escena nocturna cyberpunk en [CALLEJÓN O SUJETO FUTURISTA] tras la lluvia, capturada con Sony FX3 y lente cine 35mm f/1.4, iluminación bi-color intensa de neones cian y magenta reflejándose en el asfalto húmedo, vapor saliendo de rejillas, atmósfera densa y alto rango dinámico --ar 16:9`
+      },
+      {
+        id: `style-documental`,
+        name: `Documental`,
+        category: `Arquitectura y Urbano`,
+        description: `Realismo crudo y humano sin poses forzadas, luz ambiente disponible y narrativa inmediata de reportaje.`,
+        camera: `Leica Q3`,
+        lens: `28mm Summilux f/1.7`,
+        lighting: `Luz ambiente disponible`,
+        builderLens: `Lente 35mm f/2 documental con contexto ambiental equilibrado`,
+        builderLighting: `Luz natural suave entrando por ventanal lateral sin destellos duros`,
+        prompt: `Fotografía documental espontánea de [ESCENA REAL O PERSONA TRABAJANDO], momento decisivo sin posado, capturada con Leica Q3 y lente 28mm f/1.7 usando únicamente la luz ambiente del lugar, composición inmersiva a la altura de los ojos, color natural sin retoque artificial --ar 3:2`
+      }
+    ];
+
+    const CATEGORIES = [
+      `Todos`,
+      `Producto y E-commerce`,
+      `Video y Movimiento`,
+      `Moda y Retrato`,
+      `Branding y Escenas`,
+      `Gastronomía`,
+      `Arquitectura y Urbano`,
+      `Solo favoritos`
+    ];
+
+    const DEFAULT_BUILDER_STATE = {
+      commandPrefix: ``,
+      subject: `frasco de perfume de vidrio ámbar sobre piedra travertino húmeda`,
+      styleId: `style-producto-bodegon`,
+      lens: `Lente 100mm Macro f/2.8 con nitidez extrema en microtexturas`,
+      lighting: `Iluminación de estudio con softbox cenital difuso y rebote lateral suave`,
+      motion: ``,
+      aspectRatio: `4:5`,
+      manualOverride: false,
+      manualText: ``
+    };
+
+    const appState = {
+      searchQuery: ``,
+      selectedCategory: `Todos`,
+      favorites: [],
+      editedCommands: {},
+      editedStyles: {},
+      recentCopies: [],
+      copyCount: 0,
+      builder: { ...DEFAULT_BUILDER_STATE }
+    };
+
+    let toastTimer = null;
+
+    function cloneDefaultBuilder() {
+      return {
+        commandPrefix: DEFAULT_BUILDER_STATE.commandPrefix,
+        subject: DEFAULT_BUILDER_STATE.subject,
+        styleId: DEFAULT_BUILDER_STATE.styleId,
+        lens: DEFAULT_BUILDER_STATE.lens,
+        lighting: DEFAULT_BUILDER_STATE.lighting,
+        motion: DEFAULT_BUILDER_STATE.motion,
+        aspectRatio: DEFAULT_BUILDER_STATE.aspectRatio,
+        manualOverride: false,
+        manualText: ``
+      };
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            favorites: appState.favorites,
+            editedCommands: appState.editedCommands,
+            editedStyles: appState.editedStyles,
+            recentCopies: appState.recentCopies.slice(0, 6),
+            copyCount: appState.copyCount,
+            builder: appState.builder
+          });
+        } catch (err) {
+          // Safe fallback if persistence rejects
+        }
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById(`copy-toast`);
+      const textEl = document.getElementById(`copy-toast-text`);
+      if (!toast || !textEl) return;
+      textEl.textContent = message;
+      toast.classList.add(`is-visible`);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        toast.classList.remove(`is-visible`);
+      }, 2200);
+    }
+
+    async function copyTextRobust(text, labelForHistory, btnEl) {
+      const value = String(text || ``).trim();
+      if (!value) {
+        showToast(`No hay texto disponible para copiar`);
+        return false;
+      }
+
+      let copied = false;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        try {
+          await navigator.clipboard.writeText(value);
+          copied = true;
+        } catch (e) {
+          copied = false;
+        }
+      }
+
+      if (!copied) {
+        try {
+          const temp = document.createElement(`textarea`);
+          temp.value = value;
+          temp.setAttribute(`readonly`, ``);
+          temp.style.position = `fixed`;
+          temp.style.top = `-9999px`;
+          temp.style.left = `-9999px`;
+          document.body.appendChild(temp);
+          temp.focus();
+          temp.select();
+          copied = document.execCommand(`copy`);
+          document.body.removeChild(temp);
+        } catch (e) {
+          copied = false;
+        }
+      }
+
+      if (copied) {
+        if (btnEl) {
+          const labelSpan = btnEl.querySelector(`.btn-label`);
+          const originalLabel = labelSpan ? labelSpan.textContent : ``;
+          btnEl.classList.add(`is-copied`);
+          if (labelSpan) labelSpan.textContent = `¡Copiado!`;
+          setTimeout(function() {
+            btnEl.classList.remove(`is-copied`);
+            if (labelSpan && originalLabel) labelSpan.textContent = originalLabel;
+          }, 1600);
+        }
+
+        appState.copyCount += 1;
+        appState.recentCopies = [
+          { label: labelForHistory || `Prompt copiado`, text: value }
+        ].concat(appState.recentCopies.filter(function(item) {
+          return item.text !== value;
+        })).slice(0, 6);
+
+        updateKPIs();
+        renderHistory();
+        persistState();
+        showToast(`Copiado: ${labelForHistory || `prompt listo para pegar`}`);
+        return true;
+      }
+
+      showToast(`Selecciona el texto y pulsa Ctrl+C / Cmd+C para copiar`);
+      return false;
+    }
+
+    function scrollToSection(id) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+    }
+
+    function updateKPIs() {
+      const copiedEl = document.getElementById(`kpi-copied-count`);
+      const favEl = document.getElementById(`kpi-fav-count`);
+      if (copiedEl) copiedEl.textContent = String(appState.copyCount);
+      if (favEl) favEl.textContent = String(appState.favorites.length);
+    }
+
+    function populateBuilderSelects() {
+      const cmdSelect = document.getElementById(`builder-command`);
+      if (cmdSelect) {
+        let cmdHtml = `<option value="">Sin comando previo (prompt puro)</option>`;
+        COMMANDS_DATA.forEach(function(item) {
+          cmdHtml += `<option value="${escapeHtml(item.command)}">${escapeHtml(item.command)} — ${escapeHtml(item.title)}</option>`;
+        });
+        cmdSelect.innerHTML = cmdHtml;
+      }
+
+      const styleSelect = document.getElementById(`builder-style`);
+      if (styleSelect) {
+        let styleHtml = `<option value="">Libre (sin estilo predefinido)</option>`;
+        STYLES_DATA.forEach(function(st) {
+          styleHtml += `<option value="${escapeHtml(st.id)}">${escapeHtml(st.name)} (${escapeHtml(st.camera)})</option>`;
+        });
+        styleSelect.innerHTML = styleHtml;
+      }
+    }
+
+    function applyBuilderValuesToDOM() {
+      const b = appState.builder;
+      const subjEl = document.getElementById(`builder-subject`);
+      const cmdEl = document.getElementById(`builder-command`);
+      const styleEl = document.getElementById(`builder-style`);
+      const lensEl = document.getElementById(`builder-lens`);
+      const lightEl = document.getElementById(`builder-lighting`);
+      const motionEl = document.getElementById(`builder-motion`);
+
+      if (subjEl) subjEl.value = b.subject;
+      if (cmdEl) cmdEl.value = b.commandPrefix;
+      if (styleEl) styleEl.value = b.styleId;
+      if (lensEl) lensEl.value = b.lens;
+      if (lightEl) lightEl.value = b.lighting;
+      if (motionEl) motionEl.value = b.motion;
+
+      const aspectBtns = document.querySelectorAll(`[data-aspect]`);
+      aspectBtns.forEach(function(btn) {
+        if (btn.getAttribute(`data-aspect`) === b.aspectRatio) {
+          btn.classList.add(`is-selected`);
+        } else {
+          btn.classList.remove(`is-selected`);
+        }
+      });
+    }
+
+    function buildPromptString() {
+      const b = appState.builder;
+      const parts = [];
+      const prefix = (b.commandPrefix || ``).trim();
+      const subject = (b.subject || `[SUJETO]`).trim();
+      const styleObj = STYLES_DATA.find(function(s) { return s.id === b.styleId; });
+
+      if (styleObj) {
+        parts.push(`Fotografía en estilo ${styleObj.name.toLowerCase()} de ${subject}`);
+        parts.push(`referencia de cámara ${styleObj.camera}`);
+      } else {
+        parts.push(`Fotografía fotorrealista de ${subject}`);
+      }
+
+      if (b.lens) parts.push(b.lens);
+      if (b.lighting) parts.push(b.lighting);
+      if (b.motion) parts.push(b.motion);
+
+      parts.push(`acabado profesional, alta nitidez y coherencia cromática`);
+
+      const bodyText = parts.join(`, `);
+      const finalPrefix = prefix ? `${prefix} ` : ``;
+      return `${finalPrefix}${bodyText} --ar ${b.aspectRatio}`;
+    }
+
+    function syncBuilderOutput(forceRegenerate) {
+      if (forceRegenerate) {
+        appState.builder.manualOverride = false;
+      }
+
+      const generated = buildPromptString();
+      const outputEl = document.getElementById(`builder-output`);
+      const countEl = document.getElementById(`builder-char-count`);
+      const summaryEl = document.getElementById(`builder-specs-summary`);
+
+      const finalText = (appState.builder.manualOverride && appState.builder.manualText)
+        ? appState.builder.manualText
+        : generated;
+
+      if (outputEl) {
+        outputEl.value = finalText;
+      }
+      if (countEl) {
+        countEl.textContent = `${finalText.length} caracteres`;
+      }
+      if (summaryEl) {
+        const styleObj = STYLES_DATA.find(function(s) { return s.id === appState.builder.styleId; });
+        const pills = [];
+        if (appState.builder.commandPrefix) pills.push(appState.builder.commandPrefix);
+        if (styleObj) pills.push(styleObj.name);
+        pills.push(appState.builder.aspectRatio);
+        if (appState.builder.motion) pills.push(`Video IA`);
+        summaryEl.innerHTML = pills.map(function(p) {
+          return `<span class="spec-pill">${escapeHtml(p)}</span>`;
+        }).join(``);
+      }
+
+      persistState();
+    }
+
+    function updateBuilderInput(key, value) {
+      appState.builder[key] = value;
+      appState.builder.manualOverride = false;
+      syncBuilderOutput(false);
+    }
+
+    function onManualBuilderEdit(value) {
+      appState.builder.manualOverride = true;
+      appState.builder.manualText = value;
+      const countEl = document.getElementById(`builder-char-count`);
+      if (countEl) countEl.textContent = `${value.length} caracteres`;
+      persistState();
+    }
+
+    function applySubjectSuggestion(text) {
+      appState.builder.subject = text;
+      appState.builder.manualOverride = false;
+      const subjEl = document.getElementById(`builder-subject`);
+      if (subjEl) subjEl.value = text;
+      syncBuilderOutput(false);
+    }
+
+    function setAspectRatio(ratio) {
+      appState.builder.aspectRatio = ratio;
+      appState.builder.manualOverride = false;
+      applyBuilderValuesToDOM();
+      syncBuilderOutput(false);
+    }
+
+    function randomizeBuilder() {
+      const subjects = [
+        `reloj cronógrafo de titanio cepillado sobre pizarra negra`,
+        `arquitecta revisando planos en estudio bañado por luz de mañana`,
+        `botella de aceite de oliva virgen extra entre ramas de olivo`,
+        `coche deportivo clásico estacionado bajo lluvia ligera nocturna`,
+        `taza de cerámica artesanal con té matcha recién batido`
+      ];
+      const randomCmd = Math.random() > 0.4
+        ? COMMANDS_DATA[Math.floor(Math.random() * COMMANDS_DATA.length)].command
+        : ``;
+      const randomStyle = STYLES_DATA[Math.floor(Math.random() * STYLES_DATA.length)];
+      const lenses = [
+        `Lente 85mm f/1.4 con bokeh cremoso y compresión natural`,
+        `Lente 50mm f/1.8 estándar con perspectiva fiel al ojo humano`,
+        `Lente 100mm Macro f/2.8 con nitidez extrema en microtexturas`,
+        `Lente 35mm f/2 documental con contexto ambiental equilibrado`,
+        `Óptica anamórfica 40mm T2.0 con relación panorámica y destellos sutiles`
+      ];
+      const lightings = [
+        `Iluminación de estudio con softbox cenital difuso y rebote lateral suave`,
+        `Luz dorada de atardecer rasante con reflejos cálidos y sombras largas`,
+        `Claroscuro dramático estilo Rembrandt con alto contraste y fondo profundo`,
+        `Iluminación bi-color de neón cian y magenta con reflejos sobre superficie húmeda`,
+        `Contraluz volumétrico atravesando bruma ligera con recorte en bordes`
+      ];
+      const ratios = [`1:1`, `4:5`, `16:9`, `9:16`, `3:2`];
+
+      appState.builder.commandPrefix = randomCmd;
+      appState.builder.subject = subjects[Math.floor(Math.random() * subjects.length)];
+      appState.builder.styleId = randomStyle.id;
+      appState.builder.lens = lenses[Math.floor(Math.random() * lenses.length)];
+      appState.builder.lighting = lightings[Math.floor(Math.random() * lightings.length)];
+      appState.builder.aspectRatio = ratios[Math.floor(Math.random() * ratios.length)];
+      appState.builder.manualOverride = false;
+
+      applyBuilderValuesToDOM();
+      syncBuilderOutput(false);
+      showToast(`Nueva combinación generada`);
+    }
+
+    function resetBuilder() {
+      appState.builder = cloneDefaultBuilder();
+      applyBuilderValuesToDOM();
+      syncBuilderOutput(true);
+      showToast(`Constructor restablecido`);
+    }
+
+    function copyBuilderPrompt(btnEl) {
+      const outputEl = document.getElementById(`builder-output`);
+      const text = outputEl ? outputEl.value : buildPromptString();
+      copyTextRobust(text, `Prompt del constructor`, btnEl);
+    }
+
+    function loadCommandIntoBuilder(cmdId) {
+      const cmd = COMMANDS_DATA.find(function(c) { return c.id === cmdId; });
+      if (!cmd) return;
+      appState.builder.commandPrefix = cmd.command;
+      appState.builder.manualOverride = false;
+      applyBuilderValuesToDOM();
+      syncBuilderOutput(true);
+      scrollToSection(`builder-section`);
+      showToast(`${cmd.command} cargado en el constructor`);
+    }
+
+    function loadStyleIntoBuilder(styleId) {
+      const style = STYLES_DATA.find(function(s) { return s.id === styleId; });
+      if (!style) return;
+      appState.builder.styleId = style.id;
+      appState.builder.lens = style.builderLens;
+      appState.builder.lighting = style.builderLighting;
+      appState.builder.manualOverride = false;
+      applyBuilderValuesToDOM();
+      syncBuilderOutput(true);
+      scrollToSection(`builder-section`);
+      showToast(`Estilo «${style.name}» cargado en el constructor`);
+    }
+
+    function toggleFavorite(itemId) {
+      const idx = appState.favorites.indexOf(itemId);
+      if (idx === -1) {
+        appState.favorites.push(itemId);
+        showToast(`Añadido a favoritos`);
+      } else {
+        appState.favorites.splice(idx, 1);
+        showToast(`Eliminado de favoritos`);
+      }
+      updateKPIs();
+      renderCategories();
+      renderLibraries();
+      persistState();
+    }
+
+    function setCategory(cat) {
+      appState.selectedCategory = cat;
+      renderCategories();
+      renderLibraries();
+    }
+
+    function setSearchQuery(q) {
+      appState.searchQuery = q;
+      renderLibraries();
+    }
+
+    function clearAllFilters() {
+      appState.searchQuery = ``;
+      appState.selectedCategory = `Todos`;
+      const searchEl = document.getElementById(`global-search`);
+      if (searchEl) searchEl.value = ``;
+      renderCategories();
+      renderLibraries();
+    }
+
+    function matchesFilter(item, type) {
+      if (appState.selectedCategory === `Solo favoritos`) {
+        if (appState.favorites.indexOf(item.id) === -1) return false;
+      } else if (appState.selectedCategory !== `Todos`) {
+        if (item.category !== appState.selectedCategory) return false;
+      }
+
+      const q = (appState.searchQuery || ``).trim().toLowerCase();
+      if (!q) return true;
+
+      const haystack = type === `cmd`
+        ? `${item.command} ${item.title} ${item.category} ${item.description} ${appState.editedCommands[item.id] || item.template}`.toLowerCase()
+        : `${item.name} ${item.category} ${item.description} ${item.camera} ${item.lens} ${item.lighting} ${appState.editedStyles[item.id] || item.prompt}`.toLowerCase();
+
+      return haystack.indexOf(q) !== -1;
+    }
+
+    function renderCategories() {
+      const container = document.getElementById(`category-pills`);
+      if (!container) return;
+
+      const html = CATEGORIES.map(function(cat) {
+        const isActive = appState.selectedCategory === cat;
+        let count = 0;
+        if (cat === `Todos`) {
+          count = COMMANDS_DATA.length + STYLES_DATA.length;
+        } else if (cat === `Solo favoritos`) {
+          count = appState.favorites.length;
+        } else {
+          count = COMMANDS_DATA.filter(function(c) { return c.category === cat; }).length
+            + STYLES_DATA.filter(function(s) { return s.category === cat; }).length;
+        }
+        return `<button type="button" class="filter-pill ${isActive ? `is-active` : ``}" onclick="setCategory('${escapeHtml(cat)}')">
+          <span>${escapeHtml(cat)}</span>
+          <span class="count-badge">${count}</span>
+        </button>`;
+      }).join(``);
+
+      container.innerHTML = html;
+    }
+
+    function onCommandTextEdit(cmdId, value) {
+      const original = COMMANDS_DATA.find(function(c) { return c.id === cmdId; });
+      if (!original) return;
+      if (value === original.template) {
+        delete appState.editedCommands[cmdId];
+      } else {
+        appState.editedCommands[cmdId] = value;
+      }
+      const resetBtn = document.getElementById(`reset-${cmdId}`);
+      if (resetBtn) resetBtn.hidden = (value === original.template);
+      persistState();
+    }
+
+    function resetCommandText(cmdId) {
+      const original = COMMANDS_DATA.find(function(c) { return c.id === cmdId; });
+      if (!original) return;
+      delete appState.editedCommands[cmdId];
+      const textarea = document.getElementById(`textarea-${cmdId}`);
+      if (textarea) textarea.value = original.template;
+      const resetBtn = document.getElementById(`reset-${cmdId}`);
+      if (resetBtn) resetBtn.hidden = true;
+      persistState();
+      showToast(`Plantilla de ${original.command} restaurada`);
+    }
+
+    function copyCommandOnly(cmdId, btnEl) {
+      const cmd = COMMANDS_DATA.find(function(c) { return c.id === cmdId; });
+      if (!cmd) return;
+      copyTextRobust(cmd.command, `Atajo ${cmd.command}`, btnEl);
+    }
+
+    function copyCommandTemplate(cmdId, btnEl) {
+      const cmd = COMMANDS_DATA.find(function(c) { return c.id === cmdId; });
+      if (!cmd) return;
+      const textarea = document.getElementById(`textarea-${cmdId}`);
+      const text = textarea ? textarea.value : (appState.editedCommands[cmdId] || cmd.template);
+      copyTextRobust(text, cmd.command, btnEl);
+    }
+
+    function onStyleTextEdit(styleId, value) {
+      const original = STYLES_DATA.find(function(s) { return s.id === styleId; });
+      if (!original) return;
+      if (value === original.prompt) {
+        delete appState.editedStyles[styleId];
+      } else {
+        appState.editedStyles[styleId] = value;
+      }
+      const resetBtn = document.getElementById(`reset-${styleId}`);
+      if (resetBtn) resetBtn.hidden = (value === original.prompt);
+      persistState();
+    }
+
+    function resetStyleText(styleId) {
+      const original = STYLES_DATA.find(function(s) { return s.id === styleId; });
+      if (!original) return;
+      delete appState.editedStyles[styleId];
+      const textarea = document.getElementById(`textarea-${styleId}`);
+      if (textarea) textarea.value = original.prompt;
+      const resetBtn = document.getElementById(`reset-${styleId}`);
+      if (resetBtn) resetBtn.hidden = true;
+      persistState();
+      showToast(`Prompt de «${original.name}» restaurado`);
+    }
+
+    function copyStylePrompt(styleId, btnEl) {
+      const style = STYLES_DATA.find(function(s) { return s.id === styleId; });
+      if (!style) return;
+      const textarea = document.getElementById(`textarea-${styleId}`);
+      const text = textarea ? textarea.value : (appState.editedStyles[styleId] || style.prompt);
+      copyTextRobust(text, `Estilo ${style.name}`, btnEl);
+    }
+
+    function renderLibraries() {
+      const filteredCmds = COMMANDS_DATA.filter(function(item) { return matchesFilter(item, `cmd`); });
+      const filteredStyles = STYLES_DATA.filter(function(item) { return matchesFilter(item, `style`); });
+
+      const summaryEl = document.getElementById(`results-summary`);
+      if (summaryEl) {
+        summaryEl.textContent = `Mostrando ${filteredCmds.length} de ${COMMANDS_DATA.length} comandos y ${filteredStyles.length} de ${STYLES_DATA.length} estilos`;
+      }
+
+      const cmdGrid = document.getElementById(`commands-grid`);
+      const cmdEmpty = document.getElementById(`commands-empty`);
+      if (cmdGrid && cmdEmpty) {
+        if (filteredCmds.length === 0) {
+          cmdGrid.innerHTML = ``;
+          cmdEmpty.hidden = false;
+        } else {
+          cmdEmpty.hidden = true;
+          cmdGrid.innerHTML = filteredCmds.map(function(cmd) {
+            const currentText = appState.editedCommands[cmd.id] || cmd.template;
+            const isEdited = currentText !== cmd.template;
+            const isFav = appState.favorites.indexOf(cmd.id) !== -1;
+
+            return `<article class="card-wrapper">
+              <div class="prompt-card">
+                <div class="card-top">
+                  <div class="card-badges">
+                    <button type="button" class="cmd-copy-pill" onclick="copyCommandOnly('${escapeHtml(cmd.id)}', this)" title="Copiar solo el comando ${escapeHtml(cmd.command)}">
+                      <span class="icon-default"><i data-lucide="terminal" aria-hidden="true"></i></span>
+                      <span class="icon-success"><i data-lucide="check" aria-hidden="true"></i></span>
+                      <span>${escapeHtml(cmd.command)}</span>
+                    </button>
+                    <span class="category-chip">${escapeHtml(cmd.category)}</span>
+                  </div>
+                  <button type="button" class="btn-icon ${isFav ? `is-favorited` : ``}" onclick="toggleFavorite('${escapeHtml(cmd.id)}')" aria-label="${isFav ? `Quitar de favoritos` : `Guardar en favoritos`}" aria-pressed="${isFav ? `true` : `false`}">
+                    <i data-lucide="star" aria-hidden="true"></i>
+                  </button>
+                </div>
+
+                <div>
+                  <h3 class="card-title">${escapeHtml(cmd.title)}</h3>
+                  <p class="card-desc" style="margin-top: var(--space-xs);">${escapeHtml(cmd.description)}</p>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="textarea-${escapeHtml(cmd.id)}">Plantilla editable</label>
+                    <button type="button" id="reset-${escapeHtml(cmd.id)}" class="reset-text-btn" ${isEdited ? `` : `hidden`} onclick="resetCommandText('${escapeHtml(cmd.id)}')">Restaurar</button>
+                  </div>
+                  <textarea id="textarea-${escapeHtml(cmd.id)}" class="card-textarea" oninput="onCommandTextEdit('${escapeHtml(cmd.id)}', this.value)">${escapeHtml(currentText)}</textarea>
+                </div>
+
+                <div class="card-footer">
+                  <button type="button" class="btn-primary" onclick="copyCommandTemplate('${escapeHtml(cmd.id)}', this)">
+                    <span class="icon-default"><i data-lucide="copy" aria-hidden="true"></i></span>
+                    <span class="icon-success"><i data-lucide="check" aria-hidden="true"></i></span>
+                    <span class="btn-label">Copiar prompt</span>
+                  </button>
+                  <button type="button" class="link-action" onclick="loadCommandIntoBuilder('${escapeHtml(cmd.id)}')">Usar en constructor</button>
+                </div>
+              </div>
+            </article>`;
+          }).join(``);
+        }
+      }
+
+      const styleGrid = document.getElementById(`styles-grid`);
+      const styleEmpty = document.getElementById(`styles-empty`);
+      if (styleGrid && styleEmpty) {
+        if (filteredStyles.length === 0) {
+          styleGrid.innerHTML = ``;
+          styleEmpty.hidden = false;
+        } else {
+          styleEmpty.hidden = true;
+          styleGrid.innerHTML = filteredStyles.map(function(st) {
+            const currentText = appState.editedStyles[st.id] || st.prompt;
+            const isEdited = currentText !== st.prompt;
+            const isFav = appState.favorites.indexOf(st.id) !== -1;
+
+            return `<article class="card-wrapper">
+              <div class="prompt-card">
+                <div class="card-top">
+                  <div class="card-badges">
+                    <span class="category-chip">${escapeHtml(st.category)}</span>
+                  </div>
+                  <button type="button" class="btn-icon ${isFav ? `is-favorited` : ``}" onclick="toggleFavorite('${escapeHtml(st.id)}')" aria-label="${isFav ? `Quitar de favoritos` : `Guardar en favoritos`}" aria-pressed="${isFav ? `true` : `false`}">
+                    <i data-lucide="star" aria-hidden="true"></i>
+                  </button>
+                </div>
+
+                <div>
+                  <h3 class="card-title">${escapeHtml(st.name)}</h3>
+                  <p class="card-desc" style="margin-top: var(--space-xs);">${escapeHtml(st.description)}</p>
+                </div>
+
+                <div class="tech-specs" aria-label="Parámetros técnicos recomendados">
+                  <div class="tech-spec-box">
+                    <span class="tech-spec-key">Cámara</span>
+                    <span class="tech-spec-val">${escapeHtml(st.camera)}</span>
+                  </div>
+                  <div class="tech-spec-box">
+                    <span class="tech-spec-key">Lente</span>
+                    <span class="tech-spec-val">${escapeHtml(st.lens)}</span>
+                  </div>
+                  <div class="tech-spec-box">
+                    <span class="tech-spec-key">Iluminación</span>
+                    <span class="tech-spec-val">${escapeHtml(st.lighting)}</span>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <div class="field-label-row">
+                    <label class="field-label" for="textarea-${escapeHtml(st.id)}">Prompt modelo editable</label>
+                    <button type="button" id="reset-${escapeHtml(st.id)}" class="reset-text-btn" ${isEdited ? `` : `hidden`} onclick="resetStyleText('${escapeHtml(st.id)}')">Restaurar</button>
+                  </div>
+                  <textarea id="textarea-${escapeHtml(st.id)}" class="card-textarea" oninput="onStyleTextEdit('${escapeHtml(st.id)}', this.value)">${escapeHtml(currentText)}</textarea>
+                </div>
+
+                <div class="card-footer">
+                  <button type="button" class="btn-primary" onclick="copyStylePrompt('${escapeHtml(st.id)}', this)">
+                    <span class="icon-default"><i data-lucide="copy" aria-hidden="true"></i></span>
+                    <span class="icon-success"><i data-lucide="check" aria-hidden="true"></i></span>
+                    <span class="btn-label">Copiar prompt</span>
+                  </button>
+                  <button type="button" class="link-action" onclick="loadStyleIntoBuilder('${escapeHtml(st.id)}')">Cargar en constructor</button>
+                </div>
+              </div>
+            </article>`;
+          }).join(``);
+        }
+      }
+
+      refreshIcons();
+    }
+
+    function copyFromHistory(index, btnEl) {
+      const entry = appState.recentCopies[index];
+      if (!entry) return;
+      copyTextRobust(entry.text, entry.label, btnEl);
+    }
+
+    function clearCopyHistory(btnEl) {
+      if (appState.recentCopies.length === 0) return;
+      if (btnEl && btnEl.dataset.armed !== `true`) {
+        btnEl.dataset.armed = `true`;
+        const span = btnEl.querySelector(`span`);
+        if (span) span.textContent = `Confirmar vaciado`;
+        setTimeout(function() {
+          if (btnEl.dataset.armed === `true`) {
+            btnEl.dataset.armed = `false`;
+            const s = btnEl.querySelector(`span`);
+            if (s) s.textContent = `Vaciar historial`;
+          }
+        }, 3000);
+        return;
+      }
+      if (btnEl) {
+        btnEl.dataset.armed = `false`;
+        const span = btnEl.querySelector(`span`);
+        if (span) span.textContent = `Vaciar historial`;
+      }
+      appState.recentCopies = [];
+      renderHistory();
+      persistState();
+      showToast(`Historial de copiados vaciado`);
+    }
+
+    function renderHistory() {
+      const container = document.getElementById(`history-list`);
+      const clearBtn = document.getElementById(`clear-history-btn`);
+      if (!container) return;
+
+      if (appState.recentCopies.length === 0) {
+        container.innerHTML = `<span class="field-hint">Aún no has copiado ningún prompt en esta sesión. Haz clic en «Copiar prompt» en cualquier tarjeta para guardarlo aquí.</span>`;
+        if (clearBtn) clearBtn.disabled = true;
+        return;
+      }
+
+      if (clearBtn) clearBtn.disabled = false;
+      container.innerHTML = appState.recentCopies.map(function(entry, idx) {
+        return `<button type="button" class="history-pill" onclick="copyFromHistory(${idx}, this)" title="${escapeHtml(entry.text)}">
+          <span class="icon-default"><i data-lucide="copy" aria-hidden="true"></i></span>
+          <span class="icon-success"><i data-lucide="check" aria-hidden="true"></i></span>
+          <strong style="font-weight: 600;">${escapeHtml(entry.label)}</strong>
+          <span class="history-pill-text">${escapeHtml(entry.text)}</span>
+        </button>`;
+      }).join(``);
+
+      refreshIcons();
+    }
+
+    async function initApp() {
+      populateBuilderSelects();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (Array.isArray(saved.favorites)) appState.favorites = saved.favorites;
+            if (saved.editedCommands && typeof saved.editedCommands === `object`) appState.editedCommands = saved.editedCommands;
+            if (saved.editedStyles && typeof saved.editedStyles === `object`) appState.editedStyles = saved.editedStyles;
+            if (Array.isArray(saved.recentCopies)) appState.recentCopies = saved.recentCopies;
+            if (typeof saved.copyCount === `number`) appState.copyCount = saved.copyCount;
+            if (saved.builder && typeof saved.builder === `object`) {
+              appState.builder = Object.assign(cloneDefaultBuilder(), saved.builder);
+            }
+          }
+        } catch (err) {
+          // Proceed with clean defaults if state read fails
+        }
+      }
+
+      applyBuilderValuesToDOM();
+      syncBuilderOutput(false);
+      updateKPIs();
+      renderCategories();
+      renderLibraries();
+      renderHistory();
+      refreshIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

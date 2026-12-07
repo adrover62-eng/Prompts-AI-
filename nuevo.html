@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblioteca personal de prompts · Catálogo maestro</title>
+  <!-- Font Awesome para iconos de copiar -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f4f7fc;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: #1e293b;
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: 280px;
+      background: #ffffff;
+      border-right: 1px solid #e2e8f0;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.02);
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+      margin-bottom: 1.75rem;
+      padding-left: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo i {
+      color: #3b82f6;
+      font-size: 1.4rem;
+    }
+
+    .search-box {
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.65rem 0.75rem 0.65rem 2.2rem;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: #3b82f6;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 0.8rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .nav-section {
+      margin-bottom: 1.75rem;
+    }
+
+    .nav-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 0.6rem;
+      padding-left: 0.5rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+      border-radius: 8px;
+      color: #334155;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: default;
+      transition: background 0.15s;
+      text-decoration: none;
+    }
+
+    .nav-item i {
+      width: 18px;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    .nav-item .count {
+      margin-left: auto;
+      background: #eef2f6;
+      border-radius: 30px;
+      padding: 0.15rem 0.65rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .nav-item.active {
+      background: #eff6ff;
+      color: #1e4ed9;
+      font-weight: 600;
+    }
+    .nav-item.active i {
+      color: #3b82f6;
+    }
+
+    /* ===== MAIN ===== */
+    .main {
+      flex: 1;
+      padding: 2rem 2.5rem 3rem;
+      max-width: 1400px;
+      overflow-x: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .page-title {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0b1e3a;
+    }
+    .page-title span {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.25rem 0.9rem;
+      border-radius: 40px;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+
+    .stats {
+      background: #fff;
+      border-radius: 30px;
+      padding: 0.4rem 1.2rem;
+      font-size: 0.85rem;
+      color: #475569;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      gap: 1.5rem;
+    }
+    .stats i {
+      margin-right: 6px;
+      color: #3b82f6;
+    }
+
+    .category-block {
+      margin-bottom: 2.75rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid #e9eef3;
+      padding-bottom: 0.6rem;
+    }
+
+    .category-header h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #0f2b4c;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-cat {
+      background: #e6edf8;
+      color: #1e4b8a;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.75rem;
+      border-radius: 40px;
+      white-space: nowrap;
+    }
+
+    .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.1rem;
+    }
+
+    .prompt-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 1.25rem 1.25rem 1rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.03);
+      border: 1px solid #eef2f6;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .prompt-card:hover {
+      border-color: #cbdffb;
+      box-shadow: 0 8px 18px -6px rgba(59,130,246,0.12);
+      transform: translateY(-2px);
+    }
+
+    .prompt-name {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0b2b5c;
+      background: #f5f9ff;
+      display: inline-block;
+      padding: 0.2rem 0.8rem;
+      border-radius: 40px;
+      letter-spacing: -0.01em;
+      align-self: flex-start;
+      margin-bottom: 0.8rem;
+      border: 1px solid #dae8fc;
+    }
+
+    .prompt-content {
+      font-size: 0.92rem;
+      color: #2c3e50;
+      line-height: 1.55;
+      margin-bottom: 1rem;
+      flex: 1;
+    }
+
+    .prompt-content em {
+      background: #f1f5f9;
+      padding: 0.1rem 0.3rem;
+      border-radius: 6px;
+      font-style: normal;
+      color: #1e293b;
+      font-size: 0.85rem;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .btn-copy {
+      background: transparent;
+      border: 1px solid #d9e2ef;
+      border-radius: 40px;
+      padding: 0.45rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #1e4e8c;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .btn-copy i {
+      font-size: 0.8rem;
+      color: #3b82f6;
+    }
+
+    .btn-copy:hover {
+      background: #eef4ff;
+      border-color: #aac8f0;
+    }
+
+    .btn-copy.copied {
+      background: #e3fcef;
+      border-color: #a0e0b8;
+      color: #0a6b3b;
+    }
+    .btn-copy.copied i {
+      color: #0f9d58;
+    }
+
+    .category-tag {
+      font-size: 0.7rem;
+      color: #6f7e95;
+      background: #f1f5f9;
+      padding: 0.2rem 0.6rem;
+      border-radius: 30px;
+      white-space: nowrap;
+    }
+
+    /* placeholders / espacio reservado */
+    .reserved-badge {
+      background: #f1f4f9;
+      color: #7a8b9f;
+      border: 1px dashed #cbd5e1;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.9rem;
+      display: inline-block;
+      font-style: italic;
+    }
+
+    .empty-category {
+      background: #fafcff;
+      border: 1px dashed #d7e1ec;
+      border-radius: 16px;
+      padding: 1.5rem;
+      color: #6e7f94;
+      font-size: 0.9rem;
+      grid-column: 1 / -1;
+      text-align: center;
+      font-style: italic;
+    }
+
+    .footer-note {
+      margin-top: 3rem;
+      font-size: 0.8rem;
+      color: #8a99ab;
+      text-align: center;
+      border-top: 1px solid #e1e9f1;
+      padding-top: 1.5rem;
+    }
+
+    /* scroll */
+    .sidebar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .sidebar::-webkit-scrollbar-thumb {
+      background: #cddae9;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 800px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: relative; }
+      .main { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="sidebar">
+    <div class="logo">
+      <i class="fas fa-book-open"></i> Prompt·Lab
+    </div>
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Buscar prompt..." autocomplete="off">
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">Categorías</div>
+      <div class="nav-item active">
+        <i class="fas fa-pen-fancy"></i> Textos y escritura
+        <span class="count">12</span>
+      </div>
+      <div class="nav-item">
+        <i class="fas fa-feather-alt"></i> Estilos de escritura
+        <span class="count">4</span>
+      </div>
+      <div class="nav-item">
+        <i class="fas fa-palette"></i> Diseño gráfico
+        <span class="count">6</span>
+      </div>
+      <div class="nav-item">
+        <i class="fas fa-file-alt"></i> Documentos y ofimática
+        <span class="count">6</span>
+      </div>
+      <div class="nav-item">
+        <i class="fas fa-flask"></i> Investigación y aprendizaje
+        <span class="count">30+</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-title">Espacios reservados</div>
+      <div class="nav-item" style="color:#94a3b8;">
+        <i class="fas fa-camera"></i> Fotografía
+      </div>
+      <div class="nav-item" style="color:#94a3b8;">
+        <i class="fas fa-magic"></i> Retoque y restauración
+      </div>
+      <div class="nav-item" style="color:#94a3b8;">
+        <i class="fas fa-paint-brush"></i> Estilos artísticos
+      </div>
+      <div class="nav-item" style="color:#94a3b8;">
+        <i class="fas fa-hashtag"></i> Redes sociales
+      </div>
+      <div class="nav-item" style="color:#94a3b8;">
+        <i class="fas fa-robot"></i> Imágenes IA
+      </div>
+      <div class="nav-item" style="color:#94a3b8;">
+        <i class="fas fa-code"></i> HTML & desarrollo
+      </div>
+      <div class="nav-item" style="color:#94a3b8;">
+        <i class="fas fa-video"></i> Vídeo y animación
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== MAIN ========== -->
+  <main class="main" id="mainContent">
+    <div class="top-bar">
+      <h1 class="page-title">
+        Biblioteca de prompts <span>catálogo maestro</span>
+      </h1>
+      <div class="stats">
+        <span><i class="fas fa-copy"></i> 58 prompts</span>
+        <span><i class="fas fa-layer-group"></i> 5 categorías activas</span>
+      </div>
+    </div>
+
+    <!-- ===== CATEGORÍA 1: TEXTOS Y ESCRITURA ===== -->
+    <section class="category-block" id="cat1">
+      <div class="category-header">
+        <h2>1. Textos y escritura</h2>
+        <span class="badge-cat">Compilación</span>
+      </div>
+      <div class="prompt-grid" id="grid-cat1">
+        <!-- las tarjetas se generan con JS -->
+      </div>
+    </section>
+
+    <!-- ===== CATEGORÍA 2: ESTILOS DE ESCRITURA ===== -->
+    <section class="category-block" id="cat2">
+      <div class="category-header">
+        <h2>2. Estilos de escritura</h2>
+        <span class="badge-cat">Tono y persuasión</span>
+      </div>
+      <div class="prompt-grid" id="grid-cat2"></div>
+    </section>
+
+    <!-- ===== CATEGORÍA 3: DISEÑO GRÁFICO ===== -->
+    <section class="category-block" id="cat3">
+      <div class="category-header">
+        <h2>3. Diseño gráfico</h2>
+        <span class="badge-cat">UI / UX / sistemas</span>
+      </div>
+      <div class="prompt-grid" id="grid-cat3"></div>
+    </section>
+
+    <!-- ===== CATEGORÍA 4: DOCUMENTOS Y OFIMÁTICA ===== -->
+    <section class="category-block" id="cat4">
+      <div class="category-header">
+        <h2>4. Documentos y ofimática</h2>
+        <span class="badge-cat">Productividad</span>
+      </div>
+      <div class="prompt-grid" id="grid-cat4"></div>
+    </section>
+
+    <!-- ===== CATEGORÍA 5: INVESTIGACIÓN Y APRENDIZAJE ===== -->
+    <section class="category-block" id="cat5">
+      <div class="category-header">
+        <h2>5. Investigación y aprendizaje</h2>
+        <span class="badge-cat">Análisis · pedagogía · síntesis</span>
+      </div>
+      <div class="prompt-grid" id="grid-cat5"></div>
+    </section>
+
+    <div class="footer-note">
+      <i class="fas fa-clipboard-list"></i> Catálogo operativo · Pulsa “Copiar prompt” para usar cualquier instrucción.
+    </div>
+  </main>
+
+  <script>
+    // -------------------------------------------------------------
+    // DATOS DE PROMPTS (extraídos del PDF)
+    // -------------------------------------------------------------
+    const promptsData = [
+      // CATEGORÍA 1 — TEXTOS Y ESCRITURA
+      { cat: 1, name: '/simple', content: 'Reescribe el texto con palabras sencillas y frases cortas.' },
+      { cat: 1, name: '/rewrite', content: 'Reescribe el texto con mejor redacción, manteniendo el significado.' },
+      { cat: 1, name: '/mejora-esto', content: 'Mejora claridad, orden y estilo sin cambiar la idea original.' },
+      { cat: 1, name: '/polish', content: 'Pule la versión final: gramática, puntuación, ritmo y repeticiones.' },
+      { cat: 1, name: '/whatsapp', content: 'Adapta el texto a un mensaje breve, cercano y fácil de leer en el móvil.' },
+      { cat: 1, name: 'Reducción de extensión', content: 'Reduce este texto un 50%, quitando relleno y repeticiones.' },
+      { cat: 1, name: 'Generación de ideas', content: 'Dame 10 ideas sobre tema que mi audiencia no haya visto.' },
+      { cat: 1, name: 'Mensaje de WhatsApp corto', content: 'Convierte este texto en un mensaje de WhatsApp de máximo 3 frases, cercano y con una petición clara al final.' },
+      { cat: 1, name: 'Mejora lo que escribiste', content: 'Te pego un texto. Mejóralo para que suene más claro y natural, sin palabras rebuscadas, que se entienda a la primera. No cambies mi mensaje ni mi estilo. pega tu texto' },
+      { cat: 1, name: 'Tu presentación o bio', content: 'Escríbeme una presentación corta de mí para dónde. Esto es lo que hago: descríbelo. Que suene humano y seguro, no presumido. Dame 2 versiones.' },
+      { cat: 1, name: 'Puntos clave', content: 'Dame la información clave sobre tema en 5 puntos claros.' },
+
+      // CATEGORÍA 2 — ESTILOS DE ESCRITURA
+      { cat: 2, name: 'Variaciones de estilo', content: 'Dame tres versiones: una clara, una persuasiva y una más breve. Indica cuál recomiendas y por qué.' },
+      { cat: 2, name: 'Persuasión con objeciones', content: 'Haz este mensaje más persuasivo respondiendo a esta objeción: objeción.' },
+      { cat: 2, name: 'Cambio de tono', content: 'Reescribe este texto con tono formal / cercano / profesional para destinatario.' },
+      { cat: 2, name: 'Prepara una conversación difícil', content: 'Tengo que hablar con persona sobre tema y me da nervios. Ayúdame a preparar qué decir para ser claro y firme sin sonar agresivo. Dame 2 formas distintas de empezar.' },
+      { cat: 2, name: 'Negocia mejor', content: 'Voy a negociar renta / sueldo / precio / deuda. Dame los 3 argumentos más fuertes que puedo usar, qué NO debería decir, y una frase para abrir la conversación con seguridad.' },
+
+      // CATEGORÍA 3 — DISEÑO GRÁFICO
+      { cat: 3, name: 'Estilo Pastel', content: 'Convierte esta paleta de colores a tonos pastel suaves, manteniendo el contraste y la legibilidad. Devuelve los códigos HEX.' },
+      { cat: 3, name: 'Tipografía Escalas', content: 'Genera una escala tipográfica con base 16px y razón 1.333, con estilos para h1-h6, párrafo y caption. Usa fuentes sans-serif legibles.' },
+      { cat: 3, name: 'Armonía Cromática Pastel', content: 'Crea una paleta de 5 colores armónicos en tonos pastel (análogos + un acento complementario). Incluye HEX y nombres descriptivos.' },
+      { cat: 3, name: 'Sombras Suaves', content: 'Define un sistema de sombras en 3 niveles (sm, md, lg) con desenfoques amplios y baja opacidad, usando tonos fríos para un look pastel.' },
+      { cat: 3, name: 'Espaciado 8pt', content: 'Aplica un sistema de espaciado basado en múltiplos de 8px (8, 16, 24, 32, 48, 64) para padding, margin y gaps. Documenta cada token.' },
+      { cat: 3, name: 'Microinteracciones', content: 'Diseña microinteracciones para hover, focus y active en botones: escala 1.05, transición 200ms ease, y un destello de brillo sutil en tonos pastel.' },
+
+      // CATEGORÍA 4 — DOCUMENTOS Y OFIMÁTICA
+      { cat: 4, name: 'Resume tu junta', content: 'Te voy a pegar mis notas de una reunión. Dame: los acuerdos, quién quedó responsable de qué, y las fechas límite. Todo en una lista clara. pega tus notas' },
+      { cat: 4, name: 'Decodifica lo complicado', content: 'Traduce este documento a español simple, sin palabras técnicas. Dime qué significa para mí en la práctica y si hay algo a lo que deba poner atención antes de firmar o aceptar. pega el documento' },
+      { cat: 4, name: 'Un plan para tu meta', content: 'Mi meta es meta y quiero lograrla en tiempo. Créame un plan realista por semanas, con qué hacer cada una, asumiendo que soy principiante total.' },
+      { cat: 4, name: 'Desahógate y ordena tus ideas', content: 'Te voy a escribir todo lo que traigo en la cabeza, sin orden. Ayúdame a organizarlo: qué es urgente, qué es un pendiente, qué es solo una preocupación, y qué puedo soltar. escribe todo' },
+      { cat: 4, name: 'Menú de la semana con presupuesto', content: 'Arma un menú para número personas para toda la semana con máximo presupuesto. Comida sencilla y rica. Al final dame la lista del súper organizada por pasillo.' },
+      { cat: 4, name: 'El regalo perfecto', content: 'Necesito un regalo para persona, que le gusta gustos, con presupuesto de cantidad. Dame 5 ideas concretas y dónde puedo conseguirlas.' },
+
+      // CATEGORÍA 5 — INVESTIGACIÓN Y APRENDIZAJE
+      { cat: 5, name: '/critic', content: 'Revisión crítica: señala las debilidades y propone mejoras.' },
+      { cat: 5, name: '/devilsadvocate', content: 'Abogado del diablo: desafía tu idea con los mejores argumentos en contra.' },
+      { cat: 5, name: '/mythvsfact', content: 'Mitos frente a hechos: separa lo que se cree de lo que está comprobado.' },
+      { cat: 5, name: '/proscons', content: 'Pros y contras de una opción o decisión.' },
+      { cat: 5, name: '/swot', content: 'Análisis FODA (SWOT): fortalezas, oportunidades, debilidades y amenazas.' },
+      { cat: 5, name: '/rootcause / /fivewhys', content: 'Causa raíz: busca el origen real de un problema. 5 porqués: pregunta «¿por qué?» cinco veces hasta llegar al origen.' },
+      { cat: 5, name: '/decisionmatrix', content: 'Matriz de decisión: puntúa las opciones según criterios ponderados.' },
+      { cat: 5, name: 'Decisión entre opciones', content: 'Compara estas opciones con una matriz de decisión usando estos criterios: criterios. Recomienda una y explica por qué.' },
+      { cat: 5, name: '/recommendations', content: 'Recomendaciones priorizadas y justificadas.' },
+      { cat: 5, name: '/actionplan', content: 'Plan de acción con pasos, responsables y plazos.' },
+      { cat: 5, name: 'Crítica de 3 debilidades', content: 'Critica esta versión, detecta 3 debilidades y crea una versión mejor.' },
+      { cat: 5, name: 'Identificación de debilidades', content: 'Detecta tres debilidades de esta respuesta, explica por qué importan y crea una versión mejorada.' },
+      { cat: 5, name: 'Análisis desde varios ángulos', content: 'Analiza este texto desde tres perspectivas: claridad, capacidad de persuasión y estructura.' },
+      { cat: 5, name: 'División de tareas complejas', content: 'Divide el trabajo en pasos: 1. Investiga las ideas principales. 2. Resume los hallazgos. 3. Organiza la información. 4. Redacta la presentación.' },
+      { cat: 5, name: 'Pídele que se explique', content: 'Pídele a la IA que desglose la lógica detrás de su respuesta anterior para verificar la validez y razonamiento del resultado.' },
+      { cat: 5, name: '/5vo / /eli5', content: 'Explicación para un niño de 5 años, con lenguaje y ejemplos muy simples.' },
+      { cat: 5, name: '/teachme / /enseñame', content: 'Tutoría paso a paso: avanza a tu ritmo y comprueba que entiendes cada parte.' },
+      { cat: 5, name: '/jerga / /sin-jerga', content: 'Explicación sin tecnicismos. Explica el vocabulario técnico del tema con definiciones sencillas.' },
+      { cat: 5, name: '/expert', content: 'Nivel experto: más profundidad y vocabulario del sector.' },
+      { cat: 5, name: '/firstprinciples', content: 'Razonamiento desde primeros principios: parte de lo básico y construye hacia arriba.' },
+      { cat: 5, name: '/deepdive', content: 'Explicación profunda y detallada de un tema.' },
+      { cat: 5, name: '/analogy', content: 'Explica con analogías cotidianas.' },
+      { cat: 5, name: '/socratic', content: 'Método socrático: enseña mediante preguntas para que llegues tú a la respuesta.' },
+      { cat: 5, name: '/quiz_me / /examiname', content: 'Evaluación interactiva para comprobar lo que has entendido.' },
+      { cat: 5, name: '/te-lo-explico', content: 'Explicación conversacional, adaptada a tu nivel.' },
+      { cat: 5, name: '/preguntas-de-principiante', content: 'Responde las dudas más habituales de quien empieza con un tema.' },
+      { cat: 5, name: '/por-donde-empiezo', content: 'Propone una ruta de inicio con los primeros pasos, ordenados.' },
+      { cat: 5, name: '/aplicalo', content: 'Convierte lo aprendido en acciones prácticas para tu caso.' },
+      { cat: 5, name: 'Principiantes con ejemplo real', content: 'Explícamelo como si fuera principiante, con un ejemplo real.' },
+      { cat: 5, name: 'Explicación estructurada sobre IA', content: 'Explícame qué es la inteligencia artificial como si fuera principiante: usa un ejemplo cotidiano, distingue entre IA generativa y automatización, y termina con 3 aplicaciones prácticas.' },
+      { cat: 5, name: 'Las 3 opciones', content: 'Actúa como experto en tema. Explícame las 3 formas más comunes de lo que quieres lograr, con las ventajas y desventajas de cada una, en lenguaje simple.' },
+      { cat: 5, name: '/resume-este-documento', content: 'Resume el documento con lo esencial y en orden.' },
+      { cat: 5, name: '/ideas-clave', content: 'Extrae las ideas principales en una lista corta.' },
+      { cat: 5, name: '/chuleta', content: 'Hoja de repaso de una página con lo imprescindible.' },
+      { cat: 5, name: '/apuntes-a-mano', content: 'Apuntes ordenados al estilo de cuaderno, con títulos y palabras clave destacadas.' },
+      { cat: 5, name: '/traduce-a-mi-mundo', content: 'Explica el contenido con ejemplos de tu día a día y de tu trabajo.' },
+      { cat: 5, name: 'Resume esto por mí', content: 'Te voy a pegar un texto largo. Dame: las 3 ideas más importantes, qué tengo que hacer con esta información, y qué me conviene ignorar. pega el texto' }
+    ];
+
+    // Mapa de categorías
+    const categoryNames = {
+      1: 'Textos y escritura',
+      2: 'Estilos de escritura',
+      3: 'Diseño gráfico',
+      4: 'Documentos y ofimática',
+      5: 'Investigación y aprendizaje'
+    };
+
+    // Renderizar tarjetas en cada grid
+    function renderPrompts() {
+      // Limpiar grids
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`grid-cat${i}`).innerHTML = '';
+      }
+
+      // Agrupar por categoría
+      const porCategoria = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+      promptsData.forEach(p => {
+        if (porCategoria[p.cat]) porCategoria[p.cat].push(p);
+      });
+
+      // Generar tarjetas
+      for (let cat = 1; cat <= 5; cat++) {
+        const grid = document.getElementById(`grid-cat${cat}`);
+        const lista = porCategoria[cat] || [];
+        if (lista.length === 0) {
+          grid.innerHTML = '<div class="empty-category">Categoría en preparación · espacio reservado</div>';
+          continue;
+        }
+        lista.forEach(prompt => {
+          const card = document.createElement('div');
+          card.className = 'prompt-card';
+
+          // Nombre del prompt
+          const nameEl = document.createElement('div');
+          nameEl.className = 'prompt-name';
+          nameEl.textContent = prompt.name;
+          card.appendChild(nameEl);
+
+          // Contenido
+          const contentEl = document.createElement('div');
+          contentEl.className = 'prompt-content';
+          // Pequeño formateo: resaltar "pega tu texto" etc.
+          let texto = prompt.content;
+          contentEl.textContent = texto;
+          card.appendChild(contentEl);
+
+          // Footer: botón copiar + etiqueta categoría
+          const footer = document.createElement('div');
+          footer.className = 'card-footer';
+
+          const btn = document.createElement('button');
+          btn.className = 'btn-copy';
+          btn.innerHTML = '<i class="fas fa-copy"></i> Copiar prompt';
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            try {
+              await navigator.clipboard.writeText(texto);
+              // Feedback visual
+              const originalHTML = btn.innerHTML;
+              btn.classList.add('copied');
+              btn.innerHTML = '<i class="fas fa-check"></i> Copiado';
+              setTimeout(() => {
+                btn.classList.remove('copied');
+                btn.innerHTML = originalHTML;
+              }, 1800);
+            } catch (err) {
+              // Fallback
+              const textarea = document.createElement('textarea');
+              textarea.value = texto;
+              document.body.appendChild(textarea);
+              textarea.select();
+              document.execCommand('copy');
+              document.body.removeChild(textarea);
+              const originalHTML = btn.innerHTML;
+              btn.classList.add('copied');
+              btn.innerHTML = '<i class="fas fa-check"></i> Copiado';
+              setTimeout(() => {
+                btn.classList.remove('copied');
+                btn.innerHTML = originalHTML;
+              }, 1800);
+            }
+          });
+
+          const tag = document.createElement('span');
+          tag.className = 'category-tag';
+          tag.textContent = categoryNames[cat];
+
+          footer.appendChild(btn);
+          footer.appendChild(tag);
+          card.appendChild(footer);
+
+          grid.appendChild(card);
+        });
+      }
+
+      // Actualizar contadores del sidebar (simples)
+      document.querySelectorAll('.nav-item .count').forEach((el, idx) => {
+        if (idx === 0) el.textContent = porCategoria[1].length;
+        if (idx === 1) el.textContent = porCategoria[2].length;
+        if (idx === 2) el.textContent = porCategoria[3].length;
+        if (idx === 3) el.textContent = porCategoria[4].length;
+        if (idx === 4) el.textContent = porCategoria[5].length;
+      });
+    }
+
+    // Búsqueda
+    function setupSearch() {
+      const input = document.getElementById('searchInput');
+      input.addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase().trim();
+        const cards = document.querySelectorAll('.prompt-card');
+        cards.forEach(card => {
+          const text = card.textContent.toLowerCase();
+          card.style.display = (q === '' || text.includes(q)) ? '' : 'none';
+        });
+        // Si una categoría entera queda vacía, podríamos ocultar el bloque, pero lo dejamos simple
+        document.querySelectorAll('.category-block').forEach(block => {
+          const visibleCards = [...block.querySelectorAll('.prompt-card')].filter(c => c.style.display !== 'none');
+          block.style.display = visibleCards.length === 0 && q !== '' ? 'none' : '';
+        });
+      });
+    }
+
+    // Inicializar
+    renderPrompts();
+    setupSearch();
+
+    // Marcar nav activo al hacer scroll (opcional, decorativo)
+    window.addEventListener('scroll', () => {
+      // Solo estético, sin funcionalidad compleja
+    });
+  </script>
+</body>
+</html>

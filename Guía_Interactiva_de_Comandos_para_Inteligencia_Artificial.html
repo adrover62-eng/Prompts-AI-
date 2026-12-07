@@ -1,0 +1,2737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Guía interactiva de 99 comandos y prompts para IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared semantic & focus tokens */
+      --positive: #198038;
+      --warning: #8e6a00;
+      --focus: var(--primary);
+
+      /* Dashboard / Data Explorer type scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography Helpers */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      font-size: var(--display-size);
+      line-height: 1.18;
+      letter-spacing: 0;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline strong {
+      font-weight: 600;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Masthead / Header */
+    .site-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .header-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .header-lede {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .shortcut-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .kbd-key {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      padding: 0 var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .kpi-helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Main Asymmetric Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Left Category Sidebar */
+    .category-aside {
+      display: grid;
+      gap: var(--space-md);
+      position: sticky;
+      top: var(--space-md);
+    }
+    .aside-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .aside-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .side-nav {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .cat-nav-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-left: 2px solid transparent;
+      padding: var(--space-sm) var(--space-sm);
+      min-height: 44px;
+      text-align: left;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      cursor: pointer;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .cat-nav-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .cat-nav-btn.is-active {
+      background: var(--background);
+      border-left: var(--indicator);
+      font-weight: 600;
+    }
+    .cat-nav-name {
+      font-size: 0.875rem;
+      line-height: 1.3;
+    }
+    .cat-nav-count {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .cat-bar-track {
+      grid-column: 1 / -1;
+      height: 3px;
+      background: var(--surface-container-high);
+      overflow: hidden;
+    }
+    .cat-bar-fill {
+      height: 100%;
+      background: var(--data-context);
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .cat-nav-btn.is-active .cat-bar-fill {
+      background: var(--data-1);
+    }
+
+    /* Main Content Column */
+    .main-explorer {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Filter Toolbar */
+    .toolbar-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .toolbar-row {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.8fr) minmax(160px, 1fr) auto auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .toolbar-mobile-cat {
+      display: none;
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .text-input,
+    .select-input {
+      width: 100%;
+      height: 44px;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .search-input {
+      padding-left: var(--space-xl);
+      padding-right: var(--space-xl);
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .search-icon {
+      position: absolute;
+      left: var(--space-sm);
+      color: var(--on-surface-variant);
+      pointer-events: none;
+      display: inline-flex;
+    }
+    .clear-search-btn {
+      position: absolute;
+      right: var(--space-xs);
+      background: transparent;
+      border: 0;
+      color: var(--on-surface-variant);
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .clear-search-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .clear-search-btn[hidden] {
+      display: none;
+    }
+
+    /* Buttons (Carbon Square) */
+    .btn {
+      appearance: none;
+      border-radius: 0;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+    }
+    .btn-primary.is-copied {
+      background: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-ghost.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-icon {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--outline-variant);
+    }
+    .btn-icon:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn-icon.is-fav {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Segmented View Switch */
+    .segmented-group {
+      display: inline-flex;
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+    }
+    .segmented-btn {
+      appearance: none;
+      border: 0;
+      border-radius: 0;
+      min-height: 42px;
+      padding: 0 var(--space-md);
+      background: transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+    }
+    .segmented-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .segmented-btn.is-active {
+      background: var(--on-surface);
+      color: var(--background);
+      font-weight: 600;
+    }
+
+    /* Status & Utility Bar */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .status-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .status-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Notification Strip */
+    .notice-strip {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .notice-strip.is-success {
+      border-left-color: var(--positive);
+    }
+    .notice-strip[hidden] {
+      display: none;
+    }
+
+    /* Cards Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .card-wrapper {
+      container-type: inline-size;
+    }
+    .prompt-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-top: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .prompt-card.is-expanded {
+      border-top-color: var(--primary);
+    }
+
+    .card-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .card-meta-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .prompt-id {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+      padding: 2px var(--space-xs);
+    }
+    .prompt-cat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Carbon Tags: 24px pill (--rounded-full) */
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 400;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-pill.is-command {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+    }
+
+    .card-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .card-usage {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Nested Layer (Gray 20 inside Gray 10) */
+    .prompt-code-box {
+      background: var(--surface-container-high);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+      flex-grow: 1;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .prompt-code-box.is-command-text {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+    .var-token {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 1px var(--space-xs);
+      font-weight: 500;
+    }
+
+    .card-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .keyword-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--background);
+      padding: 2px var(--space-sm);
+      border: 0;
+      cursor: pointer;
+    }
+    .keyword-chip:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: var(--rule);
+    }
+    .card-actions-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Inline Variable Customizer Drawer inside Card */
+    .var-drawer {
+      background: var(--background);
+      border-left: 2px solid var(--primary);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+    .var-drawer[hidden] {
+      display: none;
+    }
+    .var-fields-grid {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    @container (min-width: 440px) {
+      .var-fields-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .var-input {
+      width: 100%;
+      height: 40px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .var-preview-box {
+      background: var(--surface-container);
+      padding: var(--space-sm);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+      border-top: var(--rule);
+    }
+
+    /* Compact Table View */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    .prompt-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    .prompt-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+    .prompt-table tbody tr {
+      border-bottom: var(--rule);
+    }
+    .prompt-table tbody tr:nth-child(odd) {
+      background: var(--background);
+    }
+    .prompt-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .prompt-table td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+    }
+    .table-prompt-cell {
+      max-width: 44ch;
+      color: var(--on-surface);
+    }
+    .table-actions-cell {
+      white-space: nowrap;
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface-container);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: start;
+    }
+    .empty-state[hidden] {
+      display: none;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .footer-note {
+      max-width: 72ch;
+      margin: 0;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .category-aside {
+        display: none;
+      }
+      .toolbar-mobile-cat {
+        display: grid;
+      }
+      .toolbar-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .toolbar-search-group {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .toolbar-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="site-header">
+      <div class="header-top-row">
+        <p class="mono-label">DIRECTORIO DE REFERENCIA · 99 RECURSOS PARA IA GENERATIVA</p>
+        <div class="shortcut-hint" aria-label="Atajos de teclado">
+          <span>Atajos:</span>
+          <span><span class="kbd-key">/</span> Buscar</span>
+          <span><span class="kbd-key">Esc</span> Limpiar</span>
+        </div>
+      </div>
+      <h1 class="headline">Guía de <strong>99 comandos y prompts</strong> para inteligencia artificial</h1>
+      <p class="header-lede">
+        Explora plantillas listas para copiar organizadas en 9 categorías temáticas. Filtra por área o tipo, sustituye las variables entre corchetes en tiempo real y guarda tus favoritos para reutilizarlos.
+      </p>
+    </header>
+
+    <!-- KPI Summary Row -->
+    <section class="kpi-grid" aria-label="Resumen de la guía">
+      <div class="kpi-tile is-primary">
+        <p class="mono-label">Total en la guía</p>
+        <div class="kpi-value" id="kpi-total">99</div>
+        <p class="kpi-helper" id="kpi-breakdown">80 prompts · 19 comandos</p>
+      </div>
+      <div class="kpi-tile">
+        <p class="mono-label">Categorías temáticas</p>
+        <div class="kpi-value" id="kpi-categories">9</div>
+        <p class="kpi-helper">11 recursos por categoría</p>
+      </div>
+      <div class="kpi-tile">
+        <p class="mono-label">Mostrando ahora</p>
+        <div class="kpi-value" id="kpi-visible">99</div>
+        <p class="kpi-helper" id="kpi-filter-label">Sin filtros activos</p>
+      </div>
+      <div class="kpi-tile">
+        <p class="mono-label">Favoritos / Copiados</p>
+        <div class="kpi-value" id="kpi-activity">0 / 0</div>
+        <p class="kpi-helper">Guardados en tu espacio</p>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Category Index -->
+      <aside class="category-aside" aria-label="Índice por categoría temática">
+        <div class="aside-panel">
+          <div class="aside-header">
+            <h2 class="mono-label">Categorías temáticas</h2>
+            <span class="mono-label" id="aside-total-label">99</span>
+          </div>
+          <nav class="side-nav" id="category-nav"></nav>
+        </div>
+      </aside>
+
+      <!-- Explorer Column -->
+      <section class="main-explorer" aria-label="Explorador de comandos y prompts">
+        <div class="toolbar-panel">
+          <div class="toolbar-row">
+            <div class="field-group toolbar-search-group">
+              <label class="field-label" for="search-input">Buscador rápido (ID, título, comando o etiqueta)</label>
+              <div class="input-wrap">
+                <span class="search-icon" aria-hidden="true"><i data-lucide="search" width="16" height="16"></i></span>
+                <input
+                  type="search"
+                  id="search-input"
+                  class="text-input search-input"
+                  placeholder="Ej.: resumen, /tabla, SQL, FODA, #23..."
+                  oninput="handleSearchInput(this.value)"
+                  autocomplete="off"
+                >
+                <button
+                  type="button"
+                  id="clear-search-btn"
+                  class="clear-search-btn"
+                  aria-label="Limpiar búsqueda"
+                  onclick="clearSearch()"
+                  hidden
+                >
+                  <i data-lucide="x" width="16" height="16" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-group toolbar-mobile-cat">
+              <label class="field-label" for="mobile-category-select">Categoría temática</label>
+              <select id="mobile-category-select" class="select-input" onchange="selectCategory(this.value)"></select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="type-filter-select">Tipo de recurso</label>
+              <select id="type-filter-select" class="select-input" onchange="handleTypeChange(this.value)">
+                <option value="all">Todos (99)</option>
+                <option value="Prompt">Solo Prompts</option>
+                <option value="Comando">Solo Comandos</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Colección</span>
+              <button
+                type="button"
+                id="fav-filter-btn"
+                class="btn btn-ghost"
+                aria-pressed="false"
+                onclick="toggleFavFilter()"
+              >
+                <i data-lucide="bookmark" width="16" height="16" aria-hidden="true"></i>
+                <span>Favoritos (<span id="fav-btn-count">0</span>)</span>
+              </button>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Vista</span>
+              <div class="segmented-group" role="group" aria-label="Modo de visualización">
+                <button
+                  type="button"
+                  id="view-cards-btn"
+                  class="segmented-btn is-active"
+                  onclick="setViewMode('cards')"
+                >
+                  <i data-lucide="layout-grid" width="15" height="15" aria-hidden="true"></i>
+                  <span>Tarjetas</span>
+                </button>
+                <button
+                  type="button"
+                  id="view-table-btn"
+                  class="segmented-btn"
+                  onclick="setViewMode('table')"
+                >
+                  <i data-lucide="list" width="15" height="15" aria-hidden="true"></i>
+                  <span>Tabla</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Feedback Strip -->
+        <div id="feedback-strip" class="notice-strip is-success" role="status" aria-live="polite" hidden>
+          <span id="feedback-message"></span>
+          <button type="button" class="btn btn-ghost" style="min-height: 44px; padding: 0 var(--space-sm);" onclick="hideFeedback()">Cerrar</button>
+        </div>
+
+        <!-- Status & Batch Actions -->
+        <div class="status-bar">
+          <div class="status-summary" id="status-summary">
+            Mostrando 99 de 99 comandos y prompts
+          </div>
+          <div class="status-actions">
+            <button type="button" id="reset-filters-btn" class="btn btn-ghost" onclick="resetAllFilters()" hidden>
+              <i data-lucide="rotate-ccw" width="15" height="15" aria-hidden="true"></i>
+              <span>Restablecer filtros</span>
+            </button>
+            <button type="button" id="export-favs-btn" class="btn btn-secondary" onclick="exportFavorites()" hidden>
+              <i data-lucide="download" width="15" height="15" aria-hidden="true"></i>
+              <span>Exportar favoritos (.txt)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="empty-state" hidden>
+          <h2 class="section-title">No hay coincidencias con estos filtros</h2>
+          <p class="card-usage" id="empty-state-reason">
+            Prueba otra palabra clave, quita el filtro de favoritos o vuelve a mostrar todas las categorías.
+          </p>
+          <button type="button" class="btn btn-primary" onclick="resetAllFilters()">
+            Mostrar los 99 comandos y prompts
+          </button>
+        </div>
+
+        <!-- Cards Container -->
+        <div id="cards-container" class="card-grid"></div>
+
+        <!-- Compact Table Container -->
+        <div id="table-container" class="table-wrap" hidden>
+          <table class="prompt-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Categoría y tipo</th>
+                <th>Título y uso</th>
+                <th>Comando / Plantilla</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-note">
+        <strong>Nota editorial:</strong> Colección curada en español de 99 prompts estructurados y comandos rápidos de control divididos equitativamente en 9 categorías temáticas (11 recursos por área). Las variables entre corchetes <code>[ASÍ]</code> pueden completarse directamente dentro de cada tarjeta antes de copiar.
+      </p>
+      <p class="mono-label">99 ÍTEMS · 9 CATEGORÍAS · DISEÑO CARBON</p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const CATEGORIES = [
+      { id: 'redaccion', name: 'Redacción y Edición' },
+      { id: 'productividad', name: 'Productividad y Trabajo' },
+      { id: 'programacion', name: 'Programación y Datos' },
+      { id: 'analisis', name: 'Análisis y Estrategia' },
+      { id: 'aprendizaje', name: 'Aprendizaje e Investigación' },
+      { id: 'marketing', name: 'Marketing y Contenido' },
+      { id: 'creatividad', name: 'Creatividad e Ideación' },
+      { id: 'comunicacion', name: 'Comunicación y Negociación' },
+      { id: 'comandos', name: 'Comandos Rápidos de Control' }
+    ];
+
+    const PROMPTS_DATA = [
+      // 1. Redacción y Edición (#01 - #11)
+      {
+        id: 1,
+        code: '#01',
+        category: 'redaccion',
+        type: 'Prompt',
+        title: 'Editor de claridad y concisión',
+        usage: 'Elimina paja, redundancias y frases pasivas sin perder el significado original.',
+        template: `Actúa como editor jefe de una publicación técnica. Reescribe el siguiente texto para hacerlo un 30% más breve, claro y directo, manteniendo intactos los datos y argumentos clave:\n\n[TEXTO]`,
+        tags: ['edición', 'claridad', 'síntesis']
+      },
+      {
+        id: 2,
+        code: '#02',
+        category: 'redaccion',
+        type: 'Prompt',
+        title: 'Adaptar texto a un tono específico',
+        usage: 'Transforma un borrador para que encaje con el registro de tu audiencia.',
+        template: `Reescribe este borrador adoptando un tono [TONO: cercano / ejecutivo / académico / persuasivo], dirigido a [AUDIENCIA]. Evita clichés y mantén una extensión aproximada de [PALABRAS] palabras:\n\n[TEXTO]`,
+        tags: ['tono', 'estilo', 'audiencia']
+      },
+      {
+        id: 3,
+        code: '#03',
+        category: 'redaccion',
+        type: 'Prompt',
+        title: 'Corrección ortotipográfica comentada',
+        usage: 'Corrige errores gramaticales y explica cada ajuste para aprender del borrador.',
+        template: `Revisa ortografía, puntuación, concordancia y estilo del siguiente texto en español. Entrega primero la versión corregida y después una lista breve explicando los 5 cambios más importantes:\n\n[TEXTO]`,
+        tags: ['gramática', 'ortografía', 'revisión']
+      },
+      {
+        id: 4,
+        code: '#04',
+        category: 'redaccion',
+        type: 'Prompt',
+        title: 'Resumen ejecutivo en 3 capas',
+        usage: 'Extrae la tesis central, los puntos clave y las acciones recomendadas de un documento largo.',
+        template: `Resume el siguiente contenido en tres bloques exactos: 1) Idea central en una sola frase, 2) Cinco puntos clave en viñetas, 3) Próximos pasos o implicaciones prácticas:\n\n[DOCUMENTO]`,
+        tags: ['resumen', 'ejecutivo', 'viñetas']
+      },
+      {
+        id: 5,
+        code: '#05',
+        category: 'redaccion',
+        type: 'Prompt',
+        title: 'Generador de titulares contrastados',
+        usage: 'Propone múltiples titulares con ángulos distintos para artículos, boletines o informes.',
+        template: `Propón 10 titulares en español para un texto sobre [TEMA] dirigido a [AUDIENCIA]. Incluye: 3 informativos, 3 orientados a beneficio, 2 en formato pregunta y 2 provocadores pero rigurosos.`,
+        tags: ['titulares', 'copywriting', 'artículos']
+      },
+      {
+        id: 6,
+        code: '#06',
+        category: 'redaccion',
+        type: 'Prompt',
+        title: 'Traductor de jerga técnica a lenguaje llano',
+        usage: 'Hace comprensible un texto especializado para lectores sin formación técnica.',
+        template: `Traduce el siguiente texto técnico a lenguaje claro y cotidiano para alguien sin experiencia en [SECTOR]. Sustituye siglas por explicaciones breves e incluye una analogía útil:\n\n[TEXTO]`,
+        tags: ['divulgación', 'lenguaje claro', 'analogías']
+      },
+      {
+        id: 7,
+        code: '#07',
+        category: 'redaccion',
+        type: 'Prompt',
+        title: 'De notas sueltas a artículo estructurado',
+        usage: 'Convierte apuntes desordenados en un texto fluido con subtítulos lógicos.',
+        template: `Organiza estas notas dispersas en un artículo coherente de unas [PALABRAS] palabras. Crea una introducción que contextualice el problema, 3 o 4 apartados con subtítulos descriptivos y un cierre accionable:\n\n[NOTAS]`,
+        tags: ['estructura', 'borrador', 'artículo']
+      },
+      {
+        id: 8,
+        code: '#08',
+        category: 'redaccion',
+        type: 'Prompt',
+        title: 'Mejora de transiciones narrativas',
+        usage: 'Conecta párrafos que se sienten cortados o desconectados entre sí.',
+        template: `Analiza la fluidez entre los párrafos de este texto. Señala dónde hay saltos bruscos y reescribe únicamente las frases de transición para que la lectura sea natural y progresiva:\n\n[TEXTO]`,
+        tags: ['fluidez', 'cohesión', 'párrafos']
+      },
+      {
+        id: 9,
+        code: '#09',
+        category: 'redaccion',
+        type: 'Prompt',
+        title: 'Detector de afirmaciones débiles o vagas',
+        usage: 'Localiza generalidades sin respaldo para reforzar la credibilidad de un texto.',
+        template: `Lee este borrador con ojo crítico e identifica todas las afirmaciones vagas, exageradas o sin evidencia. Para cada una, sugiere qué dato, ejemplo concreto o matiz debería añadir:\n\n[TEXTO]`,
+        tags: ['rigor', 'argumentación', 'revisión']
+      },
+      {
+        id: 10,
+        code: '#10',
+        category: 'redaccion',
+        type: 'Prompt',
+        title: 'Adaptación multicanal de un texto largo',
+        usage: 'Reutiliza un informe o artículo en piezas listas para distintos formatos.',
+        template: `A partir del siguiente texto base, genera: 1) Un resumen para boletín de 120 palabras, 2) Un hilo breve de 5 puntos clave, 3) Tres citas textuales destacables:\n\n[TEXTO]`,
+        tags: ['reutilización', 'formatos', 'síntesis']
+      },
+      {
+        id: 11,
+        code: '#11',
+        category: 'redaccion',
+        type: 'Comando',
+        title: 'Comando de voz activa y ritmo',
+        usage: 'Directiva corta para dar energía inmediata a un párrafo plano.',
+        template: `/reescribir-voz-activa Convierte las construcciones pasivas en verbos activos, acorta oraciones de más de 25 palabras y elimina adverbios terminados en -mente innecesarios en: [TEXTO]`,
+        tags: ['comando', 'estilo', 'ritmo']
+      },
+
+      // 2. Productividad y Trabajo (#12 - #22)
+      {
+        id: 12,
+        code: '#12',
+        category: 'productividad',
+        type: 'Prompt',
+        title: 'Acta de reunión con acuerdos y responsables',
+        usage: 'Transforma notas caóticas o una transcripción en un acta ejecutiva clara.',
+        template: `Convierte estas notas de reunión en un acta estructurada con: 1) Decisiones tomadas, 2) Tabla de tareas con [Responsable | Acción | Fecha límite], 3) Temas pendientes para la próxima sesión:\n\n[NOTAS]`,
+        tags: ['reuniones', 'actas', 'seguimiento']
+      },
+      {
+        id: 13,
+        code: '#13',
+        category: 'productividad',
+        type: 'Prompt',
+        title: 'Priorización con matriz de Eisenhower',
+        usage: 'Clasifica pendientes por urgencia e impacto para saber qué hacer hoy.',
+        template: `Clasifica esta lista de tareas según la matriz de Eisenhower (Hacer ya, Planificar, Delegar, Eliminar). Justifica brevemente por qué las 3 primeras deben ejecutarse hoy:\n\n[LISTA_DE_TAREAS]`,
+        tags: ['prioridades', 'tiempo', 'gestión']
+      },
+      {
+        id: 14,
+        code: '#14',
+        category: 'productividad',
+        type: 'Prompt',
+        title: 'Desglose de proyecto en hitos (WBS)',
+        usage: 'Divide un objetivo grande en fases manejables con entregables verificables.',
+        template: `Actúa como director de proyectos. Desglosa el objetivo "[OBJETIVO]" con plazo de [PLAZO] en fases secuenciales, entregables concretos, dependencias críticas y criterios de aceptación.`,
+        tags: ['proyectos', 'planificación', 'hitos']
+      },
+      {
+        id: 15,
+        code: '#15',
+        category: 'productividad',
+        type: 'Prompt',
+        title: 'Redacción de procedimiento operativo (SOP)',
+        usage: 'Documenta un proceso repetitivo paso a paso para delegarlo sin fricción.',
+        template: `Redacta un procedimiento operativo estándar (SOP) para [PROCESO]. Incluye: objetivo, herramientas necesarias, pasos numerados con verificaciones de calidad y errores frecuentes a evitar.`,
+        tags: ['procesos', 'SOP', 'documentación']
+      },
+      {
+        id: 16,
+        code: '#16',
+        category: 'productividad',
+        type: 'Prompt',
+        title: 'Agenda optimizada para reunión de 30 minutos',
+        usage: 'Evita reuniones improvisadas definiendo bloques con tiempos y metas.',
+        template: `Diseña una agenda cronometrada de 30 minutos para decidir sobre [TEMA] con [PARTICIPANTES]. Asigna minutos exactos por bloque, objetivo de cada tramo y lectura previa necesaria.`,
+        tags: ['agenda', 'reuniones', 'eficiencia']
+      },
+      {
+        id: 17,
+        code: '#17',
+        category: 'productividad',
+        type: 'Prompt',
+        title: 'Respuesta de correo profesional en 3 variantes',
+        usage: 'Genera respuestas rápidas según el grado de formalidad y firmeza requerido.',
+        template: `Necesito responder a este correo con el objetivo de [OBJETIVO_RESPUESTA]. Redacta 3 opciones: una breve y cordial, una formal y detallada, y una firme estableciendo límites claros:\n\n[CORREO_RECIBIDO]`,
+        tags: ['correo', 'comunicación', 'oficina']
+      },
+      {
+        id: 18,
+        code: '#18',
+        category: 'productividad',
+        type: 'Prompt',
+        title: 'Reporte semanal de avance ejecutivo',
+        usage: 'Sintetiza logros, bloqueos y prioridades de la semana en formato escaneable.',
+        template: `Redacta un informe semanal de estado para [DESTINATARIO] usando estos puntos brutos. Organízalo en: Logros completados, Métricas clave, Bloqueos que requieren apoyo y Foco de la próxima semana:\n\n[PUNTOS]`,
+        tags: ['reportes', 'seguimiento', 'equipo']
+      },
+      {
+        id: 19,
+        code: '#19',
+        category: 'productividad',
+        type: 'Prompt',
+        title: 'Lista de verificación previa a un lanzamiento',
+        usage: 'Previene olvidos críticos antes de publicar un producto, evento o campaña.',
+        template: `Crea una checklist exhaustiva previa al lanzamiento de [PROYECTO_O_EVENTO], agrupada en: preparación técnica, comunicación, atención al cliente, plan de contingencia y revisión final.`,
+        tags: ['checklist', 'lanzamiento', 'calidad']
+      },
+      {
+        id: 20,
+        code: '#20',
+        category: 'productividad',
+        type: 'Prompt',
+        title: 'Diagnóstico de cuellos de botella',
+        usage: 'Detecta dónde se pierde tiempo en un flujo de trabajo actual.',
+        template: `Analiza este flujo de trabajo paso a paso e identifica los 3 mayores cuellos de botella, tareas redundantes susceptibles de automatización y un cambio de alto impacto aplicable esta semana:\n\n[DESCRIPCION_FLUJO]`,
+        tags: ['procesos', 'automatización', 'optimización']
+      },
+      {
+        id: 21,
+        code: '#21',
+        category: 'productividad',
+        type: 'Prompt',
+        title: 'Guion para reunión individual 1:1',
+        usage: 'Prepara preguntas útiles para sesiones de seguimiento y desarrollo profesional.',
+        template: `Prepara una guía de conversación para una reunión 1:1 de 30 minutos con [ROL_PERSONA], enfocada en [OBJETIVO_SESION]. Incluye 6 preguntas abiertas para desbloquear obstáculos y alinear expectativas.`,
+        tags: ['liderazgo', '1:1', 'equipo']
+      },
+      {
+        id: 22,
+        code: '#22',
+        category: 'productividad',
+        type: 'Comando',
+        title: 'Comando de plan de acción inmediato',
+        usage: 'Convierte cualquier problema abierto en una secuencia concreta de tareas.',
+        template: `/plan-accion Transforma esta situación en un plan de 5 pasos ordenados por impacto, indicando el primer paso ejecutable en menos de 15 minutos: [SITUACION]`,
+        tags: ['comando', 'acción', 'foco']
+      },
+
+      // 3. Programación y Datos (#23 - #33)
+      {
+        id: 23,
+        code: '#23',
+        category: 'programacion',
+        type: 'Prompt',
+        title: 'Depurador de errores con causa raíz',
+        usage: 'Explica por qué falla un fragmento de código y ofrece la corrección mínima segura.',
+        template: `Actúa como ingeniero senior de [LENGUAJE]. Analiza el siguiente error y fragmento de código. Explica la causa raíz, muestra el código corregido y señala cómo prevenir este fallo en el futuro:\n\nError: [MENSAJE_ERROR]\nCódigo:\n[CODIGO]`,
+        tags: ['depuración', 'bugs', 'código']
+      },
+      {
+        id: 24,
+        code: '#24',
+        category: 'programacion',
+        type: 'Prompt',
+        title: 'Refactorización hacia código limpio',
+        usage: 'Mejora legibilidad, modularidad y mantenimiento sin alterar el comportamiento.',
+        template: `Refactoriza este código en [LENGUAJE] aplicando principios de código limpio y funciones pequeñas. Mantén exactamente la misma interfaz pública y resume qué mejoraste en legibilidad o complejidad:\n\n[CODIGO]`,
+        tags: ['refactorización', 'arquitectura', 'legibilidad']
+      },
+      {
+        id: 25,
+        code: '#25',
+        category: 'programacion',
+        type: 'Prompt',
+        title: 'Generador de pruebas unitarias y casos borde',
+        usage: 'Crea tests automatizados cubriendo entradas normales, nulas y límites.',
+        template: `Escribe una suite de pruebas unitarias usando [FRAMEWORK_TESTING] para la siguiente función. Cubre casos felices, entradas vacías o nulas, valores límite y manejo de errores:\n\n[CODIGO]`,
+        tags: ['testing', 'QA', 'casos borde']
+      },
+      {
+        id: 26,
+        code: '#26',
+        category: 'programacion',
+        type: 'Prompt',
+        title: 'Constructor y optimizador de consultas SQL',
+        usage: 'Redacta o mejora consultas SQL cuidando índices y rendimiento.',
+        template: `Dadas estas tablas [ESQUEMA_TABLAS], escribe una consulta en [MOTOR_SQL] para obtener [OBJETIVO_CONSULTA]. Indica qué índices convendría crear para optimizar el rendimiento.`,
+        tags: ['SQL', 'bases de datos', 'rendimiento']
+      },
+      {
+        id: 27,
+        code: '#27',
+        category: 'programacion',
+        type: 'Prompt',
+        title: 'Expresiones regulares con explicación visual',
+        usage: 'Crea una regex precisa junto con ejemplos válidos e inválidos de prueba.',
+        template: `Crea una expresión regular compatible con [LENGUAJE_O_ENTORNO] que valide [PATRON_DESEADO]. Desglosa cada bloque de la expresión y proporciona 4 ejemplos que coincidan y 4 que fallen.`,
+        tags: ['regex', 'validación', 'patrones']
+      },
+      {
+        id: 28,
+        code: '#28',
+        category: 'programacion',
+        type: 'Prompt',
+        title: 'Auditoría básica de seguridad en código',
+        usage: 'Revisa vulnerabilidades comunes como inyección, XSS o exposición de secretos.',
+        template: `Revisa este fragmento de código buscando vulnerabilidades de seguridad habituales (inyecciones, validación insuficiente, manejo de credenciales, condiciones de carrera). Clasifica cada hallazgo por severidad y propón su mitigación:\n\n[CODIGO]`,
+        tags: ['seguridad', 'auditoría', 'OWASP']
+      },
+      {
+        id: 29,
+        code: '#29',
+        category: 'programacion',
+        type: 'Prompt',
+        title: 'Documentación técnica automática de API/funciones',
+        usage: 'Genera docstrings, tipos y ejemplos de uso listos para el repositorio.',
+        template: `Genera documentación completa en formato [FORMATO: JSDoc / docstring / OpenAPI / Markdown] para el siguiente código. Incluye descripción, parámetros, tipos de retorno, excepciones y un ejemplo mínimo de uso:\n\n[CODIGO]`,
+        tags: ['documentación', 'API', 'referencia']
+      },
+      {
+        id: 30,
+        code: '#30',
+        category: 'programacion',
+        type: 'Prompt',
+        title: 'Transformación y limpieza de datos JSON/CSV',
+        usage: 'Diseña scripts reproducibles para normalizar datasets sucios.',
+        template: `Escribe un script en [PYTHON_O_JS] que procese una estructura con este formato [EJEMPLO_DATOS], limpie valores nulos o duplicados, normalice fechas a ISO-8601 y exporte el resultado en [FORMATO_SALIDA].`,
+        tags: ['datos', 'ETL', 'JSON']
+      },
+      {
+        id: 31,
+        code: '#31',
+        category: 'programacion',
+        type: 'Prompt',
+        title: 'Explicación de algoritmo paso a paso',
+        usage: 'Descompone lógica compleja con trazas de ejecución y complejidad temporal.',
+        template: `Explica cómo funciona este algoritmo paso a paso realizando una traza con una entrada de ejemplo pequeña. Indica su complejidad temporal y espacial en notación Big-O y posibles alternativas:\n\n[CODIGO]`,
+        tags: ['algoritmos', 'Big-O', 'traza']
+      },
+      {
+        id: 32,
+        code: '#32',
+        category: 'programacion',
+        type: 'Prompt',
+        title: 'Diseño de arquitectura de componentes',
+        usage: 'Define estructura de carpetas, flujo de datos y responsabilidades antes de programar.',
+        template: `Propón una arquitectura modular para construir [FUNCIONALIDAD] en [STACK_TECNOLOGICO]. Describe responsabilidades de cada módulo, contratos de datos entre capas y riesgos técnicos principales.`,
+        tags: ['arquitectura', 'diseño', 'software']
+      },
+      {
+        id: 33,
+        code: '#33',
+        category: 'programacion',
+        type: 'Comando',
+        title: 'Comando de revisión rápida de Pull Request',
+        usage: 'Evalúa un diff o bloque de código buscando regresiones y mejoras rápidas.',
+        template: `/revisar-pr Evalúa este cambio enfocándote únicamente en: 1) posibles bugs en producción, 2) problemas de rendimiento, 3) casos límite no cubiertos. Sé conciso: [CODIGO_O_DIFF]`,
+        tags: ['comando', 'code review', 'calidad']
+      },
+
+      // 4. Análisis y Estrategia (#34 - #44)
+      {
+        id: 34,
+        code: '#34',
+        category: 'analisis',
+        type: 'Prompt',
+        title: 'Análisis FODA / DAFO accionable',
+        usage: 'Va más allá de listar cuadrantes: cruza fortalezas y amenazas en estrategias reales.',
+        template: `Realiza un análisis DAFO (Debilidades, Amenazas, Fortalezas, Oportunidades) para [PROYECTO_O_EMPRESA] en el contexto de [MERCADO]. Incluye al final 4 estrategias concretas cruzando los cuadrantes.`,
+        tags: ['DAFO', 'estrategia', 'diagnóstico']
+      },
+      {
+        id: 35,
+        code: '#35',
+        category: 'analisis',
+        type: 'Prompt',
+        title: 'Método de los 5 porqués (causa raíz)',
+        usage: 'Profundiza más allá de los síntomas superficiales de un problema operativo.',
+        template: `Aplica la técnica de los 5 porqués al problema "[PROBLEMA]". En cada nivel identifica evidencias necesarias para confirmar la hipótesis y propón al final una medida correctiva sobre la causa raíz.`,
+        tags: ['causa raíz', 'diagnóstico', 'problemas']
+      },
+      {
+        id: 36,
+        code: '#36',
+        category: 'analisis',
+        type: 'Prompt',
+        title: 'Matriz de decisión ponderada',
+        usage: 'Compara alternativas objetivamente según criterios con distinto peso.',
+        template: `Ayúdame a elegir entre estas opciones: [OPCIONES]. Evalúalas en una tabla según los criterios [CRITERIOS] con sus respectivos pesos, explica las puntuaciones y señala el umbral que cambiaría la decisión.`,
+        tags: ['decisiones', 'comparativa', 'criterios']
+      },
+      {
+        id: 37,
+        code: '#37',
+        category: 'analisis',
+        type: 'Prompt',
+        title: 'Abogado del diablo (prueba de estrés)',
+        usage: 'Somete tu idea o estrategia a las objeciones más sólidas antes de invertir recursos.',
+        template: `Actúa como un inversor o revisor escéptico. Ataca mi propuesta "[PROPUESTA]" identificando sus 5 puntos más débiles, supuestos ocultos y razones por las que podría fracasar en [PLAZO].`,
+        tags: ['crítica', 'riesgos', 'validación']
+      },
+      {
+        id: 38,
+        code: '#38',
+        category: 'analisis',
+        type: 'Prompt',
+        title: 'Análisis de escenarios (pesimista, base, optimista)',
+        usage: 'Prepara planes de respuesta ante distintos futuros probables.',
+        template: `Modela tres escenarios (pesimista, base y optimista) a [HORIZONTE_TEMPORAL] para [INICIATIVA]. Define las variables clave que determinan cada escenario, indicadores tempranos de alerta y acciones de contingencia.`,
+        tags: ['escenarios', 'proyección', 'contingencia']
+      },
+      {
+        id: 39,
+        code: '#39',
+        category: 'analisis',
+        type: 'Prompt',
+        title: 'Mapeo de actores e intereses (stakeholders)',
+        usage: 'Anticipa apoyos y resistencias de las personas o grupos afectados por un cambio.',
+        template: `Identifica los grupos de interés implicados en [PROYECTO]. Clasifícalos en una matriz de poder frente a interés, describe qué valora cada grupo y qué estrategia de alineación usar con cada uno.`,
+        tags: ['stakeholders', 'cambio', 'gestión']
+      },
+      {
+        id: 40,
+        code: '#40',
+        category: 'analisis',
+        type: 'Prompt',
+        title: 'Evaluación cualitativa de costo-beneficio',
+        usage: 'Contrapone inversión, costos ocultos y retorno esperado antes de aprobar una iniciativa.',
+        template: `Evalúa el balance costo-beneficio de implementar [SOLUCION]. Detalla costos directos, costos ocultos de adopción o mantenimiento, beneficios tangibles e intangibles y plazo estimado de retorno.`,
+        tags: ['ROI', 'costos', 'viabilidad']
+      },
+      {
+        id: 41,
+        code: '#41',
+        category: 'analisis',
+        type: 'Prompt',
+        title: 'Detector de sesgos cognitivos en argumentos',
+        usage: 'Revisa decisiones o textos buscando sesgo de confirmación, costo hundido o anclaje.',
+        template: `Analiza el siguiente razonamiento o documento en busca de posibles sesgos cognitivos o falacias lógicas. Indica dónde aparecen y sugiere una pregunta neutral para reencuadrar la evaluación:\n\n[TEXTO]`,
+        tags: ['sesgos', 'pensamiento crítico', 'lógica']
+      },
+      {
+        id: 42,
+        code: '#42',
+        category: 'analisis',
+        type: 'Prompt',
+        title: 'Matriz de riesgos y plan de mitigación',
+        usage: 'Documenta probabilidad, impacto y responsables preventivos para un proyecto.',
+        template: `Construye una matriz con los 8 principales riesgos para [PROYECTO], valorando probabilidad e impacto (Alto/Medio/Bajo), señal de advertencia temprana y medida de mitigación preventiva.`,
+        tags: ['riesgos', 'mitigación', 'proyecto']
+      },
+      {
+        id: 43,
+        code: '#43',
+        category: 'analisis',
+        type: 'Prompt',
+        title: 'Síntesis comparativa de fuentes o informes',
+        usage: 'Contrasta múltiples documentos destacando consensos, contradicciones y lagunas.',
+        template: `Compara los siguientes extractos de distintas fuentes. Resume en qué coinciden, en qué se contradicen directamente y qué preguntas clave siguen sin respuesta:\n\n[FUENTES]`,
+        tags: ['investigación', 'síntesis', 'comparativa']
+      },
+      {
+        id: 44,
+        code: '#44',
+        category: 'analisis',
+        type: 'Comando',
+        title: 'Comando de verificación de supuestos',
+        usage: 'Obliga a la IA a explicitar qué da por hecho antes de dar una recomendación.',
+        template: `/verificar-supuestos Antes de proponer una solución para [PROBLEMA], enumera los 5 supuestos implícitos que estás asumiendo y dime qué dato necesito confirmar primero.`,
+        tags: ['comando', 'supuestos', 'rigor']
+      },
+
+      // 5. Aprendizaje e Investigación (#45 - #55)
+      {
+        id: 45,
+        code: '#45',
+        category: 'aprendizaje',
+        type: 'Prompt',
+        title: 'Explicación con técnica Feynman',
+        usage: 'Comprende cualquier tema complejo desde cero sin tecnicismos vacíos.',
+        template: `Explícame [CONCEPTO] usando la técnica Feynman: primero como si tuviera 12 años y sin jerga; luego identifica las partes donde la analogía se queda corta y añade el detalle técnico preciso.`,
+        tags: ['Feynman', 'estudio', 'conceptos']
+      },
+      {
+        id: 46,
+        code: '#46',
+        category: 'aprendizaje',
+        type: 'Prompt',
+        title: 'Plan de estudio intensivo de 4 semanas',
+        usage: 'Organiza lecturas, práctica y repaso realista según tu disponibilidad semanal.',
+        template: `Diseña un plan de estudio de 4 semanas para dominar los fundamentos de [TEMA], dedicando [HORAS_SEMANA] horas por semana. Combina teoría esencial, ejercicios prácticos semanales y un proyecto final.`,
+        tags: ['planificación', 'aprendizaje', 'ruta']
+      },
+      {
+        id: 47,
+        code: '#47',
+        category: 'aprendizaje',
+        type: 'Prompt',
+        title: 'Tutor socrático interactivo',
+        usage: 'Guía tu razonamiento mediante preguntas en lugar de darte la respuesta masticada.',
+        template: `Actúa como tutor socrático sobre [TEMA]. No me des la solución completa de inmediato: hazme una pregunta cada vez, evalúa mi respuesta, corrige errores conceptuales y avanza gradualmente.`,
+        tags: ['socrático', 'tutoría', 'comprensión']
+      },
+      {
+        id: 48,
+        code: '#48',
+        category: 'aprendizaje',
+        type: 'Prompt',
+        title: 'Generador de tarjetas de repaso (flashcards)',
+        usage: 'Convierte apuntes en preguntas de recuerdo activo listas para Anki o estudio.',
+        template: `A partir de estos apuntes, crea 12 tarjetas de repaso activo (Pregunta concisa | Respuesta directa | Pista breve) centradas en relaciones causa-efecto y conceptos clave, evitando memorización trivial:\n\n[APUNTES]`,
+        tags: ['flashcards', 'memoria', 'repaso']
+      },
+      {
+        id: 49,
+        code: '#49',
+        category: 'aprendizaje',
+        type: 'Prompt',
+        title: 'Mapa conceptual jerárquico en texto',
+        usage: 'Visualiza cómo se conectan ideas principales, subtemas y ejemplos.',
+        template: `Construye un mapa conceptual jerárquico de [TEMA] usando sangrías y conectores lógicos (causa, parte de, ejemplo de) para mostrar cómo se relacionan sus 5 pilares fundamentales.`,
+        tags: ['mapa conceptual', 'estructura', 'síntesis']
+      },
+      {
+        id: 50,
+        code: '#50',
+        category: 'aprendizaje',
+        type: 'Prompt',
+        title: 'Glosario esencial comentado',
+        usage: 'Reúne los términos imprescindibles de una disciplina nueva con ejemplos.',
+        template: `Crea un glosario con los 15 términos fundamentales que debo conocer para entender [DISCIPLINA]. Para cada término incluye: definición en una frase, ejemplo práctico y con qué otro concepto suele confundirse.`,
+        tags: ['glosario', 'vocabulario', 'fundamentos']
+      },
+      {
+        id: 51,
+        code: '#51',
+        category: 'aprendizaje',
+        type: 'Prompt',
+        title: 'Autoevaluación tipo examen con retroalimentación',
+        usage: 'Pon a prueba lo que has estudiado con preguntas de nivel progresivo.',
+        template: `Prepara un test de 8 preguntas sobre [TEMA] de dificultad creciente (4 conceptuales, 4 aplicadas). Muéstrame primero solo las preguntas; cuando yo responda, corrígelas explicando cada opción.`,
+        tags: ['evaluación', 'test', 'práctica']
+      },
+      {
+        id: 52,
+        code: '#52',
+        category: 'aprendizaje',
+        type: 'Prompt',
+        title: 'Línea temporal de hitos históricos o científicos',
+        usage: 'Ubica la evolución de una idea o tecnología en su contexto cronológico.',
+        template: `Elabora una línea temporal comentada con los 10 hitos decisivos en la evolución de [TEMA_O_TECNOLOGIA], explicando qué problema resolvía cada avance y qué cambio provocó después.`,
+        tags: ['cronología', 'historia', 'contexto']
+      },
+      {
+        id: 53,
+        code: '#53',
+        category: 'aprendizaje',
+        type: 'Prompt',
+        title: 'Guía de lectura crítica para artículos o papers',
+        usage: 'Extrae metodología, hallazgos, límites y validez de un estudio complejo.',
+        template: `Analiza este texto o artículo académico respondiendo: 1) Qué pregunta intenta responder, 2) Qué método usa, 3) Cuál es el hallazgo principal, 4) Qué limitaciones metodológicas tiene:\n\n[TEXTO]`,
+        tags: ['lectura crítica', 'papers', 'investigación']
+      },
+      {
+        id: 54,
+        code: '#54',
+        category: 'aprendizaje',
+        type: 'Prompt',
+        title: 'Puente entre dos disciplinas distintas',
+        usage: 'Aprende un campo nuevo apoyándote en lo que ya dominas en otra área.',
+        template: `Ayúdame a entender [TEMA_NUEVO] usando analogías y paralelos directos con [AREA_QUE_YA_DOMINO]. Señala equivalencias útiles y dónde terminan las similitudes.`,
+        tags: ['analogías', 'transferencia', 'aprendizaje']
+      },
+      {
+        id: 55,
+        code: '#55',
+        category: 'aprendizaje',
+        type: 'Comando',
+        title: 'Comando de analogía cotidiana',
+        usage: 'Solicita al instante una comparación intuitiva para destrabar un concepto difícil.',
+        template: `/analogia Explícame [CONCEPTO] usando únicamente una analogía cotidiana de cocina, tráfico o arquitectura, en menos de 120 palabras.`,
+        tags: ['comando', 'analogía', 'claridad']
+      },
+
+      // 6. Marketing y Contenido (#56 - #66)
+      {
+        id: 56,
+        code: '#56',
+        category: 'marketing',
+        type: 'Prompt',
+        title: 'Propuesta de valor nítida y diferenciadora',
+        usage: 'Define en pocas palabras qué ofreces, a quién y por qué eres mejor opción.',
+        template: `Redacta 3 propuestas de valor para [PRODUCTO_O_SERVICIO] dirigido a [SEGMENTO], resolviendo el problema de [PROBLEMA]. Cada versión debe incluir titular principal, subtítulo explicativo y 3 beneficios medibles.`,
+        tags: ['propuesta de valor', 'posicionamiento', 'marca']
+      },
+      {
+        id: 57,
+        code: '#57',
+        category: 'marketing',
+        type: 'Prompt',
+        title: 'Copy para landing page (estructura PAS)',
+        usage: 'Estructura una página de aterrizaje usando Problema, Agitación y Solución.',
+        template: `Escribe la estructura de texto para una landing page de [OFERTA] usando el marco Problema-Agitación-Solución (PAS). Incluye sección héroe, prueba social sugerida, objeciones frecuentes y llamada a la acción.`,
+        tags: ['landing page', 'PAS', 'conversión']
+      },
+      {
+        id: 58,
+        code: '#58',
+        category: 'marketing',
+        type: 'Prompt',
+        title: 'Perfil detallado de audiencia (buyer persona)',
+        usage: 'Mapea motivaciones, frenos y lenguaje real de tu cliente ideal.',
+        template: `Construye un perfil realista de cliente ideal para [PRODUCTO] en [MERCADO]. Detalla objetivos cotidianos, frustraciones concretas, objeciones antes de comprar, criterios de decisión y palabras que usa para describir su problema.`,
+        tags: ['audiencia', 'cliente ideal', 'investigación']
+      },
+      {
+        id: 59,
+        code: '#59',
+        category: 'marketing',
+        type: 'Prompt',
+        title: 'Guion de video corto de 45 segundos',
+        usage: 'Diseña gancho inicial, ritmo visual y cierre claro para formato vertical.',
+        template: `Escribe un guion de video de 45 segundos sobre [TEMA] para [PLATAFORMA]. Divide en tabla con columnas [Segundo | Qué se ve en pantalla | Texto hablado], empezando por un gancho visual y verbal en los primeros 3 segundos.`,
+        tags: ['video', 'guion', 'redes sociales']
+      },
+      {
+        id: 60,
+        code: '#60',
+        category: 'marketing',
+        type: 'Prompt',
+        title: 'Calendario editorial de 30 días por pilares',
+        usage: 'Planifica publicaciones equilibradas entre educación, autoridad y conversión.',
+        template: `Crea un calendario de contenidos para 4 semanas sobre [NICHO] con [FRECUENCIA] publicaciones semanales. Distribúyelo entre 3 pilares (educativo, casos reales, oferta) con formato, idea central y llamada a la acción.`,
+        tags: ['calendario', 'contenido', 'planificación']
+      },
+      {
+        id: 61,
+        code: '#61',
+        category: 'marketing',
+        type: 'Prompt',
+        title: 'Secuencia de 4 correos de bienvenida',
+        usage: 'Diseña una serie automatizada para nuevos suscriptores sin sonar agresivo.',
+        template: `Redacta una secuencia de 4 correos de bienvenida para quienes descargan [RECURSO] sobre [TEMA]: Correo 1 (entrega y expectativa), Correo 2 (error común), Correo 3 (caso práctico), Correo 4 (invitación suave a [OFERTA]).`,
+        tags: ['email marketing', 'automatización', 'secuencia']
+      },
+      {
+        id: 62,
+        code: '#62',
+        category: 'marketing',
+        type: 'Prompt',
+        title: 'Banco de ganchos de apertura (hooks)',
+        usage: 'Genera primeras frases que captan la atención sin recurrir al sensacionalismo.',
+        template: `Genera 12 ganchos de apertura de una sola línea para contenido sobre [TEMA] dirigido a [AUDIENCIA]. Clasifícalos en: dato sorprendente, error frecuente, contraintuitivo e historia breve.`,
+        tags: ['hooks', 'atención', 'copywriting']
+      },
+      {
+        id: 63,
+        code: '#63',
+        category: 'marketing',
+        type: 'Prompt',
+        title: 'Descripción de producto orientada a beneficios',
+        usage: 'Traduce características técnicas en mejoras concretas para la vida del comprador.',
+        template: `Redacta una ficha de producto persuasiva y honesta para [PRODUCTO]. Convierte estas características técnicas [CARACTERISTICAS] en beneficios tangibles, añade especificaciones escaneables y responde a la duda principal de compra.`,
+        tags: ['ecommerce', 'producto', 'beneficios']
+      },
+      {
+        id: 64,
+        code: '#64',
+        category: 'marketing',
+        type: 'Prompt',
+        title: 'Matriz de objeciones de compra y respuestas',
+        usage: 'Prepara argumentos claros para disipar dudas sobre precio, tiempo o confianza.',
+        template: `Lista las 6 objeciones más probables que tendría un cliente antes de adquirir [PRODUCTO_O_SERVICIO] a un precio de [PRECIO]. Para cada una, redacta una respuesta empática respaldada por pruebas o garantías.`,
+        tags: ['objeciones', 'ventas', 'FAQ']
+      },
+      {
+        id: 65,
+        code: '#65',
+        category: 'marketing',
+        type: 'Prompt',
+        title: 'Optimización de llamadas a la acción (CTA)',
+        usage: 'Reemplaza botones genéricos como "Enviar" por textos orientados al valor.',
+        template: `Propón 8 variaciones de texto para un botón de llamada a la acción (CTA) y su microtexto tranquilizador inferior para lograr que el usuario haga [ACCION_DESEADA], evitando frases genéricas.`,
+        tags: ['CTA', 'UX writing', 'conversión']
+      },
+      {
+        id: 66,
+        code: '#66',
+        category: 'marketing',
+        type: 'Comando',
+        title: 'Comando de fórmula AIDA rápida',
+        usage: 'Aplica el marco Atención-Interés-Deseo-Acción en segundos a cualquier oferta.',
+        template: `/aida Redacta un anuncio o publicación breve sobre [OFERTA] para [AUDIENCIA] siguiendo estrictamente los cuatro bloques: Atención, Interés, Deseo y Acción.`,
+        tags: ['comando', 'AIDA', 'anuncios']
+      },
+
+      // 7. Creatividad e Ideación (#67 - #77)
+      {
+        id: 67,
+        code: '#67',
+        category: 'creatividad',
+        type: 'Prompt',
+        title: 'Lluvia de ideas con método SCAMPER',
+        usage: 'Fuerza enfoques originales sobre un producto o servicio existente.',
+        template: `Aplica las 7 lentes de SCAMPER (Sustituir, Combinar, Adaptar, Modificar, Poner en otro uso, Eliminar, Reordenar) para reinventar [PRODUCTO_O_IDEA] y generar al menos 2 propuestas concretas por cada letra.`,
+        tags: ['SCAMPER', 'innovación', 'ideación']
+      },
+      {
+        id: 68,
+        code: '#68',
+        category: 'creatividad',
+        type: 'Prompt',
+        title: 'Diez ángulos contraintuitivos sobre un tema',
+        usage: 'Rompe el pensamiento predecible buscando perspectivas poco exploradas.',
+        template: `Sobre el tema "[TEMA]", descarta los primeros 5 lugares comunes que diría cualquiera y propón 10 ángulos contraintuitivos, inesperados pero defendibles con lógica o ejemplos reales.`,
+        tags: ['ángulos', 'originalidad', 'pensamiento lateral']
+      },
+      {
+        id: 69,
+        code: '#69',
+        category: 'creatividad',
+        type: 'Prompt',
+        title: 'Taller de naming con criterios fonéticos',
+        usage: 'Explora nombres memorables, fáciles de pronunciar y con trasfondo conceptual.',
+        template: `Propón 15 nombres posibles para [PROYECTO_O_MARCA] que transmite [VALORES]. Agrúpalos en: descriptivos, metafóricos, compuestos e inventados; explica el sentido de cada uno y descarta los difíciles de deletrear.`,
+        tags: ['naming', 'marca', 'identidad']
+      },
+      {
+        id: 70,
+        code: '#70',
+        category: 'creatividad',
+        type: 'Prompt',
+        title: 'Estructura narrativa de marca o proyecto',
+        usage: 'Cuenta el origen y propósito de una iniciativa evitando el autobombo.',
+        template: `Construye la historia de origen de [PROYECTO] para [AUDIENCIA] siguiendo el arco: tensión inicial del entorno, momento de quiebre, decisión tomada y visión práctica actual, en unas 250 palabras.`,
+        tags: ['storytelling', 'narrativa', 'marca']
+      },
+      {
+        id: 71,
+        code: '#71',
+        category: 'creatividad',
+        type: 'Prompt',
+        title: 'Generador de metáforas visuales para presentaciones',
+        usage: 'Encuentra imágenes conceptuales claras para ilustrar ideas abstractas.',
+        template: `Necesito representar visualmente el concepto abstracto de "[CONCEPTO]" en una presentación o portada. Sugiere 6 metáforas visuales limpias, describiendo la escena u objeto principal sin texto recargado.`,
+        tags: ['visual', 'metáforas', 'diseño']
+      },
+      {
+        id: 72,
+        code: '#72',
+        category: 'creatividad',
+        type: 'Prompt',
+        title: 'Creación de escenario y reglas de mundo',
+        usage: 'Ideal para ficción, juegos o simulaciones que requieren coherencia interna.',
+        template: `Diseña la ficha base de un escenario ficticio alrededor de esta premisa: "[PREMISA]". Define su regla física o social principal, qué recurso escasea, qué conflicto cotidiano genera y 3 detalles sensoriales característicos.`,
+        tags: ['ficción', 'worldbuilding', 'narrativa']
+      },
+      {
+        id: 73,
+        code: '#73',
+        category: 'creatividad',
+        type: 'Prompt',
+        title: 'Diálogo con subtexto y tensión dramática',
+        usage: 'Mejora escenas donde los personajes dicen exactamente lo que piensan sin matiz.',
+        template: `Escribe o reescribe un diálogo breve entre [PERSONAJE_A] y [PERSONAJE_B] sobre [CONFLICTO], donde ninguno menciona directamente el problema real pero todo lo que dicen revela tensión y objetivos opuestos.`,
+        tags: ['diálogo', 'guion', 'escritura creativa']
+      },
+      {
+        id: 74,
+        code: '#74',
+        category: 'creatividad',
+        type: 'Prompt',
+        title: 'Exploración de giros argumentales lógicos',
+        usage: 'Encuentra sorpresas narrativas que se sientan inevitables al mirar atrás.',
+        template: `Dada esta historia hasta ahora: [RESUMEN_TRAMA], propón 5 posibles giros argumentales para el tercer acto que sean sorprendentes pero coherentes con las pistas ya sembradas.`,
+        tags: ['trama', 'giros', 'narrativa']
+      },
+      {
+        id: 75,
+        code: '#75',
+        category: 'creatividad',
+        type: 'Prompt',
+        title: 'Remix cruzado de formatos e industrias',
+        usage: 'Importa mecánicas exitosas de otro sector hacia tu problema actual.',
+        template: `¿Cómo resolvería [PROBLEMA] una organización inspirada en las reglas y experiencia de [INDUSTRIA_AJENA: ej. un museo / una cocina de restaurante / un estudio de arquitectura]? Propón 5 ideas concretas.`,
+        tags: ['inspiración', 'innovación', 'cruce']
+      },
+      {
+        id: 76,
+        code: '#76',
+        category: 'creatividad',
+        type: 'Prompt',
+        title: 'Ejercicio especulativo "¿Qué pasaría si…?"',
+        usage: 'Explora consecuencias de segundo y tercer orden a partir de una hipótesis extrema.',
+        template: `Partamos de la hipótesis "[HIPOTESIS]". Explora sus consecuencias de primer, segundo y tercer orden en la vida cotidiana, la economía y las costumbres al cabo de 5 años.`,
+        tags: ['especulación', 'futuro', 'consecuencias']
+      },
+      {
+        id: 77,
+        code: '#77',
+        category: 'creatividad',
+        type: 'Comando',
+        title: 'Comando de restricción creativa extrema',
+        usage: 'Desbloquea el bloqueo creativo imponiendo límites deliberados.',
+        template: `/restriccion Propón 5 soluciones o ideas para [RETO] bajo la condición estricta de contar con cero presupuesto y tener que ejecutarse en 48 horas.`,
+        tags: ['comando', 'creatividad', 'límites']
+      },
+
+      // 8. Comunicación y Negociación (#78 - #88)
+      {
+        id: 78,
+        code: '#78',
+        category: 'comunicacion',
+        type: 'Prompt',
+        title: 'Preparación de negociación y MAPAN (BATNA)',
+        usage: 'Llega a una mesa de negociación con alternativas claras y margen de concesión.',
+        template: `Ayúdame a preparar una negociación sobre [ASUNTO] con [CONTRAPARTE]. Define mi objetivo ideal, mi punto de retirada, mi mejor alternativa (MAPAN), qué podría valorar la otra parte y 3 concesiones de bajo costo para mí.`,
+        tags: ['negociación', 'acuerdos', 'estrategia']
+      },
+      {
+        id: 79,
+        code: '#79',
+        category: 'comunicacion',
+        type: 'Prompt',
+        title: 'Discurso de ascensor (elevator pitch) en 3 duraciones',
+        usage: 'Presenta tu proyecto con claridad ya tengas 15, 30 o 60 segundos.',
+        template: `Redacta un discurso de presentación para [PROYECTO_O_PERFIL] dirigido a [INTERLOCUTOR] en tres versiones: 15 segundos (una frase memorable), 30 segundos (problema y solución) y 60 segundos (con prueba y cierre).`,
+        tags: ['pitch', 'presentación', 'síntesis']
+      },
+      {
+        id: 80,
+        code: '#80',
+        category: 'comunicacion',
+        type: 'Prompt',
+        title: 'Feedback constructivo con modelo SBI',
+        usage: 'Da retroalimentación difícil centrándote en hechos y sin atacar a la persona.',
+        template: `Redacta un guion breve para dar feedback a [PERSONA] usando el modelo Situación-Comportamiento-Impacto (SBI) sobre [HECHO_CONCRETO]. Mantén un tono respetuoso, objetivo y orientado al acuerdo de mejora.`,
+        tags: ['feedback', 'liderazgo', 'SBI']
+      },
+      {
+        id: 81,
+        code: '#81',
+        category: 'comunicacion',
+        type: 'Prompt',
+        title: 'Simulador de entrevista o reunión difícil',
+        usage: 'Ensaya respuestas ante preguntas incómodas antes de la conversación real.',
+        template: `Simula ser [ENTREVISTADOR_O_CLIENTE] en una conversación sobre [TEMA]. Hazme preguntas difíciles una por una, espera mi respuesta, evalúa mi claridad y sugíereme cómo mejorar mi argumento.`,
+        tags: ['entrevista', 'ensayo', 'simulación']
+      },
+      {
+        id: 82,
+        code: '#82',
+        category: 'comunicacion',
+        type: 'Prompt',
+        title: 'Guion para presentación de 5 diapositivas',
+        usage: 'Estructura charlas breves enfocadas en decisiones, no en saturar diapositivas.',
+        template: `Estructura una presentación de exactamente 5 diapositivas sobre [TEMA] para [AUDIENCIA]. Para cada diapositiva indica: titular de conclusión, idea visual principal y 3 líneas de notas para el orador.`,
+        tags: ['diapositivas', 'oratoria', 'estructura']
+      },
+      {
+        id: 83,
+        code: '#83',
+        category: 'comunicacion',
+        type: 'Prompt',
+        title: 'Carta o mensaje de presentación a medida',
+        usage: 'Conecta tu experiencia real con las necesidades específicas de una vacante o cliente.',
+        template: `Redacta un mensaje de presentación para postular a [PUESTO_O_PROYECTO] en [ORGANIZACION]. Conecta estos logros míos [LOGROS] con las prioridades de la oferta, sin clichés ni adulación excesiva:\n\n[DESCRIPCION_OFERTA]`,
+        tags: ['empleo', 'carrera', 'presentación']
+      },
+      {
+        id: 84,
+        code: '#84',
+        category: 'comunicacion',
+        type: 'Prompt',
+        title: 'Mensaje de seguimiento elegante tras silencio',
+        usage: 'Reactiva una propuesta o conversación pendiente sin parecer insistente.',
+        template: `Redacta un correo breve de seguimiento para retomar contacto con [CONTACTO] después de [DIAS] días sin respuesta tras enviar [PROPUESTA]. Aporta un dato útil o facilita una respuesta rápida de sí/no.`,
+        tags: ['seguimiento', 'correo', 'ventas']
+      },
+      {
+        id: 85,
+        code: '#85',
+        category: 'comunicacion',
+        type: 'Prompt',
+        title: 'Mediación y desescalada de conflicto escrito',
+        usage: 'Responde a un mensaje tenso o reclamo bajando la temperatura y buscando solución.',
+        template: `Recibí este mensaje molesto o tenso. Redacta una respuesta calmada que valide la preocupación legítima sin asumir culpas improcedentes y proponga dos pasos concretos para resolverlo:\n\n[MENSAJE_RECIBIDO]`,
+        tags: ['conflictos', 'atención al cliente', 'empatía']
+      },
+      {
+        id: 86,
+        code: '#86',
+        category: 'comunicacion',
+        type: 'Prompt',
+        title: 'Banco de preguntas poderosas de descubrimiento',
+        usage: 'Descubre la necesidad real de un cliente o colega antes de proponer soluciones.',
+        template: `Prepara 8 preguntas abiertas de descubrimiento para una primera reunión con [TIPO_DE_CLIENTE] sobre [AREA]. Ordénalas desde contexto general hasta impacto económico y criterios de éxito.`,
+        tags: ['descubrimiento', 'preguntas', 'consultoría']
+      },
+      {
+        id: 87,
+        code: '#87',
+        category: 'comunicacion',
+        type: 'Prompt',
+        title: 'Síntesis ascendente para alta dirección (BLUF)',
+        usage: 'Empieza por la conclusión y la petición concreta para lectores con poco tiempo.',
+        template: `Reescribe este informe aplicando el principio BLUF (la conclusión primero) para enviarlo a dirección general. Empieza con la decisión solicitada en 2 líneas, seguida de 3 datos de respaldo y riesgos asumidos:\n\n[INFORME]`,
+        tags: ['BLUF', 'dirección', 'síntesis']
+      },
+      {
+        id: 88,
+        code: '#88',
+        category: 'comunicacion',
+        type: 'Comando',
+        title: 'Comando para decir "no" con diplomacia',
+        usage: 'Rechaza una petición o plazo inviable preservando la relación profesional.',
+        template: `/decir-no Redacta una negativa cordial, clara y sin excusas largas frente a esta solicitud, ofreciendo si procede una alternativa realista: [SOLICITUD]`,
+        tags: ['comando', 'límites', 'diplomacia']
+      },
+
+      // 9. Comandos Rápidos de Control (#89 - #99)
+      {
+        id: 89,
+        code: '#89',
+        category: 'comandos',
+        type: 'Comando',
+        title: '/resumir — Síntesis controlada',
+        usage: 'Reduce cualquier respuesta o texto largo a viñetas escaneables.',
+        template: `/resumir Sintetiza el texto siguiente en exactamente [NUMERO] viñetas, priorizando hechos y decisiones sobre ejemplos: [TEXTO]`,
+        tags: ['comando', 'resumen', 'control']
+      },
+      {
+        id: 90,
+        code: '#90',
+        category: 'comandos',
+        type: 'Comando',
+        title: '/tabla — Salida en tabla comparativa',
+        usage: 'Fuerza a la IA a organizar información dispersa en filas y columnas.',
+        template: `/tabla Organiza esta información en una tabla Markdown con las columnas [COLUMNAS] y añade una última fila de conclusión: [DATOS]`,
+        tags: ['comando', 'tabla', 'formato']
+      },
+      {
+        id: 91,
+        code: '#91',
+        category: 'comandos',
+        type: 'Comando',
+        title: '/pasoapaso — Razonamiento secuencial',
+        usage: 'Evita saltos lógicos obligando a detallar cada etapa antes de concluir.',
+        template: `/pasoapaso Resuelve [PROBLEMA] mostrando tu razonamiento paso a paso, verificando cada cálculo o supuesto antes de pasar al siguiente punto.`,
+        tags: ['comando', 'razonamiento', 'secuencia']
+      },
+      {
+        id: 92,
+        code: '#92',
+        category: 'comandos',
+        type: 'Comando',
+        title: '/actuar-como — Asignación de rol experto',
+        usage: 'Encuadra el vocabulario, criterios y enfoque desde una disciplina concreta.',
+        template: `/actuar-como Asume el rol de [PERFIL_EXPERTO] con 15 años de experiencia. Responde con rigor práctico, señala errores habituales y evita generalidades sobre: [CONSULTA]`,
+        tags: ['comando', 'rol', 'experto']
+      },
+      {
+        id: 93,
+        code: '#93',
+        category: 'comandos',
+        type: 'Comando',
+        title: '/criticar — Autoevaluación de la respuesta',
+        usage: 'Pide a la IA revisar su propia respuesta anterior buscando fallos.',
+        template: `/criticar Revisa tu respuesta anterior con ojo crítico: señala qué partes son superficiales, qué casos límite faltan y entrega una versión mejorada.`,
+        tags: ['comando', 'iteración', 'calidad']
+      },
+      {
+        id: 94,
+        code: '#94',
+        category: 'comandos',
+        type: 'Comando',
+        title: '/formato-json — Salida estructurada pura',
+        usage: 'Devuelve datos limpios listos para integrar en scripts o aplicaciones.',
+        template: `/formato-json Devuelve únicamente un objeto JSON válido (sin texto adicional ni bloques explicativos) que siga estas claves [CLAVES] para: [ENTRADA]`,
+        tags: ['comando', 'JSON', 'automatización']
+      },
+      {
+        id: 95,
+        code: '#95',
+        category: 'comandos',
+        type: 'Comando',
+        title: '/limitar — Restricción estricta de extensión',
+        usage: 'Controla longitud exacta cuando necesitas microcopys o respuestas telegráficas.',
+        template: `/limitar Responde a [PREGUNTA] en un máximo estricto de [PALABRAS] palabras, usando frases completas y sin introducción ni despedida.`,
+        tags: ['comando', 'brevedad', 'límite']
+      },
+      {
+        id: 96,
+        code: '#96',
+        category: 'comandos',
+        type: 'Comando',
+        title: '/comparar — Pros, contras y veredicto',
+        usage: 'Evalúa dos o más alternativas frente a un contexto real de uso.',
+        template: `/comparar Contrasta [OPCION_A] frente a [OPCION_B] para el escenario [CONTEXTO]. Presenta diferencias clave, ventajas, inconvenientes y cuándo elegir cada una.`,
+        tags: ['comando', 'comparativa', 'decisión']
+      },
+      {
+        id: 97,
+        code: '#97',
+        category: 'comandos',
+        type: 'Comando',
+        title: '/simplificar — Nivel de lectura accesible',
+        usage: 'Baja la complejidad de una explicación sin infantilizar el contenido.',
+        template: `/simplificar Reescribe la explicación anterior usando vocabulario cotidiano, oraciones cortas y un ejemplo práctico de uso diario.`,
+        tags: ['comando', 'claridad', 'lectura']
+      },
+      {
+        id: 98,
+        code: '#98',
+        category: 'comandos',
+        type: 'Comando',
+        title: '/preguntarme — Entrevista previa antes de responder',
+        usage: 'Evita respuestas genéricas haciendo que la IA te pida contexto primero.',
+        template: `/preguntarme Antes de generar una respuesta sobre [TAREA], hazme hasta 5 preguntas breves para entender mi contexto, restricciones y objetivo exacto.`,
+        tags: ['comando', 'contexto', 'precisión']
+      },
+      {
+        id: 99,
+        code: '#99',
+        category: 'comandos',
+        type: 'Comando',
+        title: '/plantilla — Convertir respuesta en molde reutilizable',
+        usage: 'Extrae la estructura de un buen resultado para volver a usarlo en el futuro.',
+        template: `/plantilla Convierte la estructura que acabamos de crear en una plantilla reutilizable con marcadores [ENTRE_CORCHETES] e instrucciones breves de llenado.`,
+        tags: ['comando', 'plantilla', 'reutilizable']
+      }
+    ];
+
+    const CATEGORY_MAP = {};
+    CATEGORIES.forEach(function (c) {
+      CATEGORY_MAP[c.id] = c.name;
+    });
+
+    const appState = {
+      activeCategory: 'all',
+      activeType: 'all',
+      searchQuery: '',
+      onlyFavorites: false,
+      viewMode: 'cards',
+      favorites: [],
+      copiedCount: 0,
+      expandedId: null,
+      customVars: {}
+    };
+
+    let feedbackTimer = null;
+
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function extractVariables(template) {
+      const matches = template.match(/\[[^\]]+\]/g) || [];
+      const seen = {};
+      const unique = [];
+      for (let i = 0; i < matches.length; i += 1) {
+        const token = matches[i];
+        if (!seen[token]) {
+          seen[token] = true;
+          unique.push(token);
+        }
+      }
+      return unique;
+    }
+
+    function interpolateTemplate(item) {
+      let text = item.template;
+      const varsForItem = appState.customVars[item.id];
+      if (!varsForItem) return text;
+      const tokens = extractVariables(item.template);
+      for (let i = 0; i < tokens.length; i += 1) {
+        const token = tokens[i];
+        const val = varsForItem[token];
+        if (val && val.trim() !== '') {
+          text = text.split(token).join(val.trim());
+        }
+      }
+      return text;
+    }
+
+    function formatHighlightedTemplate(template) {
+      const escaped = escapeHtml(template);
+      return escaped.replace(/(\[[^\]]+\])/g, '<span class="var-token">$1</span>');
+    }
+
+    function getFilteredItems() {
+      const q = normalizeText(appState.searchQuery.trim());
+      return PROMPTS_DATA.filter(function (item) {
+        if (appState.activeCategory !== 'all' && item.category !== appState.activeCategory) {
+          return false;
+        }
+        if (appState.activeType !== 'all' && item.type !== appState.activeType) {
+          return false;
+        }
+        if (appState.onlyFavorites && appState.favorites.indexOf(item.id) === -1) {
+          return false;
+        }
+        if (q !== '') {
+          const haystack = normalizeText(
+            item.code + ' ' +
+            item.title + ' ' +
+            item.usage + ' ' +
+            item.template + ' ' +
+            (CATEGORY_MAP[item.category] || '') + ' ' +
+            item.tags.join(' ')
+          );
+          if (haystack.indexOf(q) === -1) {
+            return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    function getCategoryCounts() {
+      const q = normalizeText(appState.searchQuery.trim());
+      const counts = { all: 0 };
+      CATEGORIES.forEach(function (c) {
+        counts[c.id] = 0;
+      });
+      PROMPTS_DATA.forEach(function (item) {
+        if (appState.activeType !== 'all' && item.type !== appState.activeType) return;
+        if (appState.onlyFavorites && appState.favorites.indexOf(item.id) === -1) return;
+        if (q !== '') {
+          const haystack = normalizeText(
+            item.code + ' ' +
+            item.title + ' ' +
+            item.usage + ' ' +
+            item.template + ' ' +
+            (CATEGORY_MAP[item.category] || '') + ' ' +
+            item.tags.join(' ')
+          );
+          if (haystack.indexOf(q) === -1) return;
+        }
+        counts.all += 1;
+        counts[item.category] += 1;
+      });
+      return counts;
+    }
+
+    function renderCategoryNav() {
+      const nav = document.getElementById('category-nav');
+      const mobileSelect = document.getElementById('mobile-category-select');
+      const counts = getCategoryCounts();
+      const maxCatCount = 11;
+
+      if (nav) {
+        let html = '';
+        const allActive = appState.activeCategory === 'all' ? ' is-active' : '';
+        html += `<button type="button" class="cat-nav-btn${allActive}" onclick="selectCategory('all')">`;
+        html += `<span class="cat-nav-name">Todas las categorías</span>`;
+        html += `<span class="cat-nav-count">${counts.all}</span>`;
+        html += `</button>`;
+
+        CATEGORIES.forEach(function (cat) {
+          const isActive = appState.activeCategory === cat.id ? ' is-active' : '';
+          const count = counts[cat.id] || 0;
+          const pct = Math.round((count / maxCatCount) * 100);
+          html += `<button type="button" class="cat-nav-btn${isActive}" onclick="selectCategory('${cat.id}')">`;
+          html += `<span class="cat-nav-name">${escapeHtml(cat.name)}</span>`;
+          html += `<span class="cat-nav-count">${count}</span>`;
+          html += `<span class="cat-bar-track" aria-hidden="true"><span class="cat-bar-fill" style="width: ${pct}%;"></span></span>`;
+          html += `</button>`;
+        });
+        nav.innerHTML = html;
+      }
+
+      if (mobileSelect) {
+        let opts = `<option value="all"${appState.activeCategory === 'all' ? ' selected' : ''}>Todas las categorías (${counts.all})</option>`;
+        CATEGORIES.forEach(function (cat) {
+          const selected = appState.activeCategory === cat.id ? ' selected' : '';
+          opts += `<option value="${cat.id}"${selected}>${escapeHtml(cat.name)} (${counts[cat.id] || 0})</option>`;
+        });
+        mobileSelect.innerHTML = opts;
+      }
+
+      const asideTotal = document.getElementById('aside-total-label');
+      if (asideTotal) asideTotal.textContent = String(counts.all);
+    }
+
+    function renderKpis(filtered) {
+      const promptCount = PROMPTS_DATA.filter(function (i) { return i.type === 'Prompt'; }).length;
+      const commandCount = PROMPTS_DATA.filter(function (i) { return i.type === 'Comando'; }).length;
+
+      const kpiTotal = document.getElementById('kpi-total');
+      if (kpiTotal) kpiTotal.textContent = String(PROMPTS_DATA.length);
+
+      const kpiBreakdown = document.getElementById('kpi-breakdown');
+      if (kpiBreakdown) kpiBreakdown.textContent = `${promptCount} prompts · ${commandCount} comandos`;
+
+      const kpiVisible = document.getElementById('kpi-visible');
+      if (kpiVisible) kpiVisible.textContent = String(filtered.length);
+
+      const hasFilters = appState.activeCategory !== 'all' || appState.activeType !== 'all' || appState.searchQuery.trim() !== '' || appState.onlyFavorites;
+      const kpiFilterLabel = document.getElementById('kpi-filter-label');
+      if (kpiFilterLabel) {
+        if (!hasFilters) {
+          kpiFilterLabel.textContent = 'Sin filtros activos';
+        } else if (appState.activeCategory !== 'all') {
+          kpiFilterLabel.textContent = CATEGORY_MAP[appState.activeCategory] || 'Filtrado';
+        } else {
+          kpiFilterLabel.textContent = 'Filtros aplicados';
+        }
+      }
+
+      const kpiActivity = document.getElementById('kpi-activity');
+      if (kpiActivity) kpiActivity.textContent = `${appState.favorites.length} / ${appState.copiedCount}`;
+
+      const favBtnCount = document.getElementById('fav-btn-count');
+      if (favBtnCount) favBtnCount.textContent = String(appState.favorites.length);
+
+      const exportFavsBtn = document.getElementById('export-favs-btn');
+      if (exportFavsBtn) exportFavsBtn.hidden = appState.favorites.length === 0;
+
+      const resetBtn = document.getElementById('reset-filters-btn');
+      if (resetBtn) resetBtn.hidden = !hasFilters;
+    }
+
+    function renderStatusSummary(filtered) {
+      const statusEl = document.getElementById('status-summary');
+      if (!statusEl) return;
+      const parts = [`Mostrando <strong>${filtered.length}</strong> de ${PROMPTS_DATA.length}`];
+      if (appState.activeCategory !== 'all') {
+        parts.push(`Categoría: ${escapeHtml(CATEGORY_MAP[appState.activeCategory])}`);
+      }
+      if (appState.activeType !== 'all') {
+        parts.push(`Tipo: ${escapeHtml(appState.activeType)}`);
+      }
+      if (appState.onlyFavorites) {
+        parts.push('Solo favoritos');
+      }
+      if (appState.searchQuery.trim() !== '') {
+        parts.push(`Búsqueda: «${escapeHtml(appState.searchQuery.trim())}»`);
+      }
+      statusEl.innerHTML = parts.join(' · ');
+    }
+
+    function renderCards(items) {
+      const container = document.getElementById('cards-container');
+      if (!container) return;
+
+      let html = '';
+      items.forEach(function (item) {
+        const isFav = appState.favorites.indexOf(item.id) !== -1;
+        const isExpanded = appState.expandedId === item.id;
+        const vars = extractVariables(item.template);
+        const typeClass = item.type === 'Comando' ? 'tag-pill is-command' : 'tag-pill';
+        const codeClass = item.type === 'Comando' ? 'prompt-code-box is-command-text' : 'prompt-code-box';
+
+        html += `<article class="card-wrapper" id="card-${item.id}">`;
+        html += `<div class="prompt-card${isExpanded ? ' is-expanded' : ''}">`;
+
+        html += `<div class="card-meta-row">`;
+        html += `<div class="card-meta-left">`;
+        html += `<span class="prompt-id">${escapeHtml(item.code)}</span>`;
+        html += `<span class="prompt-cat-label">${escapeHtml(CATEGORY_MAP[item.category])}</span>`;
+        html += `</div>`;
+        html += `<span class="${typeClass}">${escapeHtml(item.type)}</span>`;
+        html += `</div>`;
+
+        html += `<h3 class="card-title">${escapeHtml(item.title)}</h3>`;
+        html += `<p class="card-usage">${escapeHtml(item.usage)}</p>`;
+
+        html += `<div class="${codeClass}">${formatHighlightedTemplate(item.template)}</div>`;
+
+        html += `<div class="card-tags-row">`;
+        item.tags.forEach(function (tag) {
+          html += `<button type="button" class="keyword-chip" onclick="filterByTag('${escapeHtml(tag)}')">#${escapeHtml(tag)}</button>`;
+        });
+        html += `</div>`;
+
+        html += `<div class="card-actions">`;
+        html += `<div class="card-actions-left">`;
+        html += `<button type="button" class="btn btn-primary" id="copy-btn-${item.id}" onclick="copyPrompt(${item.id}, false)">`;
+        html += `<i data-lucide="copy" width="15" height="15" aria-hidden="true"></i>`;
+        html += `<span>Copiar</span>`;
+        html += `</button>`;
+
+        if (vars.length > 0) {
+          html += `<button type="button" class="btn btn-secondary" aria-expanded="${isExpanded ? 'true' : 'false'}" onclick="toggleCustomizer(${item.id})">`;
+          html += `<i data-lucide="sliders-horizontal" width="15" height="15" aria-hidden="true"></i>`;
+          html += `<span>${isExpanded ? 'Ocultar variables' : 'Personalizar'}</span>`;
+          html += `</button>`;
+        }
+        html += `</div>`;
+
+        html += `<button type="button" class="btn-icon${isFav ? ' is-fav' : ''}" aria-label="${isFav ? 'Quitar de favoritos' : 'Guardar en favoritos'}" aria-pressed="${isFav ? 'true' : 'false'}" onclick="toggleFavorite(${item.id})">`;
+        html += `<i data-lucide="bookmark" width="16" height="16" aria-hidden="true"></i>`;
+        html += `</button>`;
+        html += `</div>`;
+
+        if (vars.length > 0) {
+          html += `<div class="var-drawer" id="drawer-${item.id}"${isExpanded ? '' : ' hidden'}>`;
+          html += `<p class="mono-label">Completa las variables antes de copiar</p>`;
+          html += `<div class="var-fields-grid">`;
+          vars.forEach(function (vToken, idx) {
+            const cleanLabel = vToken.slice(1, -1);
+            const currentVal = (appState.customVars[item.id] && appState.customVars[item.id][vToken]) || '';
+            const inputId = `var-${item.id}-${idx}`;
+            html += `<div class="field-group">`;
+            html += `<label class="field-label" for="${inputId}">${escapeHtml(cleanLabel)}</label>`;
+            html += `<input type="text" id="${inputId}" class="var-input" value="${escapeHtml(currentVal)}" placeholder="Escribe ${escapeHtml(cleanLabel.toLowerCase())}" oninput="updateVarValue(${item.id}, ${idx}, this.value)">`;
+            html += `</div>`;
+          });
+          html += `</div>`;
+          html += `<div class="var-preview-box" id="preview-${item.id}">${escapeHtml(interpolateTemplate(item))}</div>`;
+          html += `<div>`;
+          html += `<button type="button" class="btn btn-primary" id="copy-custom-btn-${item.id}" onclick="copyPrompt(${item.id}, true)">`;
+          html += `<i data-lucide="check-square" width="15" height="15" aria-hidden="true"></i>`;
+          html += `<span>Copiar personalizado</span>`;
+          html += `</button>`;
+          html += `</div>`;
+          html += `</div>`;
+        }
+
+        html += `</div>`;
+        html += `</article>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderTable(items) {
+      const tbody = document.getElementById('table-body');
+      if (!tbody) return;
+      let html = '';
+      items.forEach(function (item) {
+        const isFav = appState.favorites.indexOf(item.id) !== -1;
+        const typeClass = item.type === 'Comando' ? 'tag-pill is-command' : 'tag-pill';
+        html += `<tr>`;
+        html += `<td><span class="prompt-id">${escapeHtml(item.code)}</span></td>`;
+        html += `<td><div>${escapeHtml(CATEGORY_MAP[item.category])}</div><div style="margin-top: var(--space-xs);"><span class="${typeClass}">${escapeHtml(item.type)}</span></div></td>`;
+        html += `<td><strong>${escapeHtml(item.title)}</strong><div class="card-usage" style="margin-top: var(--space-xs);">${escapeHtml(item.usage)}</div></td>`;
+        html += `<td class="table-prompt-cell">${formatHighlightedTemplate(item.template)}</td>`;
+        html += `<td><div class="table-actions-cell">`;
+        html += `<button type="button" class="btn btn-primary" style="min-height: 44px; padding: 0 var(--space-md);" id="table-copy-btn-${item.id}" onclick="copyPrompt(${item.id}, false)">Copiar</button>`;
+        html += `<button type="button" class="btn-icon${isFav ? ' is-fav' : ''}" style="min-height: 44px;" aria-label="${isFav ? 'Quitar de favoritos' : 'Guardar en favoritos'}" onclick="toggleFavorite(${item.id})"><i data-lucide="bookmark" width="15" height="15" aria-hidden="true"></i></button>`;
+        html += `</div></td>`;
+        html += `</tr>`;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderAll() {
+      const filtered = getFilteredItems();
+      renderCategoryNav();
+      renderKpis(filtered);
+      renderStatusSummary(filtered);
+
+      const emptyEl = document.getElementById('empty-state');
+      const cardsEl = document.getElementById('cards-container');
+      const tableEl = document.getElementById('table-container');
+
+      if (filtered.length === 0) {
+        if (emptyEl) emptyEl.hidden = false;
+        if (cardsEl) {
+          cardsEl.hidden = true;
+          cardsEl.innerHTML = '';
+        }
+        if (tableEl) tableEl.hidden = true;
+      } else {
+        if (emptyEl) emptyEl.hidden = true;
+        if (appState.viewMode === 'cards') {
+          if (cardsEl) cardsEl.hidden = false;
+          if (tableEl) tableEl.hidden = true;
+          renderCards(filtered);
+        } else {
+          if (cardsEl) cardsEl.hidden = true;
+          if (tableEl) tableEl.hidden = false;
+          renderTable(filtered);
+        }
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function showFeedback(message) {
+      const strip = document.getElementById('feedback-strip');
+      const msgEl = document.getElementById('feedback-message');
+      if (!strip || !msgEl) return;
+      msgEl.textContent = message;
+      strip.hidden = false;
+      if (feedbackTimer) clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(function () {
+        strip.hidden = true;
+      }, 3600);
+    }
+
+    function hideFeedback() {
+      const strip = document.getElementById('feedback-strip');
+      if (strip) strip.hidden = true;
+    }
+
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (err) {
+          // Fallback below
+        }
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    async function copyPrompt(id, useCustomVars) {
+      const item = PROMPTS_DATA.find(function (p) { return p.id === id; });
+      if (!item) return;
+
+      const textToCopy = useCustomVars ? interpolateTemplate(item) : item.template;
+      const copied = await copyTextToClipboard(textToCopy);
+
+      appState.copiedCount += 1;
+      const kpiActivity = document.getElementById('kpi-activity');
+      if (kpiActivity) kpiActivity.textContent = `${appState.favorites.length} / ${appState.copiedCount}`;
+
+      const btnId = useCustomVars
+        ? `copy-custom-btn-${id}`
+        : (appState.viewMode === 'table' ? `table-copy-btn-${id}` : `copy-btn-${id}`);
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        const originalHtml = btn.innerHTML;
+        btn.classList.add('is-copied');
+        btn.innerHTML = '<span>Copiado ✓</span>';
+        setTimeout(function () {
+          const freshBtn = document.getElementById(btnId);
+          if (freshBtn) {
+            freshBtn.classList.remove('is-copied');
+            freshBtn.innerHTML = originalHtml;
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+              window.lucide.createIcons();
+            }
+          }
+        }, 1600);
+      }
+
+      if (copied) {
+        showFeedback(`${item.code} «${item.title}» copiado al portapapeles.`);
+      } else {
+        showFeedback(`Selecciona y copia manualmente ${item.code} (el navegador bloqueó el portapapeles automático).`);
+      }
+
+      await persistState();
+    }
+
+    function selectCategory(catId) {
+      appState.activeCategory = catId;
+      renderAll();
+      persistState();
+    }
+
+    function handleTypeChange(typeVal) {
+      appState.activeType = typeVal;
+      renderAll();
+      persistState();
+    }
+
+    function handleSearchInput(val) {
+      appState.searchQuery = val;
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.hidden = val.trim() === '';
+      renderAll();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      appState.searchQuery = '';
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.hidden = true;
+      renderAll();
+    }
+
+    function filterByTag(tag) {
+      const input = document.getElementById('search-input');
+      if (input) input.value = tag;
+      appState.searchQuery = tag;
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.hidden = false;
+      renderAll();
+    }
+
+    function toggleFavFilter() {
+      appState.onlyFavorites = !appState.onlyFavorites;
+      const btn = document.getElementById('fav-filter-btn');
+      if (btn) {
+        btn.classList.toggle('is-active', appState.onlyFavorites);
+        btn.setAttribute('aria-pressed', appState.onlyFavorites ? 'true' : 'false');
+      }
+      renderAll();
+      persistState();
+    }
+
+    function setViewMode(mode) {
+      appState.viewMode = mode;
+      const cardsBtn = document.getElementById('view-cards-btn');
+      const tableBtn = document.getElementById('view-table-btn');
+      if (cardsBtn) cardsBtn.classList.toggle('is-active', mode === 'cards');
+      if (tableBtn) tableBtn.classList.toggle('is-active', mode === 'table');
+      renderAll();
+      persistState();
+    }
+
+    function toggleFavorite(id) {
+      const idx = appState.favorites.indexOf(id);
+      if (idx === -1) {
+        appState.favorites.push(id);
+      } else {
+        appState.favorites.splice(idx, 1);
+      }
+      renderAll();
+      persistState();
+    }
+
+    function toggleCustomizer(id) {
+      appState.expandedId = appState.expandedId === id ? null : id;
+      renderAll();
+    }
+
+    function updateVarValue(id, varIndex, value) {
+      const item = PROMPTS_DATA.find(function (p) { return p.id === id; });
+      if (!item) return;
+      const vars = extractVariables(item.template);
+      const token = vars[varIndex];
+      if (!token) return;
+      if (!appState.customVars[id]) appState.customVars[id] = {};
+      appState.customVars[id][token] = value;
+
+      const previewEl = document.getElementById(`preview-${id}`);
+      if (previewEl) {
+        previewEl.textContent = interpolateTemplate(item);
+      }
+      persistState();
+    }
+
+    function resetAllFilters() {
+      appState.activeCategory = 'all';
+      appState.activeType = 'all';
+      appState.searchQuery = '';
+      appState.onlyFavorites = false;
+
+      const searchInput = document.getElementById('search-input');
+      if (searchInput) searchInput.value = '';
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.hidden = true;
+      const typeSelect = document.getElementById('type-filter-select');
+      if (typeSelect) typeSelect.value = 'all';
+      const favBtn = document.getElementById('fav-filter-btn');
+      if (favBtn) {
+        favBtn.classList.remove('is-active');
+        favBtn.setAttribute('aria-pressed', 'false');
+      }
+
+      renderAll();
+      persistState();
+    }
+
+    function exportFavorites() {
+      if (appState.favorites.length === 0) return;
+      const favItems = PROMPTS_DATA.filter(function (p) {
+        return appState.favorites.indexOf(p.id) !== -1;
+      });
+      const lines = [
+        'MIS COMANDOS Y PROMPTS FAVORITOS (GUÍA DE 99 RECURSOS IA)',
+        '==============================================================',
+        ''
+      ];
+      favItems.forEach(function (item) {
+        lines.push(`${item.code} [${CATEGORY_MAP[item.category]} · ${item.type}] ${item.title}`);
+        lines.push(`Uso: ${item.usage}`);
+        lines.push(interpolateTemplate(item));
+        lines.push('');
+        lines.push('--------------------------------------------------------------');
+        lines.push('');
+      });
+      const content = lines.join('\n');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'favoritos-99-prompts-ia.txt'
+        });
+        showFeedback(`Exportados ${favItems.length} favoritos a favoritos-99-prompts-ia.txt.`);
+      } else {
+        copyTextToClipboard(content);
+        showFeedback(`Copiados ${favItems.length} favoritos al portapapeles en formato texto.`);
+      }
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            activeCategory: appState.activeCategory,
+            activeType: appState.activeType,
+            onlyFavorites: appState.onlyFavorites,
+            viewMode: appState.viewMode,
+            favorites: appState.favorites,
+            copiedCount: appState.copiedCount,
+            customVars: appState.customVars
+          });
+        } catch (err) {
+          // Safe fallback if host rejects state
+        }
+      }
+    }
+
+    async function initApp() {
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            if (typeof saved.activeCategory === 'string') appState.activeCategory = saved.activeCategory;
+            if (typeof saved.activeType === 'string') appState.activeType = saved.activeType;
+            if (typeof saved.onlyFavorites === 'boolean') appState.onlyFavorites = saved.onlyFavorites;
+            if (saved.viewMode === 'cards' || saved.viewMode === 'table') appState.viewMode = saved.viewMode;
+            if (Array.isArray(saved.favorites)) appState.favorites = saved.favorites;
+            if (typeof saved.copiedCount === 'number') appState.copiedCount = saved.copiedCount;
+            if (saved.customVars && typeof saved.customVars === 'object') appState.customVars = saved.customVars;
+
+            const typeSelect = document.getElementById('type-filter-select');
+            if (typeSelect) typeSelect.value = appState.activeType;
+            const favBtn = document.getElementById('fav-filter-btn');
+            if (favBtn) {
+              favBtn.classList.toggle('is-active', appState.onlyFavorites);
+              favBtn.setAttribute('aria-pressed', appState.onlyFavorites ? 'true' : 'false');
+            }
+            const cardsBtn = document.getElementById('view-cards-btn');
+            const tableBtn = document.getElementById('view-table-btn');
+            if (cardsBtn) cardsBtn.classList.toggle('is-active', appState.viewMode === 'cards');
+            if (tableBtn) tableBtn.classList.toggle('is-active', appState.viewMode === 'table');
+
+            renderAll();
+          }
+        } catch (err) {
+          // Ignore state load error
+        }
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('keydown', function (e) {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (e.key === '/' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT') {
+        e.preventDefault();
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) searchInput.focus();
+      } else if (e.key === 'Escape') {
+        const searchInput = document.getElementById('search-input');
+        if (document.activeElement === searchInput && searchInput.value !== '') {
+          clearSearch();
+        } else if (appState.expandedId !== null) {
+          appState.expandedId = null;
+          renderAll();
+        }
+      }
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comandos de Diseño Visual</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pastel-rosa: #ffd6e0;
+    --pastel-lila: #e0d6ff;
+    --pastel-menta: #d6fff0;
+    --pastel-amarillo: #fff8d6;
+    --pastel-azul: #d6e8ff;
+    --texto: #4a4458;
+    --texto-suave: #7a7188;
+    --sombra: 0 8px 24px rgba(180, 160, 210, 0.25);
+    --radio: 24px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #fdf6ff 0%, #f0f7ff 50%, #f6fff9 100%);
+    color: var(--texto);
+    min-height: 100vh;
+    padding: 48px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    max-width: 800px;
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    background: linear-gradient(120deg, #b28dff, #ff8db2, #7ad7f0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+
+  .subtitulo {
+    font-size: 1.3rem;
+    font-weight: 300;
+    color: var(--texto-suave);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 28px;
+    width: 100%;
+    max-width: 1200px;
+  }
+
+  .tarjeta {
+    border-radius: var(--radio);
+    padding: 32px 28px;
+    box-shadow: var(--sombra);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tarjeta:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 34px rgba(180, 160, 210, 0.35);
+  }
+
+  .tarjeta:nth-child(1) { background: var(--pastel-rosa); }
+  .tarjeta:nth-child(2) { background: var(--pastel-lila); }
+  .tarjeta:nth-child(3) { background: var(--pastel-menta); }
+  .tarjeta:nth-child(4) { background: var(--pastel-amarillo); }
+  .tarjeta:nth-child(5) { background: var(--pastel-azul); }
+  .tarjeta:nth-child(6) { background: #ffe8d6; }
+
+  .tarjeta h2 {
+    font-size: 1.7rem;
+    font-weight: 700;
+  }
+
+  .tarjeta p {
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: var(--texto-suave);
+    line-height: 1.5;
+  }
+
+  .prompt-caja {
+    background: rgba(255, 255, 255, 0.65);
+    border-radius: 14px;
+    padding: 16px 18px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.98rem;
+    color: var(--texto);
+    line-height: 1.5;
+    border: 1.5px dashed rgba(150, 130, 180, 0.35);
+  }
+
+  .btn-copiar {
+    align-self: flex-start;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 30px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #fff;
+    background: linear-gradient(120deg, #b28dff, #ff8db2);
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(178, 141, 255, 0.35);
+    transition: transform 0.2s ease, filter 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-copiar:hover { transform: scale(1.05); filter: brightness(1.08); }
+  .btn-copiar:active { transform: scale(0.97); }
+
+  .btn-copiar.copiado {
+    background: linear-gradient(120deg, #7ad7f0, #a0f0c0);
+    box-shadow: 0 6px 16px rgba(122, 215, 240, 0.4);
+  }
+
+  footer {
+    margin-top: 64px;
+    font-size: 1rem;
+    color: var(--texto-suave);
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 32px 16px; }
+    .tarjeta { padding: 26px 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Comandos de Diseño Visual</h1>
+  <p class="subtitulo">Prompts pastel listos para copiar ✨</p>
+</header>
+
+<main class="grid">
+
+  <article class="tarjeta">
+    <h2>🌸 Estilo Pastel</h2>
+    <p>Suaviza cualquier paleta hacia tonos pastel.</p>
+    <div class="prompt-caja">Convierte esta paleta de colores a tonos pastel suaves, manteniendo el contraste y la legibilidad. Devuelve los códigos HEX.</div>
+    <button class="btn-copiar" data-prompt="Convierte esta paleta de colores a tonos pastel suaves, manteniendo el contraste y la legibilidad. Devuelve los códigos HEX.">📋 Copiar prompt</button>
+  </article>
+
+  <article class="tarjeta">
+    <h2>🔠 Tipografía Grande</h2>
+    <p>Escalas tipográficas con jerarquía clara.</p>
+    <div class="prompt-caja">Genera una escala tipográfica con base 16px y razón 1.333, con estilos para h1-h6, párrafo y caption. Usa fuentes sans-serif legibles.</div>
+    <button class="btn-copiar" data-prompt="Genera una escala tipográfica con base 16px y razón 1.333, con estilos para h1-h6, párrafo y caption. Usa fuentes sans-serif legibles.">📋 Copiar prompt</button>
+  </article>
+
+  <article class="tarjeta">
+    <h2>🎨 Armonía Cromática</h2>
+    <p>Colores que conviven sin esfuerzo.</p>
+    <div class="prompt-caja">Crea una paleta de 5 colores armónicos en tonos pastel (análogos + un acento complementario). Incluye HEX y nombres descriptivos.</div>
+    <button class="btn-copiar" data-prompt="Crea una paleta de 5 colores armónicos en tonos pastel (análogos + un acento complementario). Incluye HEX y nombres descriptivos.">📋 Copiar prompt</button>
+  </article>
+
+  <article class="tarjeta">
+    <h2>🫧 Sombras Suaves</h2>
+    <p>Profundidad sin ruido visual.</p>
+    <div class="prompt-caja">Define un sistema de sombras en 3 niveles (sm, md, lg) con desenfoques amplios y baja opacidad, usando tonos fríos para un look pastel.</div>
+    <button class="btn-copiar" data-prompt="Define un sistema de sombras en 3 niveles (sm, md, lg) con desenfoques amplios y baja opacidad, usando tonos fríos para un look pastel.">📋 Copiar prompt</button>
+  </article>
+
+  <article class="tarjeta">
+    <h2>📐 Espaciado 8pt</h2>
+    <p>Ritmo consistente en toda la interfaz.</p>
+    <div class="prompt-caja">Aplica un sistema de espaciado basado en múltiplos de 8px (8, 16, 24, 32, 48, 64) para padding, margin y gaps. Documenta cada token.</div>
+    <button class="btn-copiar" data-prompt="Aplica un sistema de espaciado basado en múltiplos de 8px (8, 16, 24, 32, 48, 64) para padding, margin y gaps. Documenta cada token.">📋 Copiar prompt</button>
+  </article>
+
+  <article class="tarjeta">
+    <h2>✨ Microinteracciones</h2>
+    <p>Detalles que se sienten vivos.</p>
+    <div class="prompt-caja">Diseña microinteracciones para hover, focus y active en botones: escala 1.05, transición 200ms ease, y un destello de brillo sutil en tonos pastel.</div>
+    <button class="btn-copiar" data-prompt="Diseña microinteracciones para hover, focus y active en botones: escala 1.05, transición 200ms ease, y un destello de brillo sutil en tonos pastel.">📋 Copiar prompt</button>
+  </article>
+
+</main>
+
+<footer>
+  Hecho con 💜 · Exportado desde NotebookLM · 17/11/2026
+</footer>
+
+<script>
+  document.querySelectorAll('.btn-copiar').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var texto = btn.getAttribute('data-prompt');
+      navigator.clipboard.writeText(texto).then(function () {
+        var original = btn.innerHTML;
+        btn.classList.add('copiado');
+        btn.innerHTML = '✅ ¡Copiado!';
+        setTimeout(function () {
+          btn.classList.remove('copiado');
+          btn.innerHTML = original;
+        }, 1800);
+      }).catch(function () {
+        // Fallback para navegadores sin clipboard API
+        var ta = document.createElement('textarea');
+        ta.value = texto;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.classList.add('copiado');
+        var original = btn.innerHTML;
+        btn.innerHTML = '✅ ¡Copiado!';
+        setTimeout(function () {
+          btn.classList.remove('copiado');
+          btn.innerHTML = original;
+        }, 1800);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

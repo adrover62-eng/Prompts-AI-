@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="aurora">
+  <title>Explorador de Comandos Fotográficos y Edición Visual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Aurora style tokens */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* 2. Shared foundation tokens */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+
+      /* Dashboard / Data Explorer type scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+
+    .header-copy {
+      max-width: 65ch;
+    }
+
+    h1.page-title {
+      margin: 0 0 var(--space-xs) 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+
+    .page-lede {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-compact {
+      padding: var(--space-md);
+    }
+
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    /* Source transparency notice */
+    .source-notice {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--warning);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .source-notice-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .source-notice-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .source-notice-text {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      max-width: 78ch;
+      line-height: 1.5;
+    }
+
+    .source-files-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+
+    .source-file-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--warning);
+      background: var(--amber-tint);
+      border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+    }
+
+    /* KPI Metrics Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+
+    .kpi-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    .kpi-meta.muted {
+      color: var(--on-surface-variant);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 86%, var(--on-surface));
+      border-color: color-mix(in srgb, var(--primary) 86%, var(--on-surface));
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+
+    .btn-copied {
+      background: var(--sage-tint) !important;
+      color: var(--tertiary) !important;
+      border-color: color-mix(in srgb, var(--tertiary) 55%, transparent) !important;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 0 0.85rem;
+      font-size: 0.8125rem;
+      font-family: var(--font-label);
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+
+    .icon-btn.is-fav {
+      color: var(--data-3);
+      background: var(--amber-tint);
+      border-color: color-mix(in srgb, var(--data-3) 45%, transparent);
+    }
+
+    .icon-btn.is-added {
+      color: var(--primary);
+      background: var(--cyan-tint);
+      border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+    }
+
+    /* Main Workspace Grid: Explorer + Sticky Builder/Inspector */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .explorer-main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Filter Toolbar */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(150px, 1fr) minmax(150px, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .input-well,
+    .select-well,
+    .textarea-well {
+      width: 100%;
+      min-height: 44px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      padding: 0 var(--space-md);
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .select-well {
+      padding-right: 2.25rem;
+      cursor: pointer;
+    }
+
+    .textarea-well {
+      min-height: 112px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .input-well::placeholder,
+    .textarea-well::placeholder {
+      color: var(--secondary);
+    }
+
+    .input-well:hover,
+    .select-well:hover,
+    .textarea-well:hover {
+      border-color: var(--outline);
+    }
+
+    .input-well:focus,
+    .select-well:focus,
+    .textarea-well:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 2px var(--cyan-tint);
+    }
+
+    /* Category Pills */
+    .category-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      padding-top: var(--space-xs);
+      border-top: var(--hairline);
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 0.85rem;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .cat-chip:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+
+    .cat-chip.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .cat-count {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background: var(--surface-container);
+      padding: 1px 6px;
+      border-radius: var(--rounded-full);
+    }
+
+    .cat-chip.is-active .cat-count {
+      background: var(--background);
+      color: var(--primary);
+    }
+
+    .subfilter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .toggle-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .view-switch {
+      display: inline-flex;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .view-btn {
+      min-height: 40px;
+      padding: 0 var(--space-md);
+      border: none;
+      border-radius: calc(var(--rounded) - 2px);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+
+    .view-btn.is-active {
+      background: var(--surface-container-high);
+      color: var(--primary);
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+
+    /* Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .card-wrapper {
+      container-type: inline-size;
+    }
+
+    .cmd-card {
+      height: 100%;
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: border-color var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-out);
+    }
+
+    .cmd-card:hover {
+      border-color: var(--outline);
+    }
+
+    .cmd-card-top {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .cmd-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .cmd-category-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--primary);
+    }
+
+    .cmd-source-chip {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      padding: 2px 7px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+      background: var(--background);
+    }
+
+    .cmd-source-chip.is-user {
+      color: var(--tertiary);
+      background: var(--sage-tint);
+      border-color: color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+
+    .cmd-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+
+    .cmd-code-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-primary-container);
+      word-break: break-word;
+      line-height: 1.45;
+    }
+
+    .cmd-desc {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    .cmd-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-pill {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+    }
+
+    .cmd-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+
+    .cmd-action-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex: 1;
+    }
+
+    @container (max-width: 280px) {
+      .cmd-card-actions {
+        flex-wrap: wrap;
+      }
+    }
+
+    /* Dense Table View */
+    .table-wrap {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow-x: auto;
+    }
+
+    table.cmd-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    .cmd-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      padding: var(--space-md);
+      border-bottom: var(--hairline-strong);
+      background: var(--surface-container-low);
+      white-space: nowrap;
+    }
+
+    .cmd-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: middle;
+    }
+
+    .cmd-table tbody tr:hover {
+      background: var(--surface-container-high);
+    }
+
+    .cmd-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table-mono {
+      font-family: var(--font-label);
+      color: var(--on-primary-container);
+      font-size: 0.8125rem;
+    }
+
+    /* Sidebar: Prompt Combiner & Source Importer */
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .builder-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .builder-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .builder-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .builder-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 44px;
+    }
+
+    .builder-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+      border-radius: var(--rounded);
+      padding: 4px 8px;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+    }
+
+    .builder-chip-remove {
+      background: transparent;
+      border: none;
+      color: var(--on-primary-container);
+      cursor: pointer;
+      padding: 2px 4px;
+      font-size: 0.875rem;
+      line-height: 1;
+      border-radius: 4px;
+    }
+
+    .builder-chip-remove:hover {
+      background: var(--background);
+      color: var(--error);
+    }
+
+    .builder-preview {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      line-height: 1.5;
+      min-height: 84px;
+      word-break: break-word;
+    }
+
+    .builder-preview.is-empty {
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+    }
+
+    .builder-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Importer Drawer Panel */
+    .importer-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .importer-panel.is-hidden {
+      display: none;
+    }
+
+    .importer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    .form-feedback {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      display: none;
+    }
+
+    .form-feedback.is-visible {
+      display: block;
+    }
+
+    .form-feedback.is-ok {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+
+    .form-feedback.is-err {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+    }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+    }
+
+    .empty-state p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 55ch;
+    }
+
+    /* Inline toast */
+    .copy-toast {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      background: var(--surface-container-high);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 55%, transparent);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-out);
+      z-index: 40;
+    }
+
+    .copy-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .copy-toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--tertiary);
+      flex-shrink: 0;
+    }
+
+    .footer-note {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .controls-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .controls-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .source-notice {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .importer-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="page-header">
+      <div class="header-copy">
+        <h1 class="page-title">Explorador de Comandos Fotográficos y Edición Visual</h1>
+        <p class="page-lede">
+          Catálogo interactivo por categorías con búsqueda instantánea, filtros por técnica, bandeja de combinación de prompts y copia en un clic.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="toggle-importer-btn" onclick="toggleImporterPanel()">
+          Importar comandos de fuentes
+        </button>
+        <button type="button" class="btn btn-primary" id="export-btn" onclick="exportCatalogTxt()">
+          Exportar selección (.txt)
+        </button>
+      </div>
+    </header>
+
+    <section class="source-notice" aria-label="Estado de las fuentes adjuntas">
+      <div class="source-notice-body">
+        <h2 class="source-notice-title">Nota sobre las 4 imágenes fuente referenciadas</h2>
+        <p class="source-notice-text">
+          Las cuatro capturas PNG indicadas en la sesión llegaron únicamente como identificadores sin datos de imagen ni texto OCR extraído, por lo que no es posible leer su contenido de forma automática. Para no inventar comandos atribuidos a esas láminas, el catálogo carga una <strong>biblioteca de referencia estándar</strong> de fotografía y edición, y te permite pegar e incorporar aquí los comandos exactos de tus imágenes.
+        </p>
+        <div class="source-files-strip">
+          <span class="source-file-tag">share_1044027313815464724.png (622×600 px)</span>
+          <span class="source-file-tag">share_2356983537763763152.png (621×600 px)</span>
+          <span class="source-file-tag">share_2527400959700329067.png (619×600 px)</span>
+          <span class="source-file-tag">share_4855713975245034789.png (705×600 px)</span>
+        </div>
+      </div>
+      <button type="button" class="btn" onclick="openImporterForSource()">
+        Pegar texto de fuentes
+      </button>
+    </section>
+
+    <section class="panel importer-panel is-hidden" id="importer-panel" aria-label="Importador de comandos desde fuentes">
+      <div class="section-head">
+        <div>
+          <span class="data-label">Carga manual desde tus láminas</span>
+          <h2 class="section-title">Añadir comandos de las fuentes al catálogo</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="toggleImporterPanel()">Cerrar panel</button>
+      </div>
+      <div class="importer-grid">
+        <div class="field-group">
+          <label class="field-label" for="import-lines">Comandos (uno por línea, o formato: comando | categoría | descripción)</label>
+          <textarea id="import-lines" class="textarea-well" placeholder="Ejemplo:&#10;Kodak Ektar 100 | Estilos fotográficos | Saturación vívida y grano fino&#10;split lighting | Iluminación | Iluminación lateral dramática a 90°&#10;--stylize 150"></textarea>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div class="field-group">
+            <label class="field-label" for="import-source-select">Etiqueta de fuente origen</label>
+            <select id="import-source-select" class="select-well">
+              <option value="share_1044027313815464724.png">share_1044027313815464724.png</option>
+              <option value="share_2356983537763763152.png">share_2356983537763763152.png</option>
+              <option value="share_2527400959700329067.png">share_2527400959700329067.png</option>
+              <option value="share_4855713975245034789.png">share_4855713975245034789.png</option>
+              <option value="Importado manualmente">Importado manualmente</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="import-default-cat">Categoría por defecto (si no se especifica con |)</label>
+            <select id="import-default-cat" class="select-well">
+              <option value="Estilos fotográficos">Estilos fotográficos</option>
+              <option value="Iluminación">Iluminación</option>
+              <option value="Cámara y óptica">Cámara y óptica</option>
+              <option value="Efectos visuales">Efectos visuales</option>
+              <option value="Edición y revelado">Edición y revelado</option>
+              <option value="Parámetros">Parámetros</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="importCustomCommands()">Añadir al catálogo</button>
+            <button type="button" class="btn btn-ghost" id="clear-imported-btn" onclick="clearImportedCommands(this)">Borrar importados</button>
+          </div>
+        </div>
+      </div>
+      <div id="import-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Resumen del catálogo">
+      <div class="kpi-tile">
+        <span class="data-label">Total en catálogo</span>
+        <span class="kpi-value" id="kpi-total">0</span>
+        <span class="kpi-meta muted" id="kpi-total-meta">6 categorías técnicas</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="data-label">Resultados visibles</span>
+        <span class="kpi-value" id="kpi-visible">0</span>
+        <span class="kpi-meta" id="kpi-filter-meta">Sin filtros activos</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="data-label">En bandeja de mezcla</span>
+        <span class="kpi-value" id="kpi-builder">0</span>
+        <span class="kpi-meta muted">Listos para copiar juntos</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="data-label">Favoritos / Copiados</span>
+        <span class="kpi-value" id="kpi-favs">0</span>
+        <span class="kpi-meta" id="kpi-copies-meta">0 copias en sesión</span>
+      </div>
+    </section>
+
+    <section class="panel controls-panel" aria-label="Buscador y filtros">
+      <div class="controls-row">
+        <div class="field-group">
+          <label class="field-label" for="search-input">Buscar comando, estilo o efecto</label>
+          <input id="search-input" type="search" class="input-well" placeholder="Ej.: Portra, bokeh, chiaroscuro, 85mm, --ar…" oninput="handleSearchInput(this.value)">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="origin-select">Origen</label>
+          <select id="origin-select" class="select-well" onchange="handleOriginChange(this.value)">
+            <option value="all">Todos los orígenes</option>
+            <option value="standard">Biblioteca estándar</option>
+            <option value="imported">Importados de fuentes</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="sort-select">Ordenar por</label>
+          <select id="sort-select" class="select-well" onchange="handleSortChange(this.value)">
+            <option value="category">Categoría técnica</option>
+            <option value="alpha">Nombre (A–Z)</option>
+            <option value="cmd">Comando (A–Z)</option>
+            <option value="copies">Más copiados</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-ghost" onclick="resetAllFilters()">Limpiar filtros</button>
+      </div>
+
+      <div class="category-bar" id="category-bar" role="group" aria-label="Categorías de comandos"></div>
+
+      <div class="subfilter-bar">
+        <div class="toggle-pills">
+          <button type="button" class="cat-chip" id="fav-filter-btn" onclick="toggleFavOnly()" aria-pressed="false">
+            Solo favoritos
+          </button>
+          <button type="button" class="cat-chip" id="tag-analog-btn" onclick="toggleQuickTag('Analógico')" aria-pressed="false">
+            Analógico
+          </button>
+          <button type="button" class="cat-chip" id="tag-portrait-btn" onclick="toggleQuickTag('Retrato')" aria-pressed="false">
+            Retrato
+          </button>
+          <button type="button" class="cat-chip" id="tag-cinema-btn" onclick="toggleQuickTag('Cinematográfico')" aria-pressed="false">
+            Cinematográfico
+          </button>
+          <button type="button" class="cat-chip" id="tag-color-btn" onclick="toggleQuickTag('Color')" aria-pressed="false">
+            Color
+          </button>
+        </div>
+        <div class="view-switch" role="group" aria-label="Modo de vista">
+          <button type="button" class="view-btn is-active" id="view-cards-btn" onclick="setViewMode('cards')">Tarjetas</button>
+          <button type="button" class="view-btn" id="view-table-btn" onclick="setViewMode('table')">Tabla compacta</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <main class="explorer-main">
+        <div class="section-head">
+          <h2 class="section-title" id="results-heading">Todos los comandos</h2>
+          <span class="data-label" id="results-count-label">0 elementos</span>
+        </div>
+        <div id="catalog-container"></div>
+      </main>
+
+      <aside class="sidebar-stack" aria-label="Combinador de comandos rápidos">
+        <section class="panel builder-panel">
+          <div class="builder-header">
+            <div>
+              <span class="data-label">Combinador de prompt</span>
+              <h2 class="builder-title">Bandeja de mezcla rápida</h2>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="clearBuilder()">Vaciar</button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="separator-select">Separador al copiar</label>
+            <select id="separator-select" class="select-well" onchange="handleSeparatorChange(this.value)">
+              <option value=", ">Coma y espacio (, )</option>
+              <option value=" ">Espacio simple ( )</option>
+              <option value=" + ">Signo más ( + )</option>
+              <option value="&#10;">Salto de línea</option>
+            </select>
+          </div>
+
+          <div class="builder-chips" id="builder-chips" aria-live="polite"></div>
+
+          <div class="field-group">
+            <span class="field-label">Resultado listo para pegar</span>
+            <div class="builder-preview is-empty" id="builder-preview">
+              Pulsa “+ Mezclar” en cualquier comando del catálogo para encadenar estilos, óptica e iluminación.
+            </div>
+          </div>
+
+          <div class="builder-actions">
+            <button type="button" class="btn btn-primary" id="copy-builder-btn" onclick="copyBuilderPrompt(this)">
+              Copiar combinación
+            </button>
+            <button type="button" class="btn" id="copy-favs-btn" onclick="copyAllFavorites(this)" title="Copiar todos los favoritos">
+              Copiar favs
+            </button>
+          </div>
+        </section>
+
+        <section class="panel panel-compact">
+          <span class="data-label">Guía rápida de combinación</span>
+          <p style="margin:var(--space-sm) 0 0 0; font-size:0.875rem; color:var(--on-surface-variant); line-height:1.55;">
+            Para resultados consistentes en fotografía y edición generativa, combina en orden: <strong>1) Estilo</strong>, <strong>2) Iluminación</strong>, <strong>3) Óptica/encuadre</strong>, <strong>4) Efecto o revelado</strong> y <strong>5) Parámetros</strong> al final.
+          </p>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="footer-note">
+      <span>Biblioteca de referencia fotográfica estándar + importador local persistente para comandos de usuario.</span>
+      <span>Fuentes registradas sin píxeles adjuntos: share_1044027313815464724.png, share_2356983537763763152.png, share_2527400959700329067.png, share_4855713975245034789.png.</span>
+    </footer>
+  </div>
+
+  <div class="copy-toast" id="copy-toast" role="status" aria-live="polite">
+    <span class="copy-toast-dot" aria-hidden="true"></span>
+    <span id="copy-toast-text">Comando copiado</span>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const CATEGORIES = [
+      `Estilos fotográficos`,
+      `Iluminación`,
+      `Cámara y óptica`,
+      `Efectos visuales`,
+      `Edición y revelado`,
+      `Parámetros`
+    ];
+
+    const STANDARD_COMMANDS = [
+      /* Estilos fotográficos */
+      {
+        id: `est-portra-400`,
+        title: `Película Kodak Portra 400`,
+        command: `shot on Kodak Portra 400, 35mm film photography`,
+        category: `Estilos fotográficos`,
+        tags: [`Analógico`, `Retrato`, `Tonos cálidos`],
+        description: `Emulsión en color con tonos de piel naturales, contraste suave y grano orgánico equilibrado.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `est-ilford-hp5`,
+        title: `Blanco y negro Ilford HP5 Plus`,
+        command: `Ilford HP5 Plus 400, black and white film photography`,
+        category: `Estilos fotográficos`,
+        tags: [`Analógico`, `Monocromo`, `Documental`],
+        description: `Estética monocroma clásica con negros profundos, rango tonal amplio y grano marcado en sombras.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `est-velvia-50`,
+        title: `Diapositiva Fujifilm Velvia 50`,
+        command: `Fujifilm Velvia 50 slide film, vivid saturated landscape`,
+        category: `Estilos fotográficos`,
+        tags: [`Analógico`, `Color`, `Paisaje`],
+        description: `Diapositiva de saturación intensa, verdes profundos y cielos ricos, habitual en paisaje editorial.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `est-cinestill-800t`,
+        title: `Nocturno CineStill 800T`,
+        command: `CineStill 800T tungsten film, night street photography`,
+        category: `Estilos fotográficos`,
+        tags: [`Analógico`, `Cinematográfico`, `Nocturno`],
+        description: `Película balanceada a tungsteno con halación rojiza alrededor de farolas y rótulos luminosos.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `est-editorial-fashion`,
+        title: `Editorial de moda`,
+        command: `high-fashion editorial photography, crisp studio texture`,
+        category: `Estilos fotográficos`,
+        tags: [`Editorial`, `Retrato`, `Estudio`],
+        description: `Composición cuidada de revista, nitidez en tejidos y dirección de pose estilizada.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `est-polaroid-sx70`,
+        title: `Instantánea Polaroid SX-70`,
+        command: `Polaroid SX-70 instant photo, creamy vintage tint`,
+        category: `Estilos fotográficos`,
+        tags: [`Analógico`, `Vintage`, `Color`],
+        description: `Colores lavados, leve viñeteo y contraste suave característico de la fotografía instantánea.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `est-cinematic-still`,
+        title: `Fotograma cinematográfico`,
+        command: `cinematic film still, 2.39:1 anamorphic framing`,
+        category: `Estilos fotográficos`,
+        tags: [`Cinematográfico`, `Narrativo`, `Color`],
+        description: `Aspecto de fotograma de largometraje con profundidad narrativa y etalonaje controlado.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `est-street-doc`,
+        title: `Documental callejero`,
+        command: `candid street photography, decisive moment, natural grain`,
+        category: `Estilos fotográficos`,
+        tags: [`Documental`, `Espontáneo`, `Urbano`],
+        description: `Captura espontánea sin posado con luz ambiente real y enfoque en la acción urbana.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+
+      /* Iluminación */
+      {
+        id: `ilu-golden-hour`,
+        title: `Hora dorada`,
+        command: `warm golden hour sunlight, soft directional shadows`,
+        category: `Iluminación`,
+        tags: [`Exterior`, `Cálido`, `Retrato`],
+        description: `Luz rasante de atardecer o amanecer con temperaturas cálidas y sombras alargadas suaves.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ilu-blue-hour`,
+        title: `Hora azul crepuscular`,
+        command: `blue hour twilight ambiance, cool cobalt sky`,
+        category: `Iluminación`,
+        tags: [`Exterior`, `Frío`, `Nocturno`],
+        description: `Iluminación atmosférica tras la puesta de sol con equilibrio entre cielo azul profundo y luces artificiales.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ilu-rembrandt`,
+        title: `Iluminación Rembrandt`,
+        command: `Rembrandt portrait lighting, triangle highlight on cheek`,
+        category: `Iluminación`,
+        tags: [`Retrato`, `Estudio`, `Dramático`],
+        description: `Luz principal a 45° que forma un triángulo luminoso bajo el ojo del lado en sombra.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ilu-chiaroscuro`,
+        title: `Claroscuro dramático`,
+        command: `chiaroscuro high-contrast lighting, deep sculpted shadows`,
+        category: `Iluminación`,
+        tags: [`Dramático`, `Monocromo`, `Estudio`],
+        description: `Transición marcada entre zonas muy iluminadas y sombras densas para reforzar volumen.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ilu-rim-light`,
+        title: `Luz de contorno (Rim light)`,
+        command: `strong rim lighting, backlit silhouette halo`,
+        category: `Iluminación`,
+        tags: [`Cinematográfico`, `Contraluz`, `Retrato`],
+        description: `Contraluz que recorta el perfil del sujeto y lo separa limpiamente del fondo oscuro.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ilu-volumetric`,
+        title: `Rayos volumétricos`,
+        command: `volumetric god rays piercing through atmospheric haze`,
+        category: `Iluminación`,
+        tags: [`Cinematográfico`, `Atmósfera`, `Exterior`],
+        description: `Haces de luz visibles al atravesar neblina, polvo en suspensión o copas de árboles.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ilu-softbox`,
+        title: `Softbox difuso de estudio`,
+        command: `large softbox diffused studio lighting, gentle falloff`,
+        category: `Iluminación`,
+        tags: [`Estudio`, `Retrato`, `Producto`],
+        description: `Luz envolvente y uniforme que suaviza texturas de piel y evita reflejos duros.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ilu-hard-flash`,
+        title: `Flash directo duro`,
+        command: `direct on-camera hard flash, crisp shadow behind subject`,
+        category: `Iluminación`,
+        tags: [`Editorial`, `Urbano`, `Alto contraste`],
+        description: `Estética cruda de cámara compacta o paparazzi con reflejos especulares y sombra pegada al fondo.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+
+      /* Cámara y óptica */
+      {
+        id: `cam-85mm-f14`,
+        title: `Retrato 85mm f/1.4`,
+        command: `85mm f/1.4 prime lens, creamy shallow depth of field`,
+        category: `Cámara y óptica`,
+        tags: [`Retrato`, `Bokeh`, `Óptica`],
+        description: `Compresión favorecedora de rasgos y desenfoque progresivo del fondo.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `cam-24mm-wide`,
+        title: `Gran angular 24mm`,
+        command: `24mm wide-angle lens, dynamic perspective depth`,
+        category: `Cámara y óptica`,
+        tags: [`Arquitectura`, `Paisaje`, `Óptica`],
+        description: `Amplia cobertura espacial que acentúa la distancia entre primer plano y fondo.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `cam-macro-100`,
+        title: `Macro extremo 100mm`,
+        command: `100mm macro lens, extreme close-up micro texture`,
+        category: `Cámara y óptica`,
+        tags: [`Macro`, `Detalle`, `Óptica`],
+        description: `Enfoque cercano con nitidez microscópica sobre gotas, tejidos, ojos o superficies.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `cam-tilt-shift`,
+        title: `Efecto Tilt-Shift maqueta`,
+        command: `tilt-shift lens effect, selective focal plane miniature`,
+        category: `Cámara y óptica`,
+        tags: [`Óptica`, `Urbano`, `Creativo`],
+        description: `Banda estrecha de enfoque nítido que transforma escenas urbanas reales en maquetas.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `cam-long-exposure`,
+        title: `Larga exposición sedosa`,
+        command: `long exposure 4 seconds, silky water and light trails`,
+        category: `Cámara y óptica`,
+        tags: [`Paisaje`, `Nocturno`, `Movimiento`],
+        description: `Velocidad de obturación lenta para suavizar agua, nubes o dibujar estelas de tráfico.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `cam-dutch-angle`,
+        title: `Plano aberrante (Dutch angle)`,
+        command: `dutch angle tilted horizon, tense cinematic framing`,
+        category: `Cámara y óptica`,
+        tags: [`Cinematográfico`, `Encuadre`, `Dinámico`],
+        description: `Horizonte inclinado deliberadamente para generar tensión, vértigo o dinamismo.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `cam-low-angle`,
+        title: `Contrapicado heroico`,
+        command: `low-angle shot looking up, monumental composition`,
+        category: `Cámara y óptica`,
+        tags: [`Encuadre`, `Arquitectura`, `Cinematográfico`],
+        description: `Cámara situada por debajo del sujeto para engrandecer su presencia y verticalidad.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `cam-flat-lay`,
+        title: `Plano cenital 90° (Flat lay)`,
+        command: `overhead 90-degree flat lay photography, symmetrical grid`,
+        category: `Cámara y óptica`,
+        tags: [`Producto`, `Encuadre`, `Editorial`],
+        description: `Toma perpendicular desde arriba para bodegones, gastronomía y composición de objetos.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+
+      /* Efectos visuales */
+      {
+        id: `fx-halation`,
+        title: `Halación analógica`,
+        command: `subtle red-orange halation glow around highlights`,
+        category: `Efectos visuales`,
+        tags: [`Analógico`, `Cinematográfico`, `Luz`],
+        description: `Halo cálido alrededor de fuentes brillantes típico de emulsiones sin capa antihalación.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `fx-double-exp`,
+        title: `Doble exposición`,
+        command: `artistic double exposure blend, silhouette merged with forest`,
+        category: `Efectos visuales`,
+        tags: [`Creativo`, `Analógico`, `Retrato`],
+        description: `Superposición de dos tomas donde siluetas y texturas naturales se funden en un cuadro.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `fx-anamorphic-flare`,
+        title: `Destello anamórfico`,
+        command: `horizontal blue anamorphic lens flare, cinema glass`,
+        category: `Efectos visuales`,
+        tags: [`Cinematográfico`, `Luz`, `Óptica`],
+        description: `Rayo horizontal azulado producido por lentes anamórficas frente a focos intensos.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `fx-chromatic`,
+        title: `Aberración cromática sutil`,
+        command: `subtle chromatic aberration at frame edges, vintage optics`,
+        category: `Efectos visuales`,
+        tags: [`Óptica`, `Vintage`, `Textura`],
+        description: `Ligero desfase RGB en bordes de alto contraste que aporta realismo de lente antigua.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `fx-light-leaks`,
+        title: `Fugas de luz (Light leaks)`,
+        command: `warm analog light leaks along film border`,
+        category: `Efectos visuales`,
+        tags: [`Analógico`, `Vintage`, `Color`],
+        description: `Velos ámbar y carmesí en los márgenes que simulan entrada accidental de luz en cámara.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `fx-prism`,
+        title: `Refracción con prisma`,
+        command: `glass prism light refraction, soft rainbow spectral flare`,
+        category: `Efectos visuales`,
+        tags: [`Creativo`, `Color`, `Retrato`],
+        description: `Descomposición espectral y reflejos translúcidos interponiendo un prisma ante el objetivo.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `fx-aerochrome`,
+        title: `Infrarrojo Kodak Aerochrome`,
+        command: `Kodak Aerochrome infrared color film, crimson foliage`,
+        category: `Efectos visuales`,
+        tags: [`Analógico`, `Color`, `Paisaje`],
+        description: `Emulsión infrarroja en falso color que vira la vegetación verde a tonos carmesí y magenta.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `fx-bokeh-orbs`,
+        title: `Esferas de bokeh`,
+        command: `creamy circular bokeh light orbs in background`,
+        category: `Efectos visuales`,
+        tags: [`Bokeh`, `Nocturno`, `Retrato`],
+        description: `Discos luminosos suaves creados por luces puntuales desenfocadas a gran apertura.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+
+      /* Edición y revelado */
+      {
+        id: `ed-teal-orange`,
+        title: `Etalonaje Teal & Orange`,
+        command: `cinematic teal and orange color grading, balanced skin tones`,
+        category: `Edición y revelado`,
+        tags: [`Color`, `Cinematográfico`, `Revelado`],
+        description: `Contraste cromático complementario entre sombras azul verdoso y luces o pieles cálidas.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ed-matte-blacks`,
+        title: `Curva mate (negros lavados)`,
+        command: `lifted matte blacks tone curve, soft editorial contrast`,
+        category: `Edición y revelado`,
+        tags: [`Revelado`, `Vintage`, `Editorial`],
+        description: `Elevación del punto negro en curvas para obtener sombras gris pizarra con aire nostálgico.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ed-bleach-bypass`,
+        title: `Proceso Bleach Bypass`,
+        command: `bleach bypass silver retention look, desaturated high contrast`,
+        category: `Edición y revelado`,
+        tags: [`Cinematográfico`, `Color`, `Alto contraste`],
+        description: `Retención de plata con baja saturación, contraste metálico y densidad dramática en sombras.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ed-dodge-burn`,
+        title: `Esculpido Dodge & Burn`,
+        command: `localized dodge and burn micro-contrast sculpting`,
+        category: `Edición y revelado`,
+        tags: [`Revelado`, `Retrato`, `Estudio`],
+        description: `Aclarado y oscurecimiento selectivo para dar tridimensionalidad a rostro, ropa o paisaje.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ed-split-toning`,
+        title: `División de tonos (Split toning)`,
+        command: `split toning warm amber highlights and cool slate shadows`,
+        category: `Edición y revelado`,
+        tags: [`Color`, `Revelado`, `Atmósfera`],
+        description: `Asignación independiente de matiz a altas luces y sombras para unificar la paleta.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ed-cross-process`,
+        title: `Proceso cruzado E-6 / C-41`,
+        command: `cross-processed E-6 film look, shifted cyan-green shadows`,
+        category: `Edición y revelado`,
+        tags: [`Analógico`, `Color`, `Editorial`],
+        description: `Desviación cromática experimental y contraste elevado al revelar diapositiva en químicos C-41.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ed-film-grain`,
+        title: `Grano fino 35mm`,
+        command: `fine organic 35mm film grain texture, natural sharpness`,
+        category: `Edición y revelado`,
+        tags: [`Analógico`, `Textura`, `Revelado`],
+        description: `Textura sutil que evita el aspecto plástico digital y cohesiona transiciones de color.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `ed-vignette`,
+        title: `Viñeteo óptico sutil`,
+        command: `natural optical edge vignette, centered visual focus`,
+        category: `Edición y revelado`,
+        tags: [`Revelado`, `Encuadre`, `Sutil`],
+        description: `Oscurecimiento gradual de esquinas para dirigir la mirada hacia el sujeto principal.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+
+      /* Parámetros */
+      {
+        id: `par-ar-16-9`,
+        title: `Relación panorámica 16:9`,
+        command: `--ar 16:9`,
+        category: `Parámetros`,
+        tags: [`Cinematográfico`, `Formato`, `Paisaje`],
+        description: `Formato apaisado estándar para escenas cinematográficas, paisajes y fondos panorámicos.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `par-ar-4-5`,
+        title: `Relación editorial 4:5`,
+        command: `--ar 4:5`,
+        category: `Parámetros`,
+        tags: [`Retrato`, `Formato`, `Editorial`],
+        description: `Proporción vertical compacta optimizada para retratos de revista y publicaciones verticales.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `par-ar-21-9`,
+        title: `Ultra panorámico 21:9`,
+        command: `--ar 21:9`,
+        category: `Parámetros`,
+        tags: [`Cinematográfico`, `Formato`, `Narrativo`],
+        description: `Encuadre anamórfico ancho ideal para planos generales de cine y vistas urbanas.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `par-style-raw`,
+        title: `Modo fotográfico crudo (--style raw)`,
+        command: `--style raw`,
+        category: `Parámetros`,
+        tags: [`Realismo`, `Parámetro`, `Fotográfico`],
+        description: `Reduce el embellecimiento automático para respetar con mayor fidelidad la iluminación y óptica pedidas.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `par-stylize-200`,
+        title: `Estilización equilibrada (--s 200)`,
+        command: `--s 200`,
+        category: `Parámetros`,
+        tags: [`Parámetro`, `Composición`],
+        description: `Aumenta moderadamente la libertad artística y composición manteniendo coherencia con el prompt.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      },
+      {
+        id: `par-no-artifacts`,
+        title: `Exclusión limpia (--no)`,
+        command: `--no watermark, text, border, frame`,
+        category: `Parámetros`,
+        tags: [`Parámetro`, `Limpieza`],
+        description: `Indica al generador evitar marcas de agua, textos superpuestos o marcos artificiales.`,
+        sourceType: `standard`,
+        sourceLabel: `Referencia estándar`
+      }
+    ];
+
+    const APP_STATE = {
+      search: ``,
+      category: `Todas`,
+      origin: `all`,
+      sort: `category`,
+      favOnly: false,
+      quickTag: ``,
+      viewMode: `cards`,
+      separator: `, `,
+      favorites: [],
+      builderIds: [],
+      customCommands: [],
+      copyCounts: {},
+      importerOpen: false
+    };
+
+    let toastTimer = null;
+
+    function getAllCommands() {
+      return STANDARD_COMMANDS.concat(APP_STATE.customCommands || []);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function iconCopySvg() {
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+    }
+
+    function iconCheckSvg() {
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+    }
+
+    function iconStarSvg(filled) {
+      const fillAttr = filled ? `currentColor` : `none`;
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="${fillAttr}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+    }
+
+    function iconPlusSvg(added) {
+      if (added) {
+        return iconCheckSvg();
+      }
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`;
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            favorites: APP_STATE.favorites,
+            builderIds: APP_STATE.builderIds,
+            customCommands: APP_STATE.customCommands,
+            copyCounts: APP_STATE.copyCounts,
+            viewMode: APP_STATE.viewMode,
+            separator: APP_STATE.separator
+          });
+        } catch (err) {
+          /* Ignore transient storage error */
+        }
+      }
+    }
+
+    async function loadPersistedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (Array.isArray(saved.favorites)) APP_STATE.favorites = saved.favorites;
+            if (Array.isArray(saved.builderIds)) APP_STATE.builderIds = saved.builderIds;
+            if (Array.isArray(saved.customCommands)) APP_STATE.customCommands = saved.customCommands;
+            if (saved.copyCounts && typeof saved.copyCounts === `object`) APP_STATE.copyCounts = saved.copyCounts;
+            if (saved.viewMode === `cards` || saved.viewMode === `table`) APP_STATE.viewMode = saved.viewMode;
+            if (typeof saved.separator === `string`) APP_STATE.separator = saved.separator;
+          }
+        } catch (err) {
+          /* Start with defaults if unavailable */
+        }
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById(`copy-toast`);
+      const textEl = document.getElementById(`copy-toast-text`);
+      if (!toast || !textEl) return;
+      textEl.textContent = message;
+      toast.classList.add(`is-visible`);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove(`is-visible`);
+      }, 2200);
+    }
+
+    async function copyTextSafe(text) {
+      if (!text) return false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {
+        /* Fallback below */
+      }
+      try {
+        const ta = document.createElement(`textarea`);
+        ta.value = text;
+        ta.setAttribute(`readonly`, ``);
+        ta.style.position = `fixed`;
+        ta.style.opacity = `0`;
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand(`copy`);
+        document.body.removeChild(ta);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function getFilteredCommands() {
+      const all = getAllCommands();
+      const q = APP_STATE.search.trim().toLowerCase();
+
+      const filtered = all.filter(function (item) {
+        if (APP_STATE.category !== `Todas` && item.category !== APP_STATE.category) return false;
+        if (APP_STATE.origin === `standard` && item.sourceType !== `standard`) return false;
+        if (APP_STATE.origin === `imported` && item.sourceType !== `imported`) return false;
+        if (APP_STATE.favOnly && APP_STATE.favorites.indexOf(item.id) === -1) return false;
+        if (APP_STATE.quickTag) {
+          const hasTag = (item.tags || []).some(function (t) {
+            return t.toLowerCase() === APP_STATE.quickTag.toLowerCase();
+          });
+          if (!hasTag) return false;
+        }
+        if (q) {
+          const haystack = [
+            item.title,
+            item.command,
+            item.category,
+            item.description,
+            item.sourceLabel,
+            (item.tags || []).join(` `)
+          ].join(` `).toLowerCase();
+          if (haystack.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      filtered.sort(function (a, b) {
+        if (APP_STATE.sort === `alpha`) {
+          return a.title.localeCompare(b.title, `es`);
+        }
+        if (APP_STATE.sort === `cmd`) {
+          return a.command.localeCompare(b.command, `es`);
+        }
+        if (APP_STATE.sort === `copies`) {
+          const ca = APP_STATE.copyCounts[a.id] || 0;
+          const cb = APP_STATE.copyCounts[b.id] || 0;
+          if (cb !== ca) return cb - ca;
+          return a.title.localeCompare(b.title, `es`);
+        }
+        const idxA = CATEGORIES.indexOf(a.category);
+        const idxB = CATEGORIES.indexOf(b.category);
+        if (idxA !== idxB) return idxA - idxB;
+        return a.title.localeCompare(b.title, `es`);
+      });
+
+      return filtered;
+    }
+
+    function renderCategoryBar() {
+      const bar = document.getElementById(`category-bar`);
+      if (!bar) return;
+      const all = getAllCommands();
+      const counts = { Todas: all.length };
+      CATEGORIES.forEach(function (cat) { counts[cat] = 0; });
+      all.forEach(function (item) {
+        counts[item.category] = (counts[item.category] || 0) + 1;
+      });
+
+      const list = [`Todas`].concat(CATEGORIES);
+      bar.innerHTML = list.map(function (cat) {
+        const activeClass = APP_STATE.category === cat ? ` is-active` : ``;
+        const safeCat = escapeHtml(cat);
+        return `<button type="button" class="cat-chip${activeClass}" onclick="selectCategory('${safeCat}')"><span>${safeCat}</span><span class="cat-count">${counts[cat] || 0}</span></button>`;
+      }).join(``);
+    }
+
+    function renderKpis(filteredCount) {
+      const all = getAllCommands();
+      const totalEl = document.getElementById(`kpi-total`);
+      const totalMeta = document.getElementById(`kpi-total-meta`);
+      const visEl = document.getElementById(`kpi-visible`);
+      const filterMeta = document.getElementById(`kpi-filter-meta`);
+      const builderEl = document.getElementById(`kpi-builder`);
+      const favsEl = document.getElementById(`kpi-favs`);
+      const copiesMeta = document.getElementById(`kpi-copies-meta`);
+
+      if (totalEl) totalEl.textContent = String(all.length);
+      if (totalMeta) {
+        const customCount = (APP_STATE.customCommands || []).length;
+        totalMeta.textContent = customCount > 0
+          ? `${STANDARD_COMMANDS.length} estándar + ${customCount} importados`
+          : `6 categorías · biblioteca estándar`;
+      }
+      if (visEl) visEl.textContent = String(filteredCount);
+      if (filterMeta) {
+        const activeParts = [];
+        if (APP_STATE.category !== `Todas`) activeParts.push(APP_STATE.category);
+        if (APP_STATE.favOnly) activeParts.push(`Favoritos`);
+        if (APP_STATE.quickTag) activeParts.push(APP_STATE.quickTag);
+        if (APP_STATE.search.trim()) activeParts.push(`“${APP_STATE.search.trim()}”`);
+        filterMeta.textContent = activeParts.length > 0 ? activeParts.join(` · `) : `Sin filtros activos`;
+      }
+      if (builderEl) builderEl.textContent = String(APP_STATE.builderIds.length);
+      if (favsEl) favsEl.textContent = String(APP_STATE.favorites.length);
+      if (copiesMeta) {
+        const totalCopies = Object.keys(APP_STATE.copyCounts).reduce(function (acc, key) {
+          return acc + (APP_STATE.copyCounts[key] || 0);
+        }, 0);
+        copiesMeta.textContent = `${totalCopies} copias registradas`;
+      }
+    }
+
+    function renderCatalog() {
+      const container = document.getElementById(`catalog-container`);
+      const headingEl = document.getElementById(`results-heading`);
+      const countEl = document.getElementById(`results-count-label`);
+      if (!container) return;
+
+      const items = getFilteredCommands();
+      renderKpis(items.length);
+
+      if (headingEl) {
+        headingEl.textContent = APP_STATE.category === `Todas` ? `Todos los comandos` : APP_STATE.category;
+      }
+      if (countEl) {
+        countEl.textContent = items.length === 1 ? `1 comando` : `${items.length} comandos`;
+      }
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>No hay comandos que coincidan con tu búsqueda</h3>
+            <p>Ajusta el término buscado, desactiva algún filtro rápido o importa nuevos comandos desde tus imágenes fuente.</p>
+            <button type="button" class="btn btn-primary" onclick="resetAllFilters()">Restablecer filtros</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (APP_STATE.viewMode === `table`) {
+        const rowsHtml = items.map(function (item) {
+          const isFav = APP_STATE.favorites.indexOf(item.id) !== -1;
+          const isAdded = APP_STATE.builderIds.indexOf(item.id) !== -1;
+          const safeId = escapeHtml(item.id);
+          return `
+            <tr>
+              <td>
+                <div style="font-weight:600; color:var(--on-surface);">${escapeHtml(item.title)}</div>
+                <div style="font-size:0.75rem; color:var(--on-surface-variant);">${escapeHtml(item.category)}</div>
+              </td>
+              <td class="table-mono">${escapeHtml(item.command)}</td>
+              <td style="color:var(--on-surface-variant); max-width:34ch;">${escapeHtml(item.description)}</td>
+              <td style="white-space:nowrap;">
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button type="button" class="btn btn-sm" id="copy-btn-${safeId}" onclick="copyCommand('${safeId}', this)">
+                    ${iconCopySvg()} <span>Copiar</span>
+                  </button>
+                  <button type="button" class="icon-btn${isAdded ? ` is-added` : ``}" onclick="toggleBuilderItem('${safeId}')" title="${isAdded ? `Quitar de bandeja` : `Añadir a bandeja`}" aria-label="${isAdded ? `Quitar de bandeja` : `Añadir a bandeja`}">
+                    ${iconPlusSvg(isAdded)}
+                  </button>
+                  <button type="button" class="icon-btn${isFav ? ` is-fav` : ``}" onclick="toggleFavorite('${safeId}')" title="${isFav ? `Quitar favorito` : `Guardar favorito`}" aria-label="${isFav ? `Quitar favorito` : `Guardar favorito`}">
+                    ${iconStarSvg(isFav)}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join(``);
+
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table class="cmd-table">
+              <thead>
+                <tr>
+                  <th>Estilo / Elemento</th>
+                  <th>Comando copiable</th>
+                  <th>Efecto visual</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      const cardsHtml = items.map(function (item) {
+        const isFav = APP_STATE.favorites.indexOf(item.id) !== -1;
+        const isAdded = APP_STATE.builderIds.indexOf(item.id) !== -1;
+        const isUser = item.sourceType === `imported`;
+        const safeId = escapeHtml(item.id);
+        const tagsHtml = (item.tags || []).map(function (tag) {
+          return `<span class="tag-pill">${escapeHtml(tag)}</span>`;
+        }).join(``);
+
+        return `
+          <div class="card-wrapper">
+            <article class="cmd-card">
+              <div class="cmd-card-top">
+                <div class="cmd-meta-row">
+                  <span class="cmd-category-badge">${escapeHtml(item.category)}</span>
+                  <span class="cmd-source-chip${isUser ? ` is-user` : ``}">${escapeHtml(item.sourceLabel)}</span>
+                </div>
+                <h3 class="cmd-title">${escapeHtml(item.title)}</h3>
+                <div class="cmd-code-well">${escapeHtml(item.command)}</div>
+                <p class="cmd-desc">${escapeHtml(item.description)}</p>
+                ${tagsHtml ? `<div class="cmd-tags">${tagsHtml}</div>` : ``}
+              </div>
+              <div class="cmd-card-actions">
+                <div class="cmd-action-left">
+                  <button type="button" class="btn btn-sm" id="copy-btn-${safeId}" onclick="copyCommand('${safeId}', this)">
+                    ${iconCopySvg()} <span>Copiar</span>
+                  </button>
+                  <button type="button" class="btn btn-sm${isAdded ? ` btn-copied` : ``}" onclick="toggleBuilderItem('${safeId}')">
+                    ${isAdded ? `En bandeja ✓` : `+ Mezclar`}
+                  </button>
+                </div>
+                <button type="button" class="icon-btn${isFav ? ` is-fav` : ``}" onclick="toggleFavorite('${safeId}')" title="${isFav ? `Quitar de favoritos` : `Marcar favorito`}" aria-label="${isFav ? `Quitar de favoritos` : `Marcar favorito`}">
+                  ${iconStarSvg(isFav)}
+                </button>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join(``);
+
+      container.innerHTML = `<div class="card-grid">${cardsHtml}</div>`;
+    }
+
+    function renderBuilder() {
+      const chipsEl = document.getElementById(`builder-chips`);
+      const previewEl = document.getElementById(`builder-preview`);
+      const sepSelect = document.getElementById(`separator-select`);
+      if (!chipsEl || !previewEl) return;
+      if (sepSelect) sepSelect.value = APP_STATE.separator;
+
+      const allMap = {};
+      getAllCommands().forEach(function (c) { allMap[c.id] = c; });
+
+      const validItems = [];
+      APP_STATE.builderIds.forEach(function (id) {
+        if (allMap[id]) validItems.push(allMap[id]);
+      });
+
+      if (validItems.length === 0) {
+        chipsEl.innerHTML = `<span style="font-size:0.8125rem; color:var(--on-surface-variant);">Ningún comando en bandeja todavía.</span>`;
+        previewEl.classList.add(`is-empty`);
+        previewEl.textContent = `Pulsa “+ Mezclar” en cualquier comando del catálogo para encadenar estilos, óptica e iluminación.`;
+        return;
+      }
+
+      chipsEl.innerHTML = validItems.map(function (item) {
+        const safeId = escapeHtml(item.id);
+        return `
+          <span class="builder-chip">
+            <span>${escapeHtml(item.title)}</span>
+            <button type="button" class="builder-chip-remove" onclick="toggleBuilderItem('${safeId}')" aria-label="Quitar ${escapeHtml(item.title)}">×</button>
+          </span>
+        `;
+      }).join(``);
+
+      previewEl.classList.remove(`is-empty`);
+      previewEl.textContent = validItems.map(function (i) { return i.command; }).join(APP_STATE.separator);
+    }
+
+    function updateQuickControlsUi() {
+      const favBtn = document.getElementById(`fav-filter-btn`);
+      if (favBtn) {
+        favBtn.classList.toggle(`is-active`, APP_STATE.favOnly);
+        favBtn.setAttribute(`aria-pressed`, String(APP_STATE.favOnly));
+      }
+
+      const tagButtons = [
+        { id: `tag-analog-btn`, tag: `Analógico` },
+        { id: `tag-portrait-btn`, tag: `Retrato` },
+        { id: `tag-cinema-btn`, tag: `Cinematográfico` },
+        { id: `tag-color-btn`, tag: `Color` }
+      ];
+      tagButtons.forEach(function (entry) {
+        const el = document.getElementById(entry.id);
+        if (!el) return;
+        const active = APP_STATE.quickTag === entry.tag;
+        el.classList.toggle(`is-active`, active);
+        el.setAttribute(`aria-pressed`, String(active));
+      });
+
+      const cardsBtn = document.getElementById(`view-cards-btn`);
+      const tableBtn = document.getElementById(`view-table-btn`);
+      if (cardsBtn) cardsBtn.classList.toggle(`is-active`, APP_STATE.viewMode === `cards`);
+      if (tableBtn) tableBtn.classList.toggle(`is-active`, APP_STATE.viewMode === `table`);
+    }
+
+    function selectCategory(category) {
+      APP_STATE.category = category;
+      renderCategoryBar();
+      renderCatalog();
+    }
+
+    function handleSearchInput(value) {
+      APP_STATE.search = value;
+      renderCatalog();
+    }
+
+    function handleOriginChange(value) {
+      APP_STATE.origin = value;
+      renderCatalog();
+    }
+
+    function handleSortChange(value) {
+      APP_STATE.sort = value;
+      renderCatalog();
+    }
+
+    function toggleFavOnly() {
+      APP_STATE.favOnly = !APP_STATE.favOnly;
+      updateQuickControlsUi();
+      renderCatalog();
+    }
+
+    function toggleQuickTag(tag) {
+      APP_STATE.quickTag = APP_STATE.quickTag === tag ? `` : tag;
+      updateQuickControlsUi();
+      renderCatalog();
+    }
+
+    function setViewMode(mode) {
+      APP_STATE.viewMode = mode;
+      updateQuickControlsUi();
+      renderCatalog();
+      persistState();
+    }
+
+    function resetAllFilters() {
+      APP_STATE.search = ``;
+      APP_STATE.category = `Todas`;
+      APP_STATE.origin = `all`;
+      APP_STATE.sort = `category`;
+      APP_STATE.favOnly = false;
+      APP_STATE.quickTag = ``;
+
+      const searchEl = document.getElementById(`search-input`);
+      const originEl = document.getElementById(`origin-select`);
+      const sortEl = document.getElementById(`sort-select`);
+      if (searchEl) searchEl.value = ``;
+      if (originEl) originEl.value = `all`;
+      if (sortEl) sortEl.value = `category`;
+
+      renderCategoryBar();
+      updateQuickControlsUi();
+      renderCatalog();
+    }
+
+    async function copyCommand(id, btnEl) {
+      const item = getAllCommands().find(function (c) { return c.id === id; });
+      if (!item) return;
+
+      const ok = await copyTextSafe(item.command);
+      if (ok) {
+        APP_STATE.copyCounts[id] = (APP_STATE.copyCounts[id] || 0) + 1;
+        if (btnEl) {
+          btnEl.classList.add(`btn-copied`);
+          btnEl.innerHTML = `${iconCheckSvg()} <span>Copiado</span>`;
+          setTimeout(function () {
+            btnEl.classList.remove(`btn-copied`);
+            btnEl.innerHTML = `${iconCopySvg()} <span>Copiar</span>`;
+          }, 1400);
+        }
+        showToast(`Copiado: ${item.command}`);
+        renderKpis(getFilteredCommands().length);
+        persistState();
+      } else {
+        showToast(`No se pudo acceder al portapapeles; selecciona el texto manualmente.`);
+      }
+    }
+
+    function toggleFavorite(id) {
+      const idx = APP_STATE.favorites.indexOf(id);
+      if (idx === -1) {
+        APP_STATE.favorites.push(id);
+      } else {
+        APP_STATE.favorites.splice(idx, 1);
+      }
+      renderCatalog();
+      persistState();
+    }
+
+    function toggleBuilderItem(id) {
+      const idx = APP_STATE.builderIds.indexOf(id);
+      if (idx === -1) {
+        APP_STATE.builderIds.push(id);
+      } else {
+        APP_STATE.builderIds.splice(idx, 1);
+      }
+      renderBuilder();
+      renderCatalog();
+      persistState();
+    }
+
+    function handleSeparatorChange(val) {
+      APP_STATE.separator = val;
+      renderBuilder();
+      persistState();
+    }
+
+    function clearBuilder() {
+      APP_STATE.builderIds = [];
+      renderBuilder();
+      renderCatalog();
+      persistState();
+    }
+
+    async function copyBuilderPrompt(btnEl) {
+      const previewEl = document.getElementById(`builder-preview`);
+      if (!previewEl || APP_STATE.builderIds.length === 0) {
+        showToast(`Añade al menos un comando a la bandeja primero.`);
+        return;
+      }
+      const ok = await copyTextSafe(previewEl.textContent);
+      if (ok && btnEl) {
+        const prevText = btnEl.textContent;
+        btnEl.classList.add(`btn-copied`);
+        btnEl.textContent = `Combinación copiada ✓`;
+        setTimeout(function () {
+          btnEl.classList.remove(`btn-copied`);
+          btnEl.textContent = prevText;
+        }, 1600);
+        showToast(`Combinación completa copiada (${APP_STATE.builderIds.length} comandos)`);
+      }
+    }
+
+    async function copyAllFavorites(btnEl) {
+      if (APP_STATE.favorites.length === 0) {
+        showToast(`Marca al menos un comando como favorito.`);
+        return;
+      }
+      const allMap = {};
+      getAllCommands().forEach(function (c) { allMap[c.id] = c; });
+      const text = APP_STATE.favorites
+        .map(function (id) { return allMap[id] ? allMap[id].command : ``; })
+        .filter(Boolean)
+        .join(APP_STATE.separator);
+
+      const ok = await copyTextSafe(text);
+      if (ok && btnEl) {
+        const prevText = btnEl.textContent;
+        btnEl.classList.add(`btn-copied`);
+        btnEl.textContent = `Copiados ✓`;
+        setTimeout(function () {
+          btnEl.classList.remove(`btn-copied`);
+          btnEl.textContent = prevText;
+        }, 1500);
+        showToast(`${APP_STATE.favorites.length} favoritos copiados`);
+      }
+    }
+
+    function toggleImporterPanel() {
+      const panel = document.getElementById(`importer-panel`);
+      if (!panel) return;
+      APP_STATE.importerOpen = !APP_STATE.importerOpen;
+      panel.classList.toggle(`is-hidden`, !APP_STATE.importerOpen);
+    }
+
+    function openImporterForSource() {
+      const panel = document.getElementById(`importer-panel`);
+      const ta = document.getElementById(`import-lines`);
+      if (panel) {
+        APP_STATE.importerOpen = true;
+        panel.classList.remove(`is-hidden`);
+      }
+      if (ta) ta.focus();
+    }
+
+    function setImportFeedback(msg, isError) {
+      const fb = document.getElementById(`import-feedback`);
+      if (!fb) return;
+      fb.textContent = msg;
+      fb.classList.add(`is-visible`);
+      fb.classList.toggle(`is-err`, Boolean(isError));
+      fb.classList.toggle(`is-ok`, !isError);
+    }
+
+    function importCustomCommands() {
+      const ta = document.getElementById(`import-lines`);
+      const sourceSel = document.getElementById(`import-source-select`);
+      const catSel = document.getElementById(`import-default-cat`);
+      if (!ta || !sourceSel || !catSel) return;
+
+      const rawLines = ta.value.split(`\n`).map(function (l) { return l.trim(); }).filter(Boolean);
+      if (rawLines.length === 0) {
+        setImportFeedback(`Pega al menos una línea con un comando antes de importar.`, true);
+        return;
+      }
+
+      const sourceLabel = sourceSel.value;
+      const defaultCat = catSel.value;
+      let added = 0;
+
+      rawLines.forEach(function (line, idx) {
+        const parts = line.split(`|`).map(function (p) { return p.trim(); });
+        const cmdText = parts[0];
+        if (!cmdText) return;
+        const chosenCat = CATEGORIES.indexOf(parts[1]) !== -1 ? parts[1] : defaultCat;
+        const descText = parts[2] || `Comando importado desde ${sourceLabel}.`;
+
+        APP_STATE.customCommands.unshift({
+          id: `usr-${Date.now()}-${idx}-${Math.floor(Math.random() * 1000)}`,
+          title: cmdText.length > 42 ? `${cmdText.slice(0, 39)}…` : cmdText,
+          command: cmdText,
+          category: chosenCat,
+          tags: [`Importado`],
+          description: descText,
+          sourceType: `imported`,
+          sourceLabel: sourceLabel
+        });
+        added += 1;
+      });
+
+      ta.value = ``;
+      setImportFeedback(`Se añadieron ${added} comando(s) al catálogo con origen “${sourceLabel}”.`, false);
+      renderCategoryBar();
+      renderCatalog();
+      persistState();
+    }
+
+    function clearImportedCommands(btn) {
+      if ((APP_STATE.customCommands || []).length === 0) {
+        setImportFeedback(`No hay comandos importados para borrar.`, true);
+        return;
+      }
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar borrado`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Borrar importados`;
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Borrar importados`;
+      }
+      APP_STATE.customCommands = [];
+      setImportFeedback(`Se eliminaron los comandos importados manualmente.`, false);
+      renderCategoryBar();
+      renderCatalog();
+      renderBuilder();
+      persistState();
+    }
+
+    function exportCatalogTxt() {
+      const items = getFilteredCommands();
+      const lines = [
+        `EXPLORADOR DE COMANDOS FOTOGRÁFICOS Y EDICIÓN`,
+        `Comandos incluidos: ${items.length}`,
+        `--------------------------------------------------`
+      ];
+      items.forEach(function (item) {
+        lines.push(`[${item.category}] ${item.title}: ${item.command}`);
+      });
+      const content = lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `comandos-fotograficos.txt`
+        });
+        showToast(`Descarga iniciada: comandos-fotograficos.txt`);
+        return;
+      }
+
+      copyTextSafe(content).then(function (ok) {
+        showToast(ok ? `Lista exportada copiada al portapapeles` : `Exportación preparada`);
+      });
+    }
+
+    async function initApp() {
+      await loadPersistedState();
+      renderCategoryBar();
+      updateQuickControlsUi();
+      renderBuilder();
+      renderCatalog();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

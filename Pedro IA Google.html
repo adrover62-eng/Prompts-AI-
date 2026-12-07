@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>15 herramientas IA gratis de Google · Guía</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #fdf2f8 0%, #e0f2fe 50%, #fef9c3 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      max-width: 980px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 40px;
+      box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      padding: 2rem 1.8rem 2.2rem;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 2.5rem 2.8rem;
+      }
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 0.8rem;
+    }
+
+    .title h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #4f46e5, #db2777, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .title .tag {
+      display: inline-block;
+      background: linear-gradient(135deg, #4f46e5, #9333ea);
+      color: #fef9c3;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 0.25rem 0.9rem;
+      border-radius: 40px;
+      margin-top: 0.4rem;
+      text-transform: uppercase;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .author {
+      font-size: 0.9rem;
+      background: linear-gradient(135deg, #fef3c7, #fed7aa);
+      padding: 0.4rem 1.2rem;
+      border-radius: 40px;
+      color: #7c2d12;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid #fdba74;
+      white-space: nowrap;
+      box-shadow: 0 4px 8px rgba(251, 146, 60, 0.15);
+    }
+
+    .author span {
+      font-weight: 800;
+      color: #4f46e5;
+    }
+
+    .tool-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      margin: 1.5rem 0 1.8rem;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #1e1b4b;
+      margin-bottom: 0.9rem;
+      border-left: 5px solid #f59e0b;
+      padding-left: 0.8rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .section-title .badge {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-size: 0.7rem;
+      border-radius: 20px;
+      padding: 0.2rem 0.8rem;
+      margin-left: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.4);
+    }
+
+    .grid-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .tool-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 0.85rem 1.1rem;
+      box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tool-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg, #4f46e5, #db2777);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .tool-item:hover {
+      border-color: #a78bfa;
+      background: #faf5ff;
+      box-shadow: 0 12px 24px -12px rgba(79, 70, 229, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .tool-item:hover::before {
+      opacity: 1;
+    }
+
+    .num {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      min-width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      box-shadow: 0 4px 8px rgba(79, 70, 229, 0.25);
+    }
+
+    .tool-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tool-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #0b1e33;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .tool-name a {
+      color: #0b1e33;
+      text-decoration: none;
+      transition: color 0.1s;
+    }
+
+    .tool-name a:hover {
+      color: #db2777;
+      text-decoration: underline;
+    }
+
+    .tool-name .url {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 0.2rem 0.7rem;
+      border-radius: 40px;
+      letter-spacing: -0.01em;
+      word-break: break-all;
+      text-decoration: none;
+      border: 1px solid #c7d2fe;
+      transition: all 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .tool-name .url:hover {
+      background: #4f46e5;
+      color: #fff;
+      border-color: #4f46e5;
+      text-decoration: none;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.4);
+    }
+
+    .tool-desc {
+      font-size: 0.85rem;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.2rem;
+      gap: 1rem;
+    }
+
+    .copy-btn {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed, #db2777);
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.85rem 2rem;
+      border-radius: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 12px 24px -8px rgba(79, 70, 229, 0.5);
+      letter-spacing: 0.3px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      flex: 1 0 auto;
+      max-width: 280px;
+    }
+
+    .copy-btn:hover {
+      background: linear-gradient(135deg, #4338ca, #6d28d9, #be185d);
+      transform: scale(1.02);
+      box-shadow: 0 16px 28px -10px #4f46e5;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.98);
+      box-shadow: 0 6px 12px -6px #4f46e5;
+    }
+
+    .copy-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .copy-feedback {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #166534;
+      background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+      padding: 0.55rem 1.2rem;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0;
+      transform: translateX(10px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      white-space: nowrap;
+      border: 1px solid #86efac;
+      box-shadow: 0 4px 10px rgba(22, 101, 52, 0.15);
+    }
+
+    .copy-feedback.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .copy-feedback svg {
+      width: 18px;
+      height: 18px;
+      stroke: #166534;
+      stroke-width: 2.5;
+    }
+
+    .signature {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 500;
+      text-align: right;
+      border-top: 2px dashed #cbd5e1;
+      padding-top: 1rem;
+      margin-top: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .signature .handle {
+      font-weight: 800;
+      background: linear-gradient(135deg, #4f46e5, #db2777);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 0.9rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="title">
+        <h1>15 herramientas IA gratis de Google</h1>
+        <div class="tag">🔑 Palabra clave: GOOGLE</div>
+      </div>
+      <div class="author">
+        <span>Pedro Adrover IA</span> · IA para negocios
+      </div>
+    </div>
+
+    <!-- Contenido que se copiará (solo texto) -->
+    <div id="copyContent">
+      <div class="tool-list">
+        <!-- Las 5 principales -->
+        <div>
+          <div class="section-title">
+            Las 5 principales <span class="badge">TOP</span>
+          </div>
+          <div class="grid-list">
+            <div class="tool-item">
+              <div class="num">1</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://labs.google/pomelli" target="_blank" rel="noopener noreferrer">Pomelli</a>
+                  <a href="https://labs.google/pomelli" target="_blank" rel="noopener noreferrer" class="url">labs.google/pomelli</a>
+                </div>
+                <div class="tool-desc">marketing con IA desde el link de tu web</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">2</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://stitch.withgoogle.com" target="_blank" rel="noopener noreferrer">Stitch</a>
+                  <a href="https://stitch.withgoogle.com" target="_blank" rel="noopener noreferrer" class="url">stitch.withgoogle.com</a>
+                </div>
+                <div class="tool-desc">diseña interfaces y exporta a código</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">3</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://opal.withgoogle.com" target="_blank" rel="noopener noreferrer">Opal</a>
+                  <a href="https://opal.withgoogle.com" target="_blank" rel="noopener noreferrer" class="url">opal.withgoogle.com</a>
+                </div>
+                <div class="tool-desc">automatización sin código</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">4</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://antigravity.google" target="_blank" rel="noopener noreferrer">Antigravity</a>
+                  <a href="https://antigravity.google" target="_blank" rel="noopener noreferrer" class="url">antigravity.google</a>
+                </div>
+                <div class="tool-desc">editor de código con IA</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">5</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://labs.google/mixboard" target="_blank" rel="noopener noreferrer">Mixboard</a>
+                  <a href="https://labs.google/mixboard" target="_blank" rel="noopener noreferrer" class="url">labs.google/mixboard</a>
+                </div>
+                <div class="tool-desc">mood boards con imágenes generadas</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Las otras 10 -->
+        <div>
+          <div class="section-title">
+            Las otras 10 <span class="badge">+10</span>
+          </div>
+          <div class="grid-list">
+            <div class="tool-item">
+              <div class="num">6</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://notebooklm.google.com" target="_blank" rel="noopener noreferrer">NotebookLM</a>
+                  <a href="https://notebooklm.google.com" target="_blank" rel="noopener noreferrer" class="url">notebooklm.google.com</a>
+                </div>
+                <div class="tool-desc">preguntas sobre tus propios documentos</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">7</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer">Flow</a>
+                  <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer" class="url">labs.google/fx/tools/flow</a>
+                </div>
+                <div class="tool-desc">genera y anima video con Veo</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">8</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://labs.google/fx/tools/image-fx" target="_blank" rel="noopener noreferrer">ImageFX</a>
+                  <a href="https://labs.google/fx/tools/image-fx" target="_blank" rel="noopener noreferrer" class="url">labs.google/fx/tools/image-fx</a>
+                </div>
+                <div class="tool-desc">generador de imágenes Imagen</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">9</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://labs.google/fx/tools/music-fx" target="_blank" rel="noopener noreferrer">MusicFX</a>
+                  <a href="https://labs.google/fx/tools/music-fx" target="_blank" rel="noopener noreferrer" class="url">labs.google/fx/tools/music-fx</a>
+                </div>
+                <div class="tool-desc">generador de música con IA</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">10</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://labs.google/tools/text-fx" target="_blank" rel="noopener noreferrer">TextFX</a>
+                  <a href="https://labs.google/tools/text-fx" target="_blank" rel="noopener noreferrer" class="url">labs.google/tools/text-fx</a>
+                </div>
+                <div class="tool-desc">herramienta de escritura creativa</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">11</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://jules.google" target="_blank" rel="noopener noreferrer">Jules</a>
+                  <a href="https://jules.google" target="_blank" rel="noopener noreferrer" class="url">jules.google</a>
+                </div>
+                <div class="tool-desc">agente autónomo que programa por ti</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">12</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer">Google AI Studio</a>
+                  <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer" class="url">aistudio.google.com</a>
+                </div>
+                <div class="tool-desc">playground gratuito de Gemini</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">13</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://labs.google/portraits" target="_blank" rel="noopener noreferrer">Portraits</a>
+                  <a href="https://labs.google/portraits" target="_blank" rel="noopener noreferrer" class="url">labs.google/portraits</a>
+                </div>
+                <div class="tool-desc">conversa con IA de expertos reales</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">14</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://workspace.google.com/products/vids" target="_blank" rel="noopener noreferrer">Google Vids</a>
+                  <a href="https://workspace.google.com/products/vids" target="_blank" rel="noopener noreferrer" class="url">workspace.google.com/products/vids</a>
+                </div>
+                <div class="tool-desc">video con IA, gratis para cuentas personales</div>
+              </div>
+            </div>
+            <div class="tool-item">
+              <div class="num">15</div>
+              <div class="tool-content">
+                <div class="tool-name">
+                  <a href="https://firebase.studio" target="_blank" rel="noopener noreferrer">Firebase Studio</a>
+                  <a href="https://firebase.studio" target="_blank" rel="noopener noreferrer" class="url">firebase.studio</a>
+                </div>
+                <div class="tool-desc">construye apps completas con IA en la nube</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <button class="copy-btn" id="copyButton" aria-label="Copiar lista de herramientas">
+        <svg viewBox="0 0 24 24" width="18" height="18">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        Copiar herramientas
+      </button>
+      <div class="copy-feedback" id="copyFeedback">
+        <svg viewBox="0 0 24 24" width="16" height="16">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        ¡Copiado!
+      </div>
+    </div>
+
+    <div class="signature">
+      <span>Pedro Adrover IA · IA para negocios reales</span>
+      <span class="handle">GOOGLE</span>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const copyButton = document.getElementById('copyButton');
+      const copyFeedback = document.getElementById('copyFeedback');
+      const copyContent = document.getElementById('copyContent');
+
+      // Genera texto plano con URLs completas y viñetas, listo para pegar
+      const getPlainText = () => {
+        const items = copyContent.querySelectorAll('.tool-item');
+        let lines = [];
+
+        lines.push('🔍 15 herramientas de IA gratis de Google');
+        lines.push('Pedro Adrover IA · Palabra clave: GOOGLE');
+        lines.push('');
+        lines.push('--- LAS 5 PRINCIPALES ---');
+
+        items.forEach((item, index) => {
+          if (index === 5) {
+            lines.push('');
+            lines.push('--- LAS OTRAS 10 ---');
+          }
+
+          const num = item.querySelector('.num')?.textContent?.trim() || '';
+          const nameEl = item.querySelector('.tool-name');
+          let name = '';
+          let url = '';
+
+          if (nameEl) {
+            const firstLink = nameEl.querySelector('a');
+            if (firstLink) {
+              name = firstLink.textContent.trim();
+            } else {
+              name = nameEl.textContent.trim();
+            }
+            const urlSpan = nameEl.querySelector('.url');
+            if (urlSpan) {
+              url = urlSpan.textContent.trim();
+            } else {
+              const secondLink = nameEl.querySelectorAll('a')[1];
+              if (secondLink) url = secondLink.textContent.trim();
+            }
+          }
+
+          if (!url) {
+            const links = nameEl.querySelectorAll('a');
+            if (links.length > 1) {
+              url = links[1].getAttribute('href') || '';
+              url = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+            }
+          }
+
+          const desc = item.querySelector('.tool-desc')?.textContent?.trim() || '';
+
+          lines.push(`${num}. ${name}  —  ${url}`);
+          lines.push(`   ${desc}`);
+        });
+
+        lines.push('');
+        lines.push('Pedro Adrover IA · IA para negocios reales');
+        lines.push('Palabra clave: GOOGLE');
+
+        return lines.join('\n');
+      };
+
+      copyButton.addEventListener('click', async () => {
+        const textToCopy = getPlainText();
+
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          copyFeedback.classList.add('show');
+          const originalText = copyButton.innerHTML;
+          copyButton.innerHTML = `
+            <svg viewBox="0 0 24 24" width="18" height="18">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            ¡Copiado!
+          `;
+
+          setTimeout(() => {
+            copyFeedback.classList.remove('show');
+            copyButton.innerHTML = originalText;
+          }, 2000);
+        } catch (err) {
+          alert('No se pudo copiar al portapapeles. Usa Ctrl+C manualmente.');
+          console.error('Error al copiar: ', err);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

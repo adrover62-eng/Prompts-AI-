@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo Maestro PedroIA — Pastel Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ---- Paleta pastel suave (HEX) ---- */
+    --bg:#FDF8F5;
+    --surface:#FFFFFF;
+    --surface2:#F7F1EE;
+    --border:#E8DDD8;
+    --border-strong:#D9C9C2;
+    --text:#3D3536;
+    --muted:#8A7F80;
+    --accent:#A8C0FF;      /* azul pastel */
+    --accent2:#C4A8FF;     /* lavanda pastel */
+    --green:#A8E6C4;
+    --green-text:#2E6B4A;
+    --amber:#FFDFA8;
+    --rose:#FFB8C6;
+    --on-accent:#2D2A3A;
+    --radius:16px;
+    --shadow:0 4px 18px rgba(180,150,140,.12);
+    --shadow-hover:0 10px 28px rgba(180,150,140,.22);
+
+    /* ---- Escala tipográfica 16px × 1.333 ---- */
+    --fs-h1:3.2rem;    /* 51.2px */
+    --fs-h2:2.4rem;    /* 38.4px */
+    --fs-h3:1.8rem;    /* 28.8px */
+    --fs-h4:1.35rem;   /* 21.6px */
+    --fs-h5:1.0125rem; /* 16.2px */
+    --fs-h6:1rem;      /* 16px   */
+    --fs-p:1rem;       /* 16px   */
+    --fs-caption:.75rem;/* 12px  */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+    font-size:var(--fs-p);
+    background:
+      radial-gradient(circle at 10% 0%, #F3E9FF 0%, transparent 38%),
+      radial-gradient(circle at 90% 8%, #E4F0FF 0%, transparent 40%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding:28px 20px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+
+  /* ===== HEADER ===== */
+  header{
+    background:linear-gradient(135deg,#F0E6FF 0%,#E6F0FF 60%,#FFF0F4 100%);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:34px 34px 30px;
+    margin-bottom:22px;
+    position:relative;overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  header::after{
+    content:"";position:absolute;right:-70px;top:-70px;
+    width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle,rgba(196,168,255,.45),transparent 70%);
+  }
+  header h1{
+    font-size:var(--fs-h1);
+    font-weight:800;letter-spacing:-1.4px;line-height:1.08;
+    margin-bottom:10px;position:relative;z-index:1;
+  }
+  header h1 span{
+    background:linear-gradient(90deg,#7FA0E8,#A580E0);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  header p{
+    color:#6E6462;
+    font-size:var(--fs-p);
+    max-width:680px;position:relative;z-index:1;
+  }
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;position:relative;z-index:1}
+  .stat{
+    background:rgba(255,255,255,.75);
+    border:1px solid var(--border-strong);
+    padding:7px 16px;border-radius:999px;
+    font-size:var(--fs-caption);color:var(--muted);
+    display:flex;align-items:center;gap:7px;
+    backdrop-filter:blur(6px);
+  }
+  .stat b{color:var(--text);font-weight:700}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  /* ===== TOOLBAR ===== */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+  .toolbar input{
+    flex:1;min-width:220px;padding:13px 18px;border-radius:12px;
+    border:1px solid var(--border);background:var(--surface);color:var(--text);
+    font-size:var(--fs-p);font-family:inherit;outline:none;transition:.2s;
+    box-shadow:var(--shadow);
+  }
+  .toolbar input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(168,192,255,.35)}
+  .toolbar input::placeholder{color:#B5A9A6}
+  .chip{
+    padding:9px 16px;border-radius:999px;border:1px solid var(--border-strong);
+    background:var(--surface);color:var(--muted);
+    font-size:var(--fs-caption);font-weight:600;cursor:pointer;
+    transition:.18s;white-space:nowrap;font-family:inherit;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--text);background:#F2F6FF}
+  .chip.active{
+    background:linear-gradient(135deg,#A8C0FF,#C4A8FF);
+    color:var(--on-accent);border-color:transparent;
+    box-shadow:0 4px 14px rgba(168,192,255,.4);
+  }
+
+  /* ===== SECCIONES ===== */
+  section{margin-bottom:18px;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .sec-head{
+    display:flex;align-items:center;gap:12px;cursor:pointer;
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);padding:16px 20px;user-select:none;
+    transition:.2s;box-shadow:var(--shadow);
+  }
+  .sec-head:hover{border-color:var(--accent);box-shadow:var(--shadow-hover)}
+  .sec-head .ico{
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#E4ECFF,#F0E4FF);
+    font-size:1.1rem;flex-shrink:0;
+  }
+  .sec-head h2{font-size:var(--fs-h4);font-weight:700;flex:1;letter-spacing:-.3px}
+  .sec-head .count{
+    font-size:var(--fs-caption);color:var(--muted);font-weight:600;
+    background:var(--surface2);padding:4px 11px;border-radius:999px;
+  }
+  .sec-head .arrow{color:var(--muted);transition:.25s;font-size:.8rem}
+  .sec-head.open .arrow{transform:rotate(90deg)}
+  .sec-body{display:none;padding:16px 4px 4px}
+  .sec-body.open{display:block;animation:fade .3s ease}
+
+  /* ===== TARJETAS ===== */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;
+    padding:18px;position:relative;transition:.2s;
+    display:flex;flex-direction:column;gap:9px;box-shadow:var(--shadow);
+  }
+  .card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow-hover)}
+  .card .tag{
+    font-size:var(--fs-caption);text-transform:uppercase;letter-spacing:1px;
+    font-weight:800;color:#7FA0E8;
+  }
+  .card h3{font-size:var(--fs-h6);font-weight:700;line-height:1.35;letter-spacing:-.2px;padding-right:60px}
+  .card p{font-size:.875rem;color:var(--muted);line-height:1.55}
+  .card code{
+    font-family:'Consolas','Monaco',monospace;font-size:.78rem;font-weight:600;
+    background:#EEF3FF;color:#5570C8;
+    padding:3px 8px;border-radius:7px;display:inline-block;
+  }
+  .card .cmd-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+
+  /* ===== BOTÓN COPIAR ===== */
+  .copy-btn{
+    position:absolute;top:14px;right:14px;
+    background:var(--surface2);border:1px solid var(--border-strong);
+    color:var(--muted);border-radius:9px;padding:6px 11px;
+    font-size:var(--fs-caption);font-weight:600;font-family:inherit;
+    cursor:pointer;transition:.18s;opacity:0;
+  }
+  .card:hover .copy-btn{opacity:1}
+  .copy-btn:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .copy-btn.done{background:var(--green);color:var(--green-text);border-color:var(--green)}
+
+  /* ===== SLASH ITEMS ===== */
+  .slash-grid{display:flex;flex-wrap:wrap;gap:8px}
+  .slash-item{
+    background:var(--surface2);border:1px solid var(--border-strong);
+    border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:9px;
+    cursor:pointer;transition:.18s;font-size:.8rem;
+  }
+  .slash-item:hover{
+    border-color:var(--accent);background:#EEF3FF;
+    transform:translateY(-1px);box-shadow:0 4px 12px rgba(168,192,255,.3);
+  }
+  .slash-item code{color:#5570C8;font-family:monospace;font-weight:700}
+  .slash-item span{color:var(--muted);font-size:.75rem}
+  .slash-item.copied{border-color:var(--green);background:#E6F7EE}
+
+  .empty{text-align:center;color:var(--muted);padding:40px;font-size:var(--fs-p);display:none}
+
+  /* ===== TOAST ===== */
+  #toast{
+    position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:var(--green);color:var(--green-text);
+    padding:12px 24px;border-radius:12px;
+    font-size:.875rem;font-weight:700;font-family:inherit;
+    opacity:0;transition:.3s;pointer-events:none;z-index:99;
+    box-shadow:0 8px 26px rgba(168,230,196,.55);
+  }
+  #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+  footer{
+    text-align:center;color:var(--muted);
+    font-size:var(--fs-caption);padding:32px 0 12px;
+    border-top:1px solid var(--border);margin-top:34px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media(max-width:600px){
+    body{padding:16px}
+    :root{
+      --fs-h1:2.4rem;
+      --fs-h2:1.8rem;
+      --fs-h3:1.35rem;
+      --fs-h4:1.2rem;
+    }
+    header{padding:24px 20px}
+    .grid{grid-template-columns:1fr}
+    .copy-btn{opacity:1}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Catálogo Maestro <span>PedroIA</span></h1>
+    <p>Biblioteca completa de prompts y comandos slash para edición de vídeo, fotografía, escritura, productividad, diseño y generación de imágenes con IA. Todo copiable con un clic.</p>
+    <div class="stats">
+      <div class="stat"><span class="dot" style="background:#A8C0FF"></span><b>10</b> prompts de vídeo</div>
+      <div class="stat"><span class="dot" style="background:#C4A8FF"></span><b>6</b> de fotografía</div>
+      <div class="stat"><span class="dot" style="background:#A8E6C4"></span><b>30+</b> de escritura</div>
+      <div class="stat"><span class="dot" style="background:#FFDFA8"></span><b>60+</b> comandos slash</div>
+      <div class="stat"><span class="dot" style="background:#FFB8C6"></span><b>12</b> categorías</div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="🔍 Buscar prompt, comando o categoría...">
+    <div class="chip active" data-filter="all">Todo</div>
+    <div class="chip" data-filter="video">Vídeo</div>
+    <div class="chip" data-filter="foto">Fotografía</div>
+    <div class="chip" data-filter="texto">Escritura</div>
+    <div class="chip" data-filter="diseno">Diseño</div>
+    <div class="chip" data-filter="slash">Slash</div>
+  </div>
+
+  <div id="sections"></div>
+  <div class="empty" id="empty">No se encontraron resultados para tu búsqueda.</div>
+
+  <footer>Catálogo Maestro PedroIA · Pastel Edition · Escala tipográfica 16px × 1.333 · Datos citados [n]</footer>
+</div>
+
+<div id="toast">✓ Copiado al portapapeles</div>
+
+<script>
+/* ================== DATOS ================== */
+const DATA = [
+  {
+    id:"video", icon:"🎬", title:"A. Edición y Producción de Vídeo", tag:"video",
+    items:[
+      {t:"Prompt 01 — Aspecto Cinematográfico", d:"Edita este video para que tenga un look cinematográfico. Mantén [sujeto] sin cambios. Ilumina como [estilo de luz, ej: luz lateral suave de estudio, luz natural de hora dorada]. Añade [movimiento de cámara, ej: leve push in], [tono de color, ej: paleta fría con sombras azules] y [atmósfera, ej: niebla sutil, profundidad de campo]. No cambies [lo que debe quedar igual, ej: el fondo original, el texto en pantalla].[15]"},
+      {t:"Prompt 02 — Cambia el Fondo", d:"Reemplaza el fondo con [lugar, ej: un estudio de podcast profesional con luces traseras cálidas]. Mantén [sujeto, ej: la persona en primer plano] exactamente igual. Ajusta la iluminación, las sombras y el ángulo para que se vea real. No cambies la cara, la ropa ni el movimiento.[16]"},
+      {t:"Prompt 03 — Elimina lo que no Debería Estar", d:"Elimina [objeto, ej: la botella de agua sobre el escritorio] de este video. Rellena el espacio de forma natural usando el fondo que lo rodea. Mantén [sujeto, ej: la persona hablando], la iluminación y el movimiento de cámara sin cambios.[17]"},
+      {t:"Prompt 04 — Cambia el Producto sin Regrabar", d:"Reemplaza [objeto antiguo, ej: una botella de agua azul] con [objeto nuevo, ej: una botella de agua negra mate]. Mantén el mismo ángulo de cámara e iluminación. Ajusta sombras, reflejos y movimiento para que se vea real. No cambies [sujeto, ej: la mano que sostiene la botella] ni el fondo.[18]"},
+      {t:"Prompt 05 — Cambia el Look sin Regrabar", d:"Cambia [ropa, ej: camiseta blanca] a [nuevo estilo, ej: blazer negro estructurado]. Mantén la cara, la forma del cuerpo, la pose y el movimiento sin cambios. Haz que la tela se mueva de forma natural. Ajusta la iluminación y las sombras originales.[19]"},
+      {t:"Prompt 06 — Copia Cualquier Estilo de Cine", d:"Aplica un estilo [estilo, ej: Wong Kar-wai — años 90, Hong Kong] a este video. Añade [detalles del estilo, ej: motion blur, grano de película, encuadres oblicuos], [tono de color, ej: verdes y amarillos saturados] y [textura, ej: grano de película de mm]. Mantén [sujeto, ej: los personajes en primer plano] sin cambios. No cambies [detalles importantes, ej: el diálogo, la sincronía de labios].[20]"},
+      {t:"Prompt 07 — De Celular a Comercial Premium", d:"Edita este video de producto para que sea un anuncio premium de [producto, ej: crema facial de noche]. Mantén la forma, el color, el logo y las características clave sin cambios. Añade [fondo, ej: fondo negro con partículas doradas flotantes], [iluminación, ej: luz cenital suave que resalta la textura del empaque] y [movimiento de cámara, ej: lento giro orbital alrededor del producto].[21]"},
+      {t:"Prompt 08 — Efectos Visuales sin Presupuesto", d:"Añade [efecto, ej: rayos eléctricos que salen de las manos] a este video. Mantén [sujeto, ej: la persona en el centro del encuadre] y [acción, ej: el movimiento de los brazos] sin cambios. Ajusta la iluminación y la física de la escena para que el efecto se vea real, no pegado.[22]"},
+      {t:"Prompt 09 — Bloqueo de Cara (El más importante)", d:"Mantén mi cara exactamente igual durante toda la edición. No cambies ojos, nariz, boca, tono de piel, pelo ni expresión. Solo edita el fondo y la iluminación.[23]"},
+      {t:"Prompt 10 — Nuevo Ángulo sin Regrabar", d:"Recrea esta escena desde un [nuevo ángulo, ej: ángulo picado desde arriba]. Mantén [sujeto, ej: la persona sentada en el escritorio], [acción, ej: escribiendo en el teclado] y [detalles, ej: el logo de la camisa visible] consistentes. Ajusta la iluminación, las sombras y la perspectiva del fondo para que coincidan con el nuevo ángulo.[24]"}
+    ]
+  },
+  {
+    id:"foto", icon:"📸", title:"B. Fotografía y Retoque", tag:"foto",
+    items:[
+      {t:"Retrato DSLR", d:"Transforma la foto que subí en un retrato profesional de cámara DSLR. Mantén mi rostro, estructura facial, tono de piel, peinado e identidad reconocibles y naturales. Ubícame en [ubicación] con iluminación realista, textura de piel natural, profundidad de campo reducida, separación sutil del fondo, perspectiva de lente realista, composición profesional y detalles fotográficos auténticos. Haz que parezca que un fotógrafo real tomó la foto, no una imagen generada por IA.[6]"},
+      {t:"Sesión de Fotos Cinematográfica", d:"Convierte la foto que subí en una sesión de fotos profesional y cinematográfica. Ubícame en [escena] con una iluminación dramática pero realista, sombras naturales, profundidad de campo reducida, desenfoque de fondo sutil, composición cinematográfica, textura de piel realista, ropa detallada y una gradación de color profesional. Mantén mi identidad y mis rasgos faciales consistentes. La imagen final debe parecer una fotografía real de una sesión cinematográfica de alto nivel.[25]"},
+      {t:"Foto de Lujo para Instagram", d:"Transforma la foto que subí en una fotografía de estilo de vida premium, apta para un perfil de Instagram de alto nivel. Colócame en [ubicación de lujo], vistiendo [atuendo], con iluminación sofisticada, detalles ambientales realistas, una pose natural, composición profesional, profundidad de campo reducida y textura de piel auténtica. Haz que luzca costosa y editorial sin que parezca artificial o demasiado editada.[26]"},
+      {t:"Foto de Viaje en Cualquier Parte del Mundo", d:"Convierte la foto que subí en una fotografía de viaje profesional y auténtica, tomada en [destino]. Mantén mi rostro e identidad consistentes mientras me integras de forma natural en el lugar. Adapta la iluminación, las sombras, la perspectiva, el clima, la ropa y el entorno de manera realista. Utiliza una composición profesional de fotografía de viajes, con profundidad realista, colores naturales, entorno detallado y una separación sutil del fondo.[27]"},
+      {t:"Restaurar una Foto Antigua", d:"Restaura y transforma la foto que subí en un retrato profesional moderno. Conserva mi identidad facial real y mis rasgos naturales mientras mejoras la iluminación, composición, nitidez, detalles de la piel, exposición, fondo y calidad fotográfica general. Haz que parezca que la foto original fue tomada hoy con una cámara profesional y un lente de retrato de alta calidad.[8]"},
+      {t:"Foto de Perfil para LinkedIn", d:"Transforma la foto que subí en una foto de perfil profesional, apta para LinkedIn, el sitio web de una empresa o una marca personal. Mantén mi rostro, estructura facial, tono de piel, peinado e identidad reconocibles y naturales. Utiliza una iluminación profesional limpia, textura de piel realista, expresión natural, separación sutil del fondo, detalles faciales nítidos y una composición pulida. Haz que parezca un retrato real tomado por un fotógrafo profesional con una cámara de alta gama.[9]"}
+    ]
+  },
+  {
+    id:"texto", icon:"✍️", title:"C. Escritura, Productividad y Decisión", tag:"texto",
+    items:[
+      {t:"El profesor paciente", d:"Explícame [tema] como si tuviera 12 años, con un ejemplo de la vida diaria. Después hazme 3 preguntas para ver si de verdad lo entendí, y corrígeme si me equivoco.[7]"},
+      {t:"Resume esto por mí", d:"Te voy a pegar un texto largo. Dame: las 3 ideas más importantes, qué tengo que hacer con esta información, y qué me conviene ignorar. [pega el texto][7]"},
+      {t:"Las 3 opciones", d:"Actúa como experto en [tema]. Explícame las 3 formas más comunes de [lo que quieres lograr], con las ventajas y desventajas de cada una, en lenguaje simple.[28]"},
+      {t:"Decodifica lo complicado", d:"Traduce este documento a español simple, sin palabras técnicas. Dime qué significa para mí en la práctica y si hay algo a lo que deba poner atención antes de firmar o aceptar. [pega el documento][28]"},
+      {t:"Prioriza tu día", d:"Estos son todos mis pendientes de hoy: [lista]. Ayúdame a ordenarlos: qué hacer primero, qué puede esperar, y qué puedo eliminar o pedirle a alguien más. Explícame por qué.[29]"},
+      {t:"Resume tu junta", d:"Te voy a pegar mis notas de una reunión. Dame: los acuerdos, quién quedó responsable de qué, y las fechas límite. Todo en una lista clara. [pega tus notas][29]"},
+      {t:"Prepara una conversación difícil", d:"Tengo que hablar con [persona] sobre [tema] y me da nervios. Ayúdame a preparar qué decir para ser claro y firme sin sonar agresivo. Dame 2 formas distintas de empezar.[30]"},
+      {t:"Correo en 30 segundos", d:"Escríbeme un correo para [persona] sobre [tema]. Tono: profesional pero cercano. Máximo 5 líneas. Que quede claro qué necesito y para cuándo.[30]"},
+      {t:"Convierte una idea en un plan", d:"Tengo esta idea o tarea grande: [descríbela]. Divídemela en pasos pequeños y concretos, en orden, para que sepa exactamente por dónde empezar hoy.[31]"},
+      {t:"Ordena tus gastos", d:"Gano [cantidad] al mes y estos son mis gastos: [lista]. Ayúdame a ver en qué se me va el dinero, dónde puedo recortar sin sufrir, y cuánto podría ahorrar de forma realista.[31]"},
+      {t:"Menú de la semana con presupuesto", d:"Arma un menú para [número] personas para toda la semana con máximo [presupuesto]. Comida sencilla y rica. Al final dame la lista del súper organizada por pasillo.[32]"},
+      {t:"Negocia mejor", d:"Voy a negociar [renta / sueldo / precio / deuda]. Dame los 3 argumentos más fuertes que puedo usar, qué NO debería decir, y una frase para abrir la conversación con seguridad.[32]"},
+      {t:"Las preguntas antes de gastar", d:"Estoy pensando en [comprar algo / pedir un préstamo / gastar en X]. Hazme las preguntas que un asesor honesto me haría antes de decidir, una por una, para ver si de verdad es buena idea. No decidas por mí, solo ayúdame a pensarlo bien.[33]"},
+      {t:"Rompe la página en blanco", d:"Tengo que escribir [qué] pero no sé por dónde empezar. Dame un esquema de puntos y 3 formas distintas de arrancar el primer párrafo.[33]"},
+      {t:"Mejora lo que escribiste", d:"Te pego un texto. Mejóralo para que suene más claro y natural, sin palabras rebuscadas, que se entienda a la primera. No cambies mi mensaje ni mi estilo. [pega tu texto][34]"},
+      {t:"Tu presentación o bio", d:"Escríbeme una presentación corta de mí para [dónde]. Esto es lo que hago: [descríbelo]. Que suene humano y seguro, no presumido. Dame 2 versiones.[34]"},
+      {t:"Un plan para tu meta", d:"Mi meta es [meta] y quiero lograrla en [tiempo]. Créame un plan realista por semanas, con qué hacer cada una, asumiendo que soy principiante total.[35]"},
+      {t:"Desahógate y ordena tus ideas", d:"Te voy a escribir todo lo que traigo en la cabeza, sin orden. Ayúdame a organizarlo: qué es urgente, qué es un pendiente, qué es solo una preocupación, y qué puedo soltar. [escribe todo][35]"},
+      {t:"El regalo perfecto", d:"Necesito un regalo para [persona], que le gusta [gustos], con presupuesto de [cantidad]. Dame 5 ideas concretas y dónde puedo conseguirlas.[36]"},
+      {t:"Que la IA te pregunte primero", d:"Antes de responder, hazme todas las preguntas que necesites para darme la mejor respuesta posible.[36]"},
+      {t:"Pídele que se explique", d:"¿Por qué me diste esa respuesta? ¿Qué información usaste y qué podría estar faltando?[37]"},
+      {t:"El formato que tú quieras", d:"Dame esta información como [tabla / lista de pasos / mensaje de WhatsApp / resumen de 3 líneas].[37]"},
+      {t:"Que recuerde tu situación", d:"Recuerda esto durante toda nuestra conversación: [tu situación]. Toma esto en cuenta en todo lo que me respondas de aquí en adelante.[37]"},
+      {t:"Reescritura rápida", d:"Reescribe esto para que se entienda en 5 segundos.[38]"},
+      {t:"Variaciones de estilo", d:"Dame tres versiones: una clara, una persuasiva y una más breve. Indica cuál recomiendas y por qué.[10]"},
+      {t:"Reducción de extensión", d:"Reduce este texto un 50%, quitando relleno y repeticiones.[38]"},
+      {t:"Generación de ideas", d:"Dame 10 ideas sobre [tema] que mi audiencia no haya visto.[38]"},
+      {t:"Puntos clave", d:"Dame la información clave sobre [tema] en 5 puntos claros.[38]"},
+      {t:"Persuasión con objeciones", d:"Haz este mensaje más persuasivo respondiendo a esta objeción: [objeción].[39]"},
+      {t:"Cambio de tono", d:"Reescribe este texto con tono [formal / cercano / profesional] para [destinatario].[39]"},
+      {t:"Mensaje de WhatsApp", d:"Convierte este texto en un mensaje de WhatsApp de máximo 3 frases, cercano y con una petición clara al final.[39]"},
+      {t:"Crítica de texto", d:"Critica esta versión, detecta 3 debilidades y crea una versión mejor.[40]"},
+      {t:"Análisis desde varios ángulos", d:"Analiza este texto desde tres perspectivas: claridad, capacidad de persuasión y estructura.[40]"},
+      {t:"Principiantes (Pedagogía)", d:"Explícamelo como si fuera principiante, con un ejemplo real.[41]"},
+      {t:"Explicación estructurada sobre IA", d:"Explícame qué es la inteligencia artificial como si fuera principiante: usa un ejemplo cotidiano, distingue entre IA generativa y automatización, y termina con 3 aplicaciones prácticas.[41]"}
+    ]
+  },
+  {
+    id:"diseno", icon:"🎨", title:"D. Diseño Visual y Web", tag:"diseno",
+    items:[
+      {t:"Estilo Pastel", d:"Convierte esta paleta de colores a tonos pastel suaves, manteniendo el contraste y la legibilidad. Devuelve los códigos HEX.[1]"},
+      {t:"Tipografía Grande", d:"Genera una escala tipográfica con base 16px y razón 1.333, con estilos para h1-h6, párrafo y caption. Usa fuentes sans-serif legibles.[1]"},
+      {t:"Microinteracciones", d:"Diseña microinteracciones para hover, focus y active en botones: escala 1.05, transición 200ms ease, y un destello de brillo sutil en tonos pastel.[42]"}
+    ]
+  },
+  {
+    id:"slash", icon:"⚡", title:"E. Catálogo de Comandos Slash (/)", tag:"slash",
+    items:[
+      {t:"Texto y Redacción", cmds:["/simple","/rewrite","/mejora-esto","/polish","/whatsapp"], d:"Reescritura, mejora y pulido de textos. /simple (palabras sencillas), /rewrite (mejora redacción), /mejora-esto (claridad, orden y estilo), /polish (gramática, puntuación, ritmo), /whatsapp (breve y móvil)."},
+      {t:"Análisis y Pensamiento Crítico", cmds:["/critic","/devilsadvocate","/mythvsfact","/proscons","/swot","/rootcause","/fivewhys","/decisionmatrix","/recommendations","/actionplan"], d:"Revisión crítica, argumentos en contra, separación de mitos y hechos, pros y contras, FODA, origen real, 5 porqués, matriz ponderada, recomendaciones y planes de acción."},
+      {t:"Aprendizaje y Pedagogía", cmds:["/por-donde-empiezo","/preguntas-de-principiante","/aplicalo","/examiname"], d:"Ruta ordenada de inicio, dudas comunes iniciales, teoría a caso práctico y evaluación con preguntas."},
+      {t:"Síntesis y Resumen", cmds:["/resume-este-documento","/ideas-clave","/chuleta","/apuntes-a-mano","/traduce-a-mi-mundo"], d:"Esencial en orden, conceptos principales, hoja de repaso de una página, formato cuaderno y ejemplos cotidianos y laborales."},
+      {t:"Cámara, Óptica e Iluminación", cmds:["/wide_shot","/macro","/low_angle","/high_angle","/top_down","/flat_lay","/cenital","/dutch_angle","/bokeh","/deep_focus","/telephoto","/wide_angle","/golden_hour","/chiaroscuro","/soft_box","/studio","/cinematic","/relight"], d:"Comandos de encuadre, óptica e iluminación para fotografía y vídeo."},
+      {t:"Consistencia y Restauración", cmds:["/id_lock","/style_transfer","/asset_lock","/clean_scratches","/deblur","/denoise","/inpaint","/colorize","/tone_balance","/defade","/hdreal","/enhance4k","/upscale","/vectorize"], d:"Bloqueo facial, copia de estilo y color, fijación de elementos, limpieza de arañazos, desenfoque, reducción de ruido, relleno, colorización, balance de tono, realce HD, 4K, upscale y vectorización."},
+      {t:"Redes y Contenido de Marca", cmds:["/ad","/mockup","/lifestyle","/infographic","/reelcover","/thumbnail","/quote","/beforeafter","/premium"], d:"Anuncios, mockups, lifestyle, infografías, portadas de reel, miniaturas, citas, antes/después y estilo premium."},
+      {t:"Renders y Estéticas", cmds:["/octane_render","/clay_render","/cel_shading","/low_poly","/isometric","/retro_scifi","/cyberpunk","/constructivism","/bauhaus","/editorial","/minimal","/luxury","/vintage","/polaroid","/moody","/documentary","/collage","/neon","/black_and_white"], d:"Estilos de render y estéticas artísticas para imágenes generadas por IA."}
+    ]
+  },
+  {
+    id:"categorias", icon:"🗂️", title:"Catálogo por Categorías (1 al 12)", tag:"all",
+    items:[
+      {t:"Cat. 1 — Textos y Escritura", cmds:["/simple","/rewrite","/mejora-esto","/polish","/whatsapp"], d:"Prompts: Reescritura rápida, Reducción de extensión, Puntos clave, Rompe la página en blanco, Mejora lo que escribiste, Correo en 30 segundos."},
+      {t:"Cat. 2 — Estilos de Escritura", d:"Prompts: Variaciones de estilo, Cambio de tono, Persuasión con objeciones, Tu presentación o bio."},
+      {t:"Cat. 3 — Fotografía", cmds:["/wide_shot","/macro","/low_angle","/high_angle","/top_down","/flat_lay","/cenital","/dutch_angle","/bokeh","/deep_focus","/telephoto","/wide_angle","/golden_hour","/chiaroscuro","/soft_box","/studio"], d:"Prompts: Retrato DSLR, Sesión de fotos cinematográfica, Foto de viaje en cualquier parte del mundo."},
+      {t:"Cat. 4 — Retoque y Restauración Fotográfica", cmds:["/clean_scratches","/deblur","/denoise","/inpaint","/colorize","/tone_balance","/defade","/hdreal","/enhance4k","/upscale","/vectorize"], d:"Prompts: Restaurar una foto antigua."},
+      {t:"Cat. 5 — Estilos Artísticos", cmds:["/retro_scifi","/cyberpunk","/constructivism","/bauhaus","/editorial","/minimal","/luxury","/vintage","/polaroid","/moody","/documentary","/collage","/neon","/black_and_white"], d:"Códigos y catálogo de estilos artísticos PedroIA."},
+      {t:"Cat. 6 — Diseño Gráfico", d:"Prompts: Estilo Pastel (paleta y HEX), Tipografía Grande (escala 16px/1.333), Armonía Cromática."},
+      {t:"Cat. 7 — Diseño para Redes Sociales", cmds:["/reelcover","/thumbnail","/quote","/beforeafter","/ad","/mockup","/lifestyle"], d:"Prompts: Foto de lujo para Instagram, Foto de perfil para LinkedIn, Generación de ideas para audiencia."},
+      {t:"Cat. 8 — Generación de Imágenes con IA", cmds:["/id_lock","/style_transfer","/asset_lock","/octane_render","/clay_render","/cel_shading","/low_poly","/isometric","/cinematic","/relight"], d:"Comandos de consistencia y render. Instrucción inicial de catálogo PedroIA."},
+      {t:"Cat. 12 — Investigación y Aprendizaje", cmds:["/por-donde-empiezo","/preguntas-de-principiante","/aplicalo","/examiname","/resume-este-documento","/ideas-clave","/chuleta","/apuntes-a-mano","/traduce-a-mi-mundo","/critic","/devilsadvocate","/mythvsfact","/proscons","/swot","/rootcause","/fivewhys","/decisionmatrix","/recommendations","/actionplan"], d:"Comandos de aprendizaje, síntesis y análisis crítico. Prompts: El profesor paciente, Resume esto por mí, Las 3 opciones, Explicación estructurada sobre IA, Un plan para tu meta, Desahógate y ordena tus ideas, Negocia mejor, Las preguntas antes de gastar, El regalo perfecto, Que la IA te pregunte primero, Pídele que se explique, El formato que tú quieras, Que recuerde tu situación."}
+    ]
+  },
+  {
+    id:"favoritos", icon:"⭐", title:"Prompts Favoritos (Imprescindibles)", tag:"all",
+    items:[
+      {t:"Contexto Permanente de Conversación", d:"Recuerda esto durante toda nuestra conversación: [tu situación]. Toma esto en cuenta en todo lo que me respondas de aquí en adelante.[37] · Categoría 12 · Imprescindible para iniciar chats personalizados."},
+      {t:"Bloqueo Facial en Edición (ID Lock)", d:"Mantén mi cara exactamente igual durante toda la edición. No cambies ojos, nariz, boca, tono de piel, pelo ni expresión. Solo edita el fondo y la iluminación.[23] · Categoría 11 · Clave antes de cualquier transformación."},
+      {t:"Retrato Profesional DSLR", d:"Transforma la foto que subí en un retrato profesional de cámara DSLR. Mantén mi rostro, estructura facial, tono de piel, peinado e identidad reconocibles y naturales. Ubícame en [ubicación] con iluminación realista, textura de piel natural, profundidad de campo reducida, separación sutil del fondo, perspectiva de lente realista, composición profesional y detalles fotográficos auténticos. Haz que parezca que un fotógrafo real tomó la foto, no una imagen generada por IA.[6] · Categoría 3 · Estándar para fotografía personal."},
+      {t:"El Profesor Paciente", d:"Explícame [tema] como si tuviera 12 años, con un ejemplo de la vida diaria. Después hazme 3 preguntas para ver si de verdad lo entendí, y corrígeme si me equivoco.[7] · Categoría 12 · Máxima eficacia pedagógica."},
+      {t:"Resumen Ejecutivo con Plan de Acción", d:"Te voy a pegar un texto largo. Dame: las 3 ideas más importantes, qué tengo que hacer con esta información, y qué me conviene ignorar. [pega el texto][7] · Categoría 1 · Filtrado de información densa."},
+      {t:"Pulido Natural de Textos", d:"Te pego un texto. Mejóralo para que suene más claro y natural, sin palabras rebuscadas, que se entienda a la primera. No cambies mi mensaje ni mi estilo. [pega tu texto][34] · Categoría 1 · Revisión diaria de redacción."}
+    ]
+  }
+];
+
+/* ================== RENDER ================== */
+const sectionsEl = document.getElementById('sections');
+const emptyEl = document.getElementById('empty');
+let currentFilter = 'all';
+let currentSearch = '';
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function render(){
+  sectionsEl.innerHTML = '';
+  let total = 0;
+
+  DATA.forEach(sec => {
+    const items = sec.items.filter(it => {
+      if(currentFilter !== 'all' && sec.tag !== currentFilter && !(currentFilter==='slash' && it.cmds)) return false;
+      if(currentSearch){
+        const hay = (it.t + ' ' + (it.d||'') + ' ' + (it.cmds||[]).join(' ')).toLowerCase();
+        if(!hay.includes(currentSearch)) return false;
+      }
+      return true;
+    });
+    if(items.length === 0) return;
+
+    total += items.length;
+    const section = document.createElement('section');
+
+    const head = document.createElement('div');
+    head.className = 'sec-head open';
+    head.innerHTML = `
+      <div class="ico">${sec.icon}</div>
+      <h2>${esc(sec.title)}</h2>
+      <span class="count">${items.length}</span>
+      <span class="arrow">▶</span>`;
+    const body = document.createElement('div');
+    body.className = 'sec-body open';
+
+    head.addEventListener('click', () => {
+      head.classList.toggle('open');
+      body.classList.toggle('open');
+    });
+
+    const isSlash = items.some(i => i.cmds);
+    if(isSlash && sec.id === 'slash'){
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      items.forEach(it => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="tag">Comandos</div>
+          <h3>${esc(it.t)}</h3>
+          <div class="slash-grid">${it.cmds.map(c=>`<div class="slash-item" data-cmd="${esc(c)}"><code>${esc(c)}</code></div>`).join('')}</div>
+          <p>${esc(it.d)}</p>`;
+        grid.appendChild(card);
+      });
+      body.appendChild(grid);
+      body.querySelectorAll('.slash-item').forEach(el=>{
+        el.addEventListener('click',()=>{
+          const cmd = el.dataset.cmd;
+          navigator.clipboard.writeText(cmd).then(()=>{
+            el.classList.add('copied');
+            showToast(`✓ ${cmd} copiado`);
+            setTimeout(()=>el.classList.remove('copied'),1200);
+          });
+        });
+      });
+    } else {
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      items.forEach(it => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const copyText = it.d || (it.cmds ? it.cmds.join(' ') : '');
+        card.innerHTML = `
+          <button class="copy-btn">Copiar</button>
+          <div class="tag">${sec.id === 'favoritos' ? '⭐ Favorito' : 'Prompt'}</div>
+          <h3>${esc(it.t)}</h3>
+          ${it.cmds ? `<div class="cmd-list">${it.cmds.map(c=>`<code>${esc(c)}</code>`).join('')}</div>` : ''}
+          <p>${esc(it.d || '')}</p>`;
+        card.querySelector('.copy-btn').addEventListener('click',(e)=>{
+          e.stopPropagation();
+          navigator.clipboard.writeText(copyText).then(()=>{
+            const btn = e.target;
+            btn.textContent = '✓ Copiado';
+            btn.classList.add('done');
+            showToast('✓ Prompt copiado al portapapeles');
+            setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('done')},1400);
+          });
+        });
+        grid.appendChild(card);
+      });
+      body.appendChild(grid);
+    }
+
+    section.appendChild(head);
+    section.appendChild(body);
+    sectionsEl.appendChild(section);
+  });
+
+  emptyEl.style.display = total === 0 ? 'block' : 'none';
+}
+
+/* ================== TOAST ================== */
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'),1800);
+}
+
+/* ================== EVENTOS ================== */
+document.querySelectorAll('.chip').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.filter;
+    render();
+  });
+});
+document.getElementById('search').addEventListener('input',(e)=>{
+  currentSearch = e.target.value.toLowerCase().trim();
+  render();
+});
+
+/* ================== INIT ================== */
+render();
+</script>
+</body>
+</html>

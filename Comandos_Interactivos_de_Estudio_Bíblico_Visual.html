@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="briefing">
+  <title>Comandos para el Estudio Bíblico Visual con IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --control-border: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Tag & status surfaces */
+      --tag-amber-bg: #f5e6c4;
+      --tag-petrol-bg: #e4eef2;
+      --tag-pine-bg: #e5efe9;
+      --tag-brick-bg: #f6e7e4;
+      --tag-ink-bg: #eceae3;
+      --positive-bg: #e2efe8;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #9c3828;
+      --data-context: #c4bfb2;
+
+      /* Semantic */
+      --positive: #215a42;
+      --on-positive: #ffffff;
+      --warning: #785008;
+      --focus: #1f4e5f;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --control-rule: 1px solid var(--control-border);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Type scale (Dashboard / Lookup Explorer) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+      --pill-size: 0.6875rem;
+
+      /* Spacing scale (4pt base) */
+      --space-2xs: 0.1875rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1220px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Dossier bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      display: inline-block;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--pill-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      line-height: 1.3;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Typography */
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 68ch;
+      line-height: 1.45;
+    }
+    .section-heading {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-sub {
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 65ch;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .figure-card {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .figure-card .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .figure-card .value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+      line-height: 1.1;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+    }
+    .figure-card .note {
+      font-size: 0.875rem;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    /* Preparation grid: Base Instruction + /chapter & steps */
+    .prep-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .aside-box {
+      background-color: var(--surface-container);
+      border-top: var(--section-rule);
+      border-right: var(--card-border);
+      border-bottom: var(--card-border);
+      border-left: var(--card-border);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--pill-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--tag-amber-bg);
+      color: var(--tertiary);
+    }
+    .tag-chip--petrol {
+      background-color: var(--tag-petrol-bg);
+      color: var(--secondary);
+    }
+    .tag-chip--pine {
+      background-color: var(--tag-pine-bg);
+      color: var(--data-3);
+    }
+    .tag-chip--brick {
+      background-color: var(--tag-brick-bg);
+      color: var(--data-4);
+    }
+    .tag-chip--ink {
+      background-color: var(--tag-ink-bg);
+      color: var(--on-surface);
+    }
+
+    .prompt-box {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.9125rem;
+      line-height: 1.62;
+      color: var(--on-surface);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .prompt-box p {
+      margin: 0;
+    }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .helper-note {
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Extra /chapter card inside prep right column */
+    .prep-side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .extra-card {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .cmd-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .cmd-code {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 1.125rem;
+      color: var(--secondary);
+      background-color: var(--tag-petrol-bg);
+      padding: var(--space-2xs) var(--space-sm);
+      border-radius: var(--rounded);
+      letter-spacing: -0.01em;
+    }
+    .cmd-code--extra {
+      background-color: var(--tag-amber-bg);
+      color: var(--tertiary);
+    }
+    .steps-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .steps-list li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: baseline;
+      font-size: 0.9125rem;
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+    }
+    .steps-list li:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background-color: var(--surface-container);
+      padding: var(--space-2xs) var(--space-xs);
+      border-radius: var(--badge-radius);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-secondary {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--control-rule);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .btn-copy {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border: var(--control-rule);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-copy:hover:not(:disabled) {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn.is-copied,
+    .btn-copy.is-copied {
+      background-color: var(--positive);
+      color: var(--on-positive);
+      border-color: var(--positive);
+    }
+
+    /* Explorer controls panel */
+    .controls-panel {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .controls-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      position: relative;
+    }
+    .text-input,
+    .select-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--control-rule);
+      border-radius: var(--rounded);
+      font-size: var(--body-size);
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .text-input--search {
+      padding-left: var(--space-xl);
+      padding-right: var(--space-md);
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .text-input:hover,
+    .select-input:hover {
+      border-color: var(--outline);
+    }
+    .search-icon {
+      position: absolute;
+      left: var(--space-md);
+      color: var(--on-surface-variant);
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Category Filter Pills */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+    }
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--control-rule);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .filter-pill:hover {
+      background-color: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .filter-pill[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .pill-count {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: var(--space-2xs) var(--space-xs);
+      border-radius: var(--badge-radius);
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .filter-pill[aria-pressed="true"] .pill-count {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Live copy preview & results bar */
+    .results-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+    }
+    .results-count {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+    }
+    .copy-preview-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      background-color: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--card-border);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Command Catalog Sections & Grid */
+    .catalog-sections {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+    }
+    .category-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .category-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--section-rule);
+    }
+    .category-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .category-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+      text-transform: uppercase;
+    }
+    .category-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .category-purpose {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .card-wrapper {
+      container-type: inline-size;
+      display: flex;
+    }
+    .command-card {
+      width: 100%;
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .command-card:hover {
+      border-color: var(--control-border);
+    }
+    .command-card--extra {
+      border-top: var(--section-rule);
+    }
+    .card-top {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .card-desc {
+      margin: 0;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      line-height: 1.5;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+    }
+    .card-hint {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    @container (max-width: 270px) {
+      .card-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-copy {
+        width: 100%;
+      }
+    }
+
+    /* Empty state */
+    .empty-state {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .empty-state h3 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      margin: 0;
+    }
+    .empty-state p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 55ch;
+    }
+
+    /* Reference Footer Section: Good Practices + Quick Shortcuts */
+    .reference-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    .practice-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .practice-item {
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .practice-item strong {
+      display: block;
+      font-size: 0.9375rem;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+    .practice-item p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+    .shortcut-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+    }
+    .shortcut-table th,
+    .shortcut-table td {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--card-border);
+      font-size: 0.875rem;
+    }
+    .shortcut-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      background-color: var(--surface-container);
+      border-bottom: var(--section-rule);
+    }
+    .shortcut-table tr:last-child td {
+      border-bottom: none;
+    }
+    .mono-inline {
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--secondary);
+    }
+
+    /* Toast feedback */
+    .copy-toast {
+      position: fixed;
+      right: var(--space-lg);
+      bottom: var(--space-lg);
+      z-index: 40;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--outline);
+      border-left: 4px solid var(--primary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-out);
+      max-width: min(420px, calc(100vw - 2rem));
+    }
+    .copy-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .source-footer {
+      border-top: var(--card-border);
+      padding-top: var(--space-md);
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .prep-grid,
+      .reference-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .controls-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .field-group--search {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-sm);
+      }
+      .figure-card {
+        padding: var(--space-md);
+      }
+      .controls-row,
+      .practice-list {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .copy-toast {
+        left: var(--space-md);
+        right: var(--space-md);
+        bottom: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Guía interactiva</span>
+          <span class="dossier-meta">Estudio bíblico visual con IA</span>
+        </div>
+        <span class="dossier-meta">50 comandos · 5 categorías · +1 extra</span>
+      </div>
+      <h1 class="title">Comandos para el Estudio Bíblico Visual con IA</h1>
+      <p class="standfirst">
+        Directorio práctico de atajos visuales para comprender pasajes, explorar su contexto histórico, identificar personajes, trazar mapas y aplicar enseñanzas a la vida diaria.
+      </p>
+
+      <div class="kpi-grid" aria-label="Resumen del catálogo">
+        <div class="figure-card">
+          <span class="label">Comandos principales</span>
+          <span class="value">50</span>
+          <span class="note">Copia en un clic</span>
+        </div>
+        <div class="figure-card">
+          <span class="label">Categorías de estudio</span>
+          <span class="value">5</span>
+          <span class="note">10 comandos por área</span>
+        </div>
+        <div class="figure-card">
+          <span class="label">Comando adicional</span>
+          <span class="value">/chapter</span>
+          <span class="note">Visión del capítulo entero</span>
+        </div>
+        <div class="figure-card">
+          <span class="label">Flujo de uso</span>
+          <span class="value">3 pasos</span>
+          <span class="note">Foto · Instrucción · Comando</span>
+        </div>
+      </div>
+    </header>
+
+    <section aria-labelledby="prep-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Paso previo</span>
+          <span class="dossier-meta">Configuración del chat y comando de capítulo</span>
+        </div>
+      </div>
+
+      <div class="prep-grid">
+        <article class="aside-box">
+          <div class="panel-header">
+            <div>
+              <h2 class="section-heading" id="prep-heading">Instrucción base inicial</h2>
+              <p class="section-sub">Copia y envía este texto en el primer mensaje de tu conversación con la IA antes de subir la foto del pasaje.</p>
+            </div>
+            <span class="tag-chip">Primer mensaje</span>
+          </div>
+
+          <div class="prompt-box" id="base-instruction-box">
+            <p>Usa los comandos y las descripciones de esta guía para crear imágenes explicativas de la Biblia. Al recibir una foto, identifica primero el libro, el capítulo y los versículos visibles. Si no logras leer o identificarlos con seguridad, pide una foto mejor.</p>
+            <p>Sigue la función del comando elegido y genera una imagen basada en el pasaje. No sustituyas la imagen únicamente por un resumen escrito. Si no es posible generar la imagen en esta conversación, avisa con claridad.</p>
+            <p>No inventes hechos. Separa lo que está en el texto del contexto adicional e indica las referencias usadas. Si existen interpretaciones diferentes, preséntalas con neutralidad, sin tratar una de ellas como un hecho definitivo.</p>
+            <p>Usa español sencillo, letras grandes, buen contraste y poco texto en la imagen. Identifica los detalles ilustrativos como artísticos, sin atribuirlos al texto bíblico.</p>
+          </div>
+
+          <div class="action-row">
+            <p class="helper-note">Si no adjuntas el documento de la guía, copia también el comando junto con su descripción.</p>
+            <button type="button" class="btn btn-primary" id="copy-base-btn" onclick="copyBaseInstruction(this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>Copiar instrucción base</span>
+            </button>
+          </div>
+        </article>
+
+        <div class="prep-side-stack">
+          <article class="extra-card">
+            <div class="panel-header">
+              <span class="tag-chip">Comando extra</span>
+              <span class="index-num">EX</span>
+            </div>
+            <div class="cmd-code-row">
+              <code class="cmd-code cmd-code--extra">/chapter</code>
+              <button type="button" class="btn btn-copy" onclick="copyCommandById('chapter', this)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span>Copiar /chapter</span>
+              </button>
+            </div>
+            <p class="card-desc">Visión general ilustrada del capítulo entero. Requiere enviar el capítulo completo; una foto parcial puede no bastar.</p>
+          </article>
+
+          <article class="figure-card">
+            <span class="label">Cómo comenzar en 3 pasos</span>
+            <ol class="steps-list">
+              <li>
+                <span class="index-num">01</span>
+                <span><strong>Prepara la conversación:</strong> abre tu chat de IA y pega primero la instrucción base.</span>
+              </li>
+              <li>
+                <span class="index-num">02</span>
+                <span><strong>Envía una foto nítida:</strong> fotografía la página de la Biblia sin cortes ni reflejos; si estudias un fragmento, indica los versículos.</span>
+              </li>
+              <li>
+                <span class="index-num">03</span>
+                <span><strong>Elige un comando:</strong> copia cualquiera de los 50 comandos de abajo según lo que desees visualizar.</span>
+              </li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <main aria-labelledby="catalog-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Catálogo completo</span>
+          <span class="dossier-meta">Búsqueda rápida, filtro por categoría y copia directa</span>
+        </div>
+        <span class="dossier-meta" id="header-count-meta">51 comandos disponibles</span>
+      </div>
+
+      <h2 class="section-heading" id="catalog-heading">Explorador de Comandos Visuales</h2>
+      <p class="section-sub">Filtra por área de estudio o busca por palabra clave. Puedes copiar solo el atajo o incluir su descripción y referencia bíblica.</p>
+
+      <div class="controls-panel" style="margin-top: var(--space-md);">
+        <div class="controls-row">
+          <div class="field-group field-group--search">
+            <label class="field-label" for="search-input">Buscar comando o palabra clave</label>
+            <div class="input-wrap">
+              <span class="search-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </span>
+              <input
+                type="text"
+                id="search-input"
+                class="text-input text-input--search"
+                placeholder="Ej. /map, cronología, oración, familia..."
+                oninput="handleSearchInput(this.value)"
+                autocomplete="off"
+              >
+              <button type="button" class="btn btn-secondary" id="clear-search-btn" onclick="clearSearch()" hidden>Limpiar</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="copy-mode-select">Formato al copiar</label>
+            <select id="copy-mode-select" class="select-input" onchange="handleCopyModeChange(this.value)">
+              <option value="command">Solo comando (ej. /explain)</option>
+              <option value="full">Comando + descripción</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="passage-input">Pasaje opcional (se añade al copiar)</label>
+            <input
+              type="text"
+              id="passage-input"
+              class="text-input"
+              placeholder="Ej. Lucas 15:11-32"
+              oninput="handlePassageInput(this.value)"
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Filtrar por categoría" id="category-filters"></div>
+      </div>
+
+      <div class="results-status-bar">
+        <span class="results-count" id="results-count" aria-live="polite">Mostrando 51 de 51 comandos</span>
+        <span class="copy-preview-chip" id="copy-preview-chip">Vista previa de copia: /explain</span>
+      </div>
+
+      <div id="catalog-container" class="catalog-sections"></div>
+    </main>
+
+    <section aria-labelledby="guidelines-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Criterio de lectura</span>
+          <span class="dossier-meta">Buenas prácticas y selección rápida</span>
+        </div>
+      </div>
+
+      <div class="reference-grid">
+        <div>
+          <h2 class="section-heading" id="guidelines-heading" style="margin-bottom: var(--space-md);">Una buena imagen comienza con una buena lectura</h2>
+          <ul class="practice-list">
+            <li class="practice-item">
+              <strong>Fidelidad al pasaje</strong>
+              <p>Verifica libro, capítulo y versículos identificados. Si la foto muestra solo una parte, no tomes el resultado como explicación del capítulo entero.</p>
+            </li>
+            <li class="practice-item">
+              <strong>Contexto sin invenciones</strong>
+              <p>En comandos históricos o de antes y después, pide referencias. Los escenarios y apariencias ilustrativas son recursos artísticos, no registros exactos.</p>
+            </li>
+            <li class="practice-item">
+              <strong>Neutralidad interpretativa</strong>
+              <p>Distingue entre lo que dice el texto bíblico, su interpretación y su aplicación personal. Las lecturas distintas deben presentarse con claridad.</p>
+            </li>
+            <li class="practice-item">
+              <strong>Legibilidad y revisión</strong>
+              <p>Usa fotos nítidas y pide letras grandes con poco texto en la imagen. Revisa nombres, fechas, lugares y citas antes de compartir el resultado.</p>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="section-heading" style="margin-bottom: var(--space-md);">Atajos de selección rápida</h2>
+          <table class="shortcut-table">
+            <thead>
+              <tr>
+                <th>Si buscas...</th>
+                <th>Atajo de guía</th>
+                <th>Usa el comando</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>"No entendí esto"</td>
+                <td><span class="mono-inline">/meaning</span></td>
+                <td><button type="button" class="btn btn-secondary" onclick="jumpToCommand('simple')">Ir a /simple</button></td>
+              </tr>
+              <tr>
+                <td>"¿Quiénes son estas personas?"</td>
+                <td><span class="mono-inline">/people</span></td>
+                <td><button type="button" class="btn btn-secondary" onclick="jumpToCommand('who')">Ir a /who</button></td>
+              </tr>
+              <tr>
+                <td>"¿Dónde ocurrió esto?"</td>
+                <td><span class="mono-inline">/place</span></td>
+                <td><button type="button" class="btn btn-secondary" onclick="jumpToCommand('location')">Ir a /location</button></td>
+              </tr>
+              <tr>
+                <td>"¿Qué estaba pasando?"</td>
+                <td><span class="mono-inline">/context</span></td>
+                <td><button type="button" class="btn btn-secondary" onclick="jumpToCommand('history')">Ir a /history</button></td>
+              </tr>
+              <tr>
+                <td>"Reflexionar sobre mi vida"</td>
+                <td><span class="mono-inline">/reflection</span></td>
+                <td><button type="button" class="btn btn-secondary" onclick="jumpToCommand('selfreflection')">Ir a /selfreflection</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>Fuente de contenido: compendio de 50 comandos de estudio bíblico visual y guía «Explorando la Biblia con imágenes» (CelletoTech).</span>
+      <span>La IA puede cometer errores; contrasta siempre las imágenes generadas con el texto bíblico.</span>
+    </footer>
+  </div>
+
+  <div class="copy-toast" id="copy-toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span id="copy-toast-text">Copiado al portapapeles</span>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      {
+        id: `entendimiento`,
+        num: `01`,
+        name: `Entendimiento del Pasaje`,
+        shortName: `Entendimiento`,
+        purpose: `Para comprender con claridad las ideas centrales y las enseñanzas del texto.`,
+        tagClass: `tag-chip--petrol`
+      },
+      {
+        id: `contexto`,
+        num: `02`,
+        name: `Contexto e Historia`,
+        shortName: `Contexto e Historia`,
+        purpose: `Para situar la lectura en su época, cultura, orden cronológico y entorno histórico.`,
+        tagClass: `tag-chip`
+      },
+      {
+        id: `personas`,
+        num: `03`,
+        name: `Personas y Personajes`,
+        shortName: `Personas`,
+        purpose: `Para conocer quiénes participan, sus vínculos, diálogos y perspectivas.`,
+        tagClass: `tag-chip--pine`
+      },
+      {
+        id: `lugares`,
+        num: `04`,
+        name: `Lugares y Acontecimientos`,
+        shortName: `Lugares y Hechos`,
+        purpose: `Para visualizar escenarios, mapas, recorridos y la secuencia de hechos.`,
+        tagClass: `tag-chip--brick`
+      },
+      {
+        id: `aplicacion`,
+        num: `05`,
+        name: `Aplicación y Reflexión`,
+        shortName: `Aplicación`,
+        purpose: `Para conectar las enseñanzas bíblicas con la oración, la reflexión y la vida diaria.`,
+        tagClass: `tag-chip--ink`
+      },
+      {
+        id: `extra`,
+        num: `EX`,
+        name: `Comando Extra`,
+        shortName: `Extra`,
+        purpose: `Opción adicional para visualizar capítulos completos.`,
+        tagClass: `tag-chip`
+      }
+    ];
+
+    const COMMANDS = [
+      /* 1. Entendimiento del Pasaje */
+      { id: `explain`, num: `01`, category: `entendimiento`, command: `/explain`, description: `Explica en una imagen lo que está sucediendo en el pasaje de forma simple.` },
+      { id: `simple`, num: `02`, category: `entendimiento`, command: `/simple`, description: `Traduce visualmente el pasaje sin lenguaje complicado.` },
+      { id: `summary`, num: `03`, category: `entendimiento`, command: `/summary`, description: `Resume en una imagen las ideas más importantes del pasaje.` },
+      { id: `keypoints`, num: `04`, category: `entendimiento`, command: `/keypoints`, description: `Destaca en una imagen los puntos clave del pasaje.` },
+      { id: `message`, num: `05`, category: `entendimiento`, command: `/message`, description: `Muestra en una imagen el mensaje principal transmitido.` },
+      { id: `lesson`, num: `06`, category: `entendimiento`, command: `/lesson`, description: `Presenta visualmente la lección principal que podemos aprender.` },
+      { id: `teachings`, num: `07`, category: `entendimiento`, command: `/teachings`, description: `Organiza en una imagen las principales enseñanzas del pasaje.` },
+      { id: `questions`, num: `08`, category: `entendimiento`, command: `/questions`, description: `Crea una imagen con preguntas para entender mejor la lectura.` },
+      { id: `difficult`, num: `09`, category: `entendimiento`, command: `/difficult`, description: `Destaca y explica visualmente las partes más difíciles de entender.` },
+      { id: `details`, num: `10`, category: `entendimiento`, command: `/details`, description: `Amplía visualmente los detalles importantes que podrían pasar desapercibidos.` },
+
+      /* 2. Contexto e Historia */
+      { id: `history`, num: `11`, category: `contexto`, command: `/history`, description: `Crea una imagen mostrando el contexto histórico del pasaje.` },
+      { id: `culture`, num: `12`, category: `contexto`, command: `/culture`, description: `Muestra en una imagen las costumbres y aspectos culturales.` },
+      { id: `background`, num: `13`, category: `contexto`, command: `/background`, description: `Presenta visualmente lo que sucedía antes de que comience el pasaje.` },
+      { id: `after`, num: `14`, category: `contexto`, command: `/after`, description: `Muestra en una imagen lo que ocurrió después de los acontecimientos.` },
+      { id: `beforeafter`, num: `15`, category: `contexto`, command: `/beforeafter`, description: `Organiza en una imagen el antes, durante y después del pasaje.` },
+      { id: `timeline`, num: `16`, category: `contexto`, command: `/timeline`, description: `Crea una línea de tiempo visual con los hechos en orden.` },
+      { id: `chronology`, num: `17`, category: `contexto`, command: `/chronology`, description: `Organiza los acontecimientos en estricto orden cronológico.` },
+      { id: `world`, num: `18`, category: `contexto`, command: `/world`, description: `Muestra cómo era el mundo en la época en que ocurrió la historia.` },
+      { id: `culturemap`, num: `19`, category: `contexto`, command: `/culturemap`, description: `Muestra costumbres, pueblos y culturas relacionadas al texto.` },
+      { id: `historical`, num: `20`, category: `contexto`, command: `/historical`, description: `Representa el escenario histórico de forma contextualizada.` },
+
+      /* 3. Personas y Personajes */
+      { id: `characters`, num: `21`, category: `personas`, command: `/characters`, description: `Presenta en una imagen los personajes principales involucrados.` },
+      { id: `relationships`, num: `22`, category: `personas`, command: `/relationships`, description: `Muestra visualmente las relaciones entre las personas mencionadas.` },
+      { id: `family`, num: `23`, category: `personas`, command: `/family`, description: `Crea una imagen con los vínculos familiares presentes en el texto.` },
+      { id: `who`, num: `24`, category: `personas`, command: `/who`, description: `Explica visualmente quiénes son las personas clave del pasaje.` },
+      { id: `journey`, num: `25`, category: `personas`, command: `/journey`, description: `Muestra la trayectoria o recorrido personal de los personajes.` },
+      { id: `role`, num: `26`, category: `personas`, command: `/role`, description: `Presenta el papel o función de cada persona dentro del relato.` },
+      { id: `dialogue`, num: `27`, category: `personas`, command: `/dialogue`, description: `Organiza quién habló, a quién y en qué contexto ocurrió la conversación.` },
+      { id: `characterlesson`, num: `28`, category: `personas`, command: `/characterlesson`, description: `Muestra lo que podemos aprender de las actitudes de los personajes.` },
+      { id: `genealogy`, num: `29`, category: `personas`, command: `/genealogy`, description: `Crea una representación visual de la genealogía o árbol familiar.` },
+      { id: `perspective`, num: `30`, category: `personas`, command: `/perspective`, description: `Muestra las distintas perspectivas de los personajes dentro del texto.` },
+
+      /* 4. Lugares y Acontecimientos */
+      { id: `map`, num: `31`, category: `lugares`, command: `/map`, description: `Crea un mapa visual con los principales lugares mencionados.` },
+      { id: `journeymap`, num: `32`, category: `lugares`, command: `/journeymap`, description: `Muestra en un mapa el camino recorrido por los personajes.` },
+      { id: `location`, num: `33`, category: `lugares`, command: `/location`, description: `Identifica visualmente dónde ocurrieron los hechos.` },
+      { id: `scene`, num: `34`, category: `lugares`, command: `/scene`, description: `Representa en una imagen la escena principal descrita.` },
+      { id: `event`, num: `35`, category: `lugares`, command: `/event`, description: `Ilustra visualmente el acontecimiento central del pasaje.` },
+      { id: `sequence`, num: `36`, category: `lugares`, command: `/sequence`, description: `Organiza los hechos en el orden exacto en que ocurrieron.` },
+      { id: `visualstory`, num: `37`, category: `lugares`, command: `/visualstory`, description: `Transforma el pasaje en una historia visual por escenas.` },
+      { id: `scenechange`, num: `38`, category: `lugares`, command: `/scenechange`, description: `Muestra las principales transiciones de escenario.` },
+      { id: `journeyvisual`, num: `39`, category: `lugares`, command: `/journeyvisual`, description: `Representa visualmente el viaje y los lugares transitados.` },
+      { id: `geography`, num: `40`, category: `lugares`, command: `/geography`, description: `Explica la geografía y localización del pasaje.` },
+
+      /* 5. Aplicación y Reflexión */
+      { id: `application`, num: `41`, category: `aplicacion`, command: `/application`, description: `Muestra cómo aplicar las enseñanzas en la vida cotidiana.` },
+      { id: `life`, num: `42`, category: `aplicacion`, command: `/life`, description: `Traduce las enseñanzas a situaciones cotidianas de la vida diaria.` },
+      { id: `practice`, num: `43`, category: `aplicacion`, command: `/practice`, description: `Muestra maneras prácticas de poner en acción la enseñanza.` },
+      { id: `action`, num: `44`, category: `aplicacion`, command: `/action`, description: `Convierte las enseñanzas del pasaje en acciones concretas.` },
+      { id: `selfreflection`, num: `45`, category: `aplicacion`, command: `/selfreflection`, description: `Genera preguntas visuales para evaluar la propia vida.` },
+      { id: `meditation`, num: `46`, category: `aplicacion`, command: `/meditation`, description: `Destaca puntos clave para la meditación y reflexión personal.` },
+      { id: `prayer`, num: `47`, category: `aplicacion`, command: `/prayer`, description: `Muestra temas de oración relacionados con lo leído.` },
+      { id: `daily`, num: `48`, category: `aplicacion`, command: `/daily`, description: `Muestra cómo llevar las lecciones al día a día.` },
+      { id: `challenge`, num: `49`, category: `aplicacion`, command: `/challenge`, description: `Propone un desafío práctico basado en el pasaje.` },
+      { id: `takeaway`, num: `50`, category: `aplicacion`, command: `/takeaway`, description: `Resume la enseñanza principal que puedes llevarte a tu vida.` },
+
+      /* Comando Extra */
+      { id: `chapter`, num: `EX`, category: `extra`, command: `/chapter`, description: `Visión general ilustrada del capítulo entero (requiere enviar el capítulo completo).`, isExtra: true }
+    ];
+
+    const state = {
+      activeCategory: `all`,
+      searchQuery: ``,
+      copyMode: `command`,
+      passageRef: ``,
+      toastTimer: null
+    };
+
+    function normalizeText(text) {
+      return String(text || ``)
+        .toLowerCase()
+        .normalize(`NFD`)
+        .replace(/[\u0300-\u036f]/g, ``);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function getCategoryMeta(catId) {
+      return CATEGORIES.find(function (c) { return c.id === catId; }) || CATEGORIES[0];
+    }
+
+    function buildCopyPayload(item) {
+      if (!item) return ``;
+      const passage = state.passageRef.trim();
+      let payload = item.command;
+      if (state.copyMode === `full`) {
+        payload = `${item.command} - ${item.description}`;
+      }
+      if (passage) {
+        payload = `${payload} (Pasaje: ${passage})`;
+      }
+      return payload;
+    }
+
+    function updateCopyPreview() {
+      const chip = document.getElementById(`copy-preview-chip`);
+      if (!chip) return;
+      const sample = COMMANDS[0];
+      const preview = buildCopyPayload(sample);
+      chip.textContent = `Vista previa de copia: ${preview}`;
+    }
+
+    function getFilteredCommands() {
+      const q = normalizeText(state.searchQuery.trim());
+      return COMMANDS.filter(function (item) {
+        const matchesCat = state.activeCategory === `all` || item.category === state.activeCategory;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        const catMeta = getCategoryMeta(item.category);
+        const haystack = normalizeText(`${item.command} ${item.description} ${catMeta.name}`);
+        return haystack.indexOf(q) !== -1;
+      });
+    }
+
+    function renderCategoryFilters() {
+      const container = document.getElementById(`category-filters`);
+      if (!container) return;
+
+      const q = normalizeText(state.searchQuery.trim());
+      function countFor(catId) {
+        return COMMANDS.filter(function (item) {
+          const inCat = catId === `all` || item.category === catId;
+          if (!inCat) return false;
+          if (!q) return true;
+          const catMeta = getCategoryMeta(item.category);
+          return normalizeText(`${item.command} ${item.description} ${catMeta.name}`).indexOf(q) !== -1;
+        }).length;
+      }
+
+      const buttons = [];
+      const allActive = state.activeCategory === `all`;
+      buttons.push(
+        `<button type="button" class="filter-pill" aria-pressed="${allActive ? `true` : `false`}" onclick="setActiveCategory('all')">` +
+          `<span>Todos</span>` +
+          `<span class="pill-count">${countFor(`all`)}</span>` +
+        `</button>`
+      );
+
+      CATEGORIES.forEach(function (cat) {
+        const isActive = state.activeCategory === cat.id;
+        const label = cat.id === `extra` ? `Extra (/chapter)` : `${cat.num}. ${cat.shortName}`;
+        buttons.push(
+          `<button type="button" class="filter-pill" aria-pressed="${isActive ? `true` : `false`}" onclick="setActiveCategory('${cat.id}')">` +
+            `<span>${escapeHtml(label)}</span>` +
+            `<span class="pill-count">${countFor(cat.id)}</span>` +
+          `</button>`
+        );
+      });
+
+      container.innerHTML = buttons.join(``);
+    }
+
+    function renderCommandCard(item) {
+      const catMeta = getCategoryMeta(item.category);
+      const extraClass = item.isExtra ? ` command-card--extra` : ``;
+      const codeClass = item.isExtra ? `cmd-code cmd-code--extra` : `cmd-code`;
+      const copyHint = state.copyMode === `full` ? `Copia comando + descripción` : `Copia ${item.command}`;
+
+      return (
+        `<div class="card-wrapper" id="card-${escapeHtml(item.id)}">` +
+          `<article class="command-card${extraClass}">` +
+            `<div class="card-top">` +
+              `<div class="card-meta-row">` +
+                `<span class="index-num">${escapeHtml(item.num)}</span>` +
+                `<span class="tag-chip ${escapeHtml(catMeta.tagClass)}">${escapeHtml(catMeta.shortName)}</span>` +
+              `</div>` +
+              `<div>` +
+                `<code class="${codeClass}">${escapeHtml(item.command)}</code>` +
+              `</div>` +
+              `<p class="card-desc">${escapeHtml(item.description)}</p>` +
+            `</div>` +
+            `<div class="card-footer">` +
+              `<span class="card-hint">${escapeHtml(copyHint)}</span>` +
+              `<button type="button" class="btn btn-copy" onclick="copyCommandById('${escapeHtml(item.id)}', this)" aria-label="Copiar comando ${escapeHtml(item.command)}">` +
+                `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>` +
+                `<span>Copiar</span>` +
+              `</button>` +
+            `</div>` +
+          `</article>` +
+        `</div>`
+      );
+    }
+
+    function renderCatalog() {
+      const container = document.getElementById(`catalog-container`);
+      const countEl = document.getElementById(`results-count`);
+      const headerCountEl = document.getElementById(`header-count-meta`);
+      if (!container) return;
+
+      const filtered = getFilteredCommands();
+      if (countEl) {
+        countEl.textContent = `Mostrando ${filtered.length} de ${COMMANDS.length} comandos`;
+      }
+      if (headerCountEl) {
+        headerCountEl.textContent = `${filtered.length} comandos visibles`;
+      }
+
+      if (filtered.length === 0) {
+        const queryLabel = state.searchQuery.trim();
+        const reason = queryLabel
+          ? `No hay comandos que coincidan con «${escapeHtml(queryLabel)}» en la categoría seleccionada.`
+          : `No hay comandos disponibles en este filtro.`;
+        container.innerHTML =
+          `<div class="empty-state">` +
+            `<h3>Sin resultados</h3>` +
+            `<p>${reason} Prueba con otra palabra clave o restablece los filtros para ver los 50 comandos y /chapter.</p>` +
+            `<button type="button" class="btn btn-primary" onclick="resetFilters()">Restablecer búsqueda y filtros</button>` +
+          `</div>`;
+        return;
+      }
+
+      const grouped = CATEGORIES.map(function (cat) {
+        const items = filtered.filter(function (cmd) { return cmd.category === cat.id; });
+        if (items.length === 0) return ``;
+        return (
+          `<section class="category-block" aria-labelledby="cat-title-${escapeHtml(cat.id)}">` +
+            `<div class="category-header">` +
+              `<div class="category-title-group">` +
+                `<span class="category-num">Categoría ${escapeHtml(cat.num)}</span>` +
+                `<h3 class="category-title" id="cat-title-${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</h3>` +
+              `</div>` +
+              `<p class="category-purpose">${escapeHtml(cat.purpose)}</p>` +
+            `</div>` +
+            `<div class="card-grid">` +
+              items.map(renderCommandCard).join(``) +
+            `</div>` +
+          `</section>`
+        );
+      }).filter(Boolean).join(``);
+
+      container.innerHTML = grouped;
+    }
+
+    function setActiveCategory(catId) {
+      state.activeCategory = catId;
+      renderCategoryFilters();
+      renderCatalog();
+    }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val || ``;
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (clearBtn) {
+        clearBtn.hidden = state.searchQuery.trim().length === 0;
+      }
+      renderCategoryFilters();
+      renderCatalog();
+    }
+
+    function clearSearch() {
+      state.searchQuery = ``;
+      const input = document.getElementById(`search-input`);
+      if (input) {
+        input.value = ``;
+        input.focus();
+      }
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (clearBtn) clearBtn.hidden = true;
+      renderCategoryFilters();
+      renderCatalog();
+    }
+
+    function resetFilters() {
+      state.activeCategory = `all`;
+      state.searchQuery = ``;
+      const input = document.getElementById(`search-input`);
+      if (input) input.value = ``;
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (clearBtn) clearBtn.hidden = true;
+      renderCategoryFilters();
+      renderCatalog();
+    }
+
+    function handleCopyModeChange(val) {
+      state.copyMode = val === `full` ? `full` : `command`;
+      updateCopyPreview();
+      renderCatalog();
+    }
+
+    function handlePassageInput(val) {
+      state.passageRef = val || ``;
+      updateCopyPreview();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById(`copy-toast`);
+      const textEl = document.getElementById(`copy-toast-text`);
+      if (!toast || !textEl) return;
+      textEl.textContent = message;
+      toast.classList.add(`is-visible`);
+      if (state.toastTimer) {
+        clearTimeout(state.toastTimer);
+      }
+      state.toastTimer = setTimeout(function () {
+        toast.classList.remove(`is-visible`);
+      }, 2200);
+    }
+
+    function markButtonCopied(btn, originalText) {
+      if (!btn) return;
+      const labelSpan = btn.querySelector(`span`);
+      if (!labelSpan) return;
+      const prev = originalText || labelSpan.textContent;
+      btn.classList.add(`is-copied`);
+      labelSpan.textContent = `¡Copiado!`;
+      if (btn._copyTimer) clearTimeout(btn._copyTimer);
+      btn._copyTimer = setTimeout(function () {
+        btn.classList.remove(`is-copied`);
+        labelSpan.textContent = prev;
+      }, 1800);
+    }
+
+    function fallbackCopyText(text) {
+      const textarea = document.createElement(`textarea`);
+      textarea.value = text;
+      textarea.setAttribute(`readonly`, ``);
+      textarea.style.position = `fixed`;
+      textarea.style.top = `-9999px`;
+      textarea.style.left = `-9999px`;
+      document.body.appendChild(textarea);
+      textarea.select();
+      let success = false;
+      try {
+        success = document.execCommand(`copy`);
+      } catch (err) {
+        success = false;
+      }
+      document.body.removeChild(textarea);
+      return success;
+    }
+
+    function copyTextToClipboard(text, onDone) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(text).then(
+          function () { onDone(true); },
+          function () { onDone(fallbackCopyText(text)); }
+        );
+      } else {
+        onDone(fallbackCopyText(text));
+      }
+    }
+
+    function copyCommandById(cmdId, btn) {
+      const item = COMMANDS.find(function (c) { return c.id === cmdId; });
+      if (!item) return;
+      const payload = buildCopyPayload(item);
+      const labelSpan = btn ? btn.querySelector(`span`) : null;
+      const originalText = labelSpan ? labelSpan.textContent : `Copiar`;
+
+      copyTextToClipboard(payload, function (ok) {
+        if (ok) {
+          markButtonCopied(btn, originalText);
+          showToast(`Copiado: ${payload}`);
+        } else {
+          showToast(`No se pudo acceder al portapapeles. Selecciona y copia: ${payload}`);
+        }
+      });
+    }
+
+    function copyBaseInstruction(btn) {
+      const box = document.getElementById(`base-instruction-box`);
+      if (!box) return;
+      const paragraphs = Array.from(box.querySelectorAll(`p`));
+      const text = paragraphs.map(function (p) { return p.textContent.trim(); }).join(`\n\n`);
+      const labelSpan = btn ? btn.querySelector(`span`) : null;
+      const originalText = labelSpan ? labelSpan.textContent : `Copiar instrucción base`;
+
+      copyTextToClipboard(text, function (ok) {
+        if (ok) {
+          markButtonCopied(btn, originalText);
+          showToast(`Instrucción base copiada al portapapeles.`);
+        } else {
+          showToast(`No se pudo copiar automáticamente. Selecciona el texto del recuadro.`);
+        }
+      });
+    }
+
+    function jumpToCommand(cmdId) {
+      state.activeCategory = `all`;
+      state.searchQuery = ``;
+      const searchInput = document.getElementById(`search-input`);
+      if (searchInput) searchInput.value = ``;
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (clearBtn) clearBtn.hidden = true;
+      renderCategoryFilters();
+      renderCatalog();
+
+      const cardEl = document.getElementById(`card-${cmdId}`);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: `smooth`, block: `center` });
+        const copyBtn = cardEl.querySelector(`.btn-copy`);
+        if (copyBtn) copyBtn.focus();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      renderCategoryFilters();
+      updateCopyPreview();
+      renderCatalog();
+    });
+  </script>
+</body>
+</html>

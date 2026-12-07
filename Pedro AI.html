@@ -1,0 +1,1118 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comandos y prompts · Copiar con estilo</title>
+<style>* { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --texto: #0b1b2b;
+    --texto-suave: #1d3c55;
+    --fondo: #f4f7fc;
+    --blanco: #ffffff;
+    --borde: #e2e8f0;
+    --sombra: 0 20px 50px -15px rgba(0, 30, 60, 0.25);
+  }
+  body {
+    background: radial-gradient(circle at 0% 0%, #e8f0fe 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, #fce8f3 0%, transparent 40%),
+                #f4f7fc;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    line-height: 1.6;
+    color: var(--texto);
+    padding: 2rem 1rem;
+    min-height: 100vh;
+  }
+  .artefacto {
+    max-width: 1350px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px);
+    border-radius: 2.5rem;
+    box-shadow: var(--sombra);
+    padding: 2.5rem;
+    border: 1px solid rgba(255,255,255,0.8);
+  }
+  /* ===== CABECERA ===== */
+  .cabecera {
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: flex-end; margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 3px solid transparent;
+    border-image: linear-gradient(90deg, #6366f1, #ec4899, #f59e0b, #10b981) 1;
+    border-image-slice: 1;
+  }
+  .cabecera h1 {
+    font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em;
+    color: #0a2942; display: flex; align-items: center; gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .cabecera h1 span {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff; font-size: 0.85rem; font-weight: 700;
+    padding: 0.35rem 1.1rem; border-radius: 40px;
+    letter-spacing: 0.5px; box-shadow: 0 4px 14px rgba(99,102,241,0.4);
+  }
+  .badge-version {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #92400e; border-radius: 40px;
+    padding: 0.45rem 1.3rem; font-size: 0.82rem; font-weight: 700;
+    border: 1px solid #fcd34d;
+    box-shadow: 0 4px 12px rgba(245,158,11,0.25);
+  }
+  /* ===== ÍNDICE ===== */
+  .indice {
+    display: flex; flex-wrap: wrap; gap: 0.5rem 0.7rem;
+    background: linear-gradient(135deg, #eef2ff, #fdf2f8);
+    padding: 1rem 1.5rem; border-radius: 60px;
+    margin-bottom: 2.5rem; justify-content: center;
+    border: 1px solid #e0e7ff;
+  }
+  .indice a {
+    text-decoration: none; color: #4338ca; font-weight: 600;
+    font-size: 0.85rem; padding: 0.4rem 1rem; border-radius: 40px;
+    transition: all 0.2s; white-space: nowrap;
+    background: rgba(255,255,255,0.6);
+  }
+  .indice a:hover {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white; transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(99,102,241,0.4);
+  }
+  /* ===== SECCIONES ===== */
+  .seccion { margin-bottom: 3.5rem; scroll-margin-top: 1rem; }
+  .seccion-titulo {
+    font-size: 1.9rem; font-weight: 800; color: #0d2d47;
+    display: flex; align-items: center; gap: 0.9rem;
+    padding-left: 1.3rem; margin-bottom: 1.8rem;
+    border-left: 8px solid #6366f1;
+    border-radius: 0 8px 8px 0;
+  }
+  .seccion-titulo .num {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff; width: 2.4rem; height: 2.4rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 14px; font-size: 1.1rem; font-weight: 800;
+    box-shadow: 0 6px 16px rgba(99,102,241,0.45);
+    flex-shrink: 0;
+  }
+  .subtitulo {
+    font-size: 1.2rem; font-weight: 700; color: #4c1d95;
+    margin: 1.8rem 0 1rem; display: flex; align-items: center; gap: 0.6rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px dashed #ddd6fe;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.6rem;
+  }
+  .tarjeta {
+    background: var(--blanco); border-radius: 1.5rem;
+    padding: 1.5rem; border: 1px solid var(--borde);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .tarjeta:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px -10px rgba(99,102,241,0.25);
+  }
+  .tarjeta h3 {
+    font-size: 1.05rem; font-weight: 700; color: #1e1b4b;
+    margin-bottom: 1rem; padding-bottom: 0.6rem;
+    border-bottom: 2px solid #e0e7ff;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .tarjeta h3 .etiqueta {
+    background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+    font-size: 0.62rem; text-transform: uppercase;
+    letter-spacing: 0.06em; padding: 0.2rem 0.7rem;
+    border-radius: 20px; color: #9d174d; font-weight: 700;
+  }
+  ul.lista-compacta { list-style: none; }
+  ul.lista-compacta li {
+    margin-bottom: 0.7rem; font-size: 0.92rem;
+    display: flex; align-items: flex-start; gap: 0.5rem;
+    color: var(--texto-suave); flex-wrap: wrap;
+    line-height: 1.5;
+  }
+  /* ===== BOTONES DE COPIA LLAMATIVOS ===== */
+  .copiable {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    padding: 0.35rem 0.8rem; border-radius: 10px;
+    font-size: 0.82rem; font-weight: 600;
+    cursor: pointer; border: none;
+    transition: all 0.18s cubic-bezier(0.4,0,0.2,1);
+    white-space: nowrap; position: relative;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    color: #fff;
+    user-select: none;
+  }
+  .copiable::before {
+    content: '📋';
+    font-size: 0.75rem;
+    margin-right: 0.15rem;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.2));
+  }
+  .copiable:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    filter: brightness(1.1);
+  }
+  .copiable:active {
+    transform: translateY(0) scale(0.97);
+  }
+  .copiable.copiado {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    animation: pulso 0.4s ease;
+  }
+  .copiable.copiado::before { content: '✅'; }
+  @keyframes pulso {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+  /* Colores por categoría */
+  .c-texto    { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+  .c-analisis { background: linear-gradient(135deg, #ec4899, #db2777); }
+  .c-aprende   { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .c-sintesis  { background: linear-gradient(135deg, #10b981, #059669); }
+  .c-visual    { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+  .c-imagen    { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+  .c-combo     { background: linear-gradient(135deg, #ef4444, #dc2626); }
+  .c-marca     { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+  /* Prompt style */
+  .copiable.prompt {
+    background: linear-gradient(135deg, #fdf4ff, #fae8ff);
+    color: #86198f; border: 1.5px solid #f0abfc;
+    font-family: system-ui, sans-serif; font-style: italic;
+    font-weight: 500; font-size: 0.86rem;
+    white-space: normal; text-align: left; line-height: 1.4;
+    padding: 0.45rem 0.85rem; border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(217,70,239,0.15);
+  }
+  .copiable.prompt::before { content: '💬'; }
+  .copiable.prompt:hover {
+    background: linear-gradient(135deg, #fae8ff, #f5d0fe);
+    border-color: #d946ef;
+    box-shadow: 0 6px 18px rgba(217,70,239,0.3);
+  }
+  .copiable.prompt.copiado {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    color: #fff !important;
+    border-color: #059669 !important;
+  }
+  .copiable.prompt.copiado::before { content: '✅'; }
+  .flecha { color: #a78bfa; font-weight: 800; margin: 0 0.25rem; font-size: 1.1rem; }
+  /* Tabla */
+  .tabla-combinaciones {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    font-size: 0.92rem; background: #fff;
+    border-radius: 1.2rem; overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    border: 1px solid #e0e7ff;
+  }
+  .tabla-combinaciones th {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff; font-weight: 700; text-align: left;
+    padding: 1rem 1.3rem; font-size: 0.88rem;
+    letter-spacing: 0.04em;
+  }
+  .tabla-combinaciones td {
+    padding: 0.9rem 1.3rem; border-bottom: 1px solid #eef2ff;
+    vertical-align: middle;
+  }
+  .tabla-combinaciones tr:last-child td { border-bottom: none; }
+  .tabla-combinaciones tr:hover td { background: #faf5ff; }
+  /* Workflow */
+  .workflow-card {
+    background: linear-gradient(135deg, #fafbff, #f5f3ff);
+    border-radius: 1.5rem; padding: 1.4rem 1.6rem;
+    border: 1px solid #ddd6fe; margin-bottom: 1.3rem;
+    box-shadow: 0 4px 14px rgba(139,92,246,0.08);
+  }
+  .workflow-card h4 {
+    font-size: 1.05rem; font-weight: 800; color: #5b21b6;
+    margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.4rem;
+  }
+  .workflow-card ul { list-style: none; font-size: 0.9rem; color: #1e1b4b; }
+  .workflow-card ul li { margin-bottom: 0.55rem; line-height: 1.5; }
+  .workflow-card .destacado {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border-radius: 12px; padding: 0.7rem 1rem;
+    margin-top: 0.8rem; font-size: 0.88rem;
+    color: #78350f; border-left: 4px solid #f59e0b;
+  }
+  /* Footer */
+  .footer-nota {
+    margin-top: 3rem; padding: 1.5rem 2rem;
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    border-radius: 1.5rem; font-size: 0.95rem;
+    color: #e0e7ff; text-align: center;
+    box-shadow: 0 10px 30px rgba(49,46,129,0.35);
+  }
+  .footer-nota strong { color: #fbbf24; }
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff; padding: 0.9rem 1.8rem;
+    border-radius: 50px; font-size: 0.95rem; font-weight: 700;
+    box-shadow: 0 15px 40px rgba(16,185,129,0.5);
+    opacity: 0; pointer-events: none;
+    transition: all 0.35s cubic-bezier(0.68,-0.55,0.27,1.55);
+    z-index: 9999;
+    display: flex; align-items: center; gap: 0.5rem;
+    max-width: 90vw;
+  }
+  .toast.visible {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+  .toast.error {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    box-shadow: 0 15px 40px rgba(239,68,68,0.5);
+  }
+  @media (max-width: 640px) {
+    body { padding: 1rem 0.5rem; }
+    .artefacto { padding: 1.5rem 1rem; border-radius: 1.5rem; }
+    .cabecera h1 { font-size: 1.5rem; }
+    .seccion-titulo { font-size: 1.4rem; }
+    .indice { border-radius: 30px; padding: 0.7rem 1rem; }
+    .indice a { font-size: 0.72rem; padding: 0.3rem 0.7rem; }
+    .copiable { font-size: 0.75rem; padding: 0.3rem 0.6rem; }
+    .tabla-combinaciones th, .tabla-combinaciones td { padding: 0.6rem 0.7rem; font-size: 0.8rem; }
+  }</style>
+<div class="artefacto">
+  <div class="cabecera">
+    <h1>🧠 Comandos y prompts 
+      <span>CLIC PARA COPIAR</span>
+    </h1>
+    <div class="badge-version">🎨 Copia con estilo · 1 clic</div>
+  </div>
+  <nav class="indice">
+    <a href="#texto">📄 Texto</a>
+    <a href="#analisis">🔎 Análisis</a>
+    <a href="#aprendizaje">📚 Aprendizaje</a>
+    <a href="#sintesis">📌 Síntesis</a>
+    <a href="#visualizacion">🎨 Visualización</a>
+    <a href="#imagenes">🖼️ Imágenes</a>
+    <a href="#combinaciones">🔗 Combinaciones</a>
+    <a href="#workflow-marca">📈 Flujo de marca</a>
+  </nav>
+  <!-- ===== 1. TEXTO ===== -->
+  <section id="texto" class="seccion">
+    <div class="seccion-titulo">
+      <span class="num">1</span> Texto
+    </div>
+    <div class="grid-2">
+      <div class="tarjeta">
+        <h3>⌨️ Comandos</h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable c-texto" data-copy="/simple">/simple</button> reescribe con palabras sencillas y frases cortas.
+          </li>
+          <li>
+            <button class="copiable c-texto" data-copy="/rewrite">/rewrite</button> mejora la redacción respetando el significado.
+          </li>
+          <li>
+            <button class="copiable c-texto" data-copy="/mejora-esto">/mejora-esto</button> claridad, orden y estilo sin cambiar la idea.
+          </li>
+          <li>
+            <button class="copiable c-texto" data-copy="/polish">/polish</button> pule la versión final: gramática, puntuación, ritmo.
+          </li>
+          <li>
+            <button class="copiable c-texto" data-copy="/whatsapp">/whatsapp</button> formato breve, cercano y fácil de leer en el móvil.
+          </li>
+        </ul>
+      </div>
+      <div class="tarjeta">
+        <h3>💬 Prompts 
+          <span class="etiqueta">plantillas</span>
+        </h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable prompt" data-copy="Reescribe esto para que se entienda en 5 segundos.">Reescribe esto para que se entienda en 5 segundos.</button>
+          </li>
+          <li>
+            <button class="copiable prompt" data-copy="Dame tres versiones: una clara, una persuasiva y una más breve. Dime cuál recomiendas y por qué.">Dame tres versiones: clara, persuasiva y breve. ¿Cuál recomiendas y por qué?</button>
+          </li>
+          <li>
+            <button class="copiable prompt" data-copy="Reduce este texto un 50%. Quita el relleno y las redundancias.">Reduce este texto un 50%. Quita el relleno y las redundancias.</button>
+          </li>
+          <li>
+            <button class="copiable prompt" data-copy="Propón 10 ideas sobre [tema] que mi audiencia todavía no haya visto.">Propón 10 ideas sobre [tema] que mi audiencia aún no haya visto.</button>
+          </li>
+          <li>
+            <button class="copiable prompt" data-copy="Haz este mensaje más persuasivo. Responde directamente a esta objeción: [objeción].">Haz este mensaje más persuasivo. Responde a esta objeción: [objeción].</button>
+          </li>
+          <li>
+            <button class="copiable prompt" data-copy="Extrae lo esencial sobre [tema] en 5 puntos claros.">Extrae lo esencial sobre [tema] en 5 puntos claros.</button>
+          </li>
+          <li>
+            <button class="copiable prompt" data-copy="Reescribe este texto con tono [formal / cercano / profesional] para [destinatario].">Reescribe con tono [formal/cercano/profesional] para [destinatario].</button>
+          </li>
+          <li>
+            <button class="copiable prompt" data-copy="Convierte este texto en un mensaje de 3 frases como máximo, con tono cercano y una llamada a la acción al final.">WhatsApp: 3 frases máx., tono cercano y CTA al final.</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <!-- ===== 2. ANÁLISIS ===== -->
+  <section id="analisis" class="seccion">
+    <div class="seccion-titulo">
+      <span class="num">2</span> Análisis e investigación
+    </div>
+    <div class="grid-2">
+      <div class="tarjeta">
+        <h3>⌨️ Comandos</h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable c-analisis" data-copy="/critic">/critic</button> revisa con espíritu crítico y propone mejoras.
+          </li>
+          <li>
+            <button class="copiable c-analisis" data-copy="/devilsadvocate">/devilsadvocate</button> defiende la postura contraria.
+          </li>
+          <li>
+            <button class="copiable c-analisis" data-copy="/mythvsfact">/mythvsfact</button> separa creencias de hechos comprobados.
+          </li>
+          <li>
+            <button class="copiable c-analisis" data-copy="/proscons">/proscons</button> evalúa pros y contras.
+          </li>
+          <li>
+            <button class="copiable c-analisis" data-copy="/swot">/swot</button> análisis FODA.
+          </li>
+          <li>
+            <button class="copiable c-analisis" data-copy="/rootcause">/rootcause</button> busca el origen real de un problema.
+          </li>
+          <li>
+            <button class="copiable c-analisis" data-copy="/fivewhys">/fivewhys</button> aplica los 5 porqués.
+          </li>
+          <li>
+            <button class="copiable c-analisis" data-copy="/decisionmatrix">/decisionmatrix</button> puntúa opciones con criterios ponderados.
+          </li>
+          <li>
+            <button class="copiable c-analisis" data-copy="/recommendations">/recommendations</button> recomendaciones priorizadas.
+          </li>
+          <li>
+            <button class="copiable c-analisis" data-copy="/actionplan">/actionplan</button> plan con pasos, responsables y plazos.
+          </li>
+        </ul>
+      </div>
+      <div class="tarjeta">
+        <h3>💬 Prompts</h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable prompt" data-copy="Critica esta versión, detecta 3 debilidades y redacta una propuesta mejorada.">Critica esta versión, detecta 3 debilidades y propón una mejora.</button>
+          </li>
+          <li>
+            <button class="copiable prompt" data-copy="Analiza este texto: claridad, capacidad de persuasión y estructura.">Analiza este texto: claridad, persuasión y estructura.</button>
+          </li>
+          <li>
+            <button class="copiable prompt" data-copy="Identifica tres puntos débiles en esta respuesta, explica por qué importan y dame una versión corregida.">Identifica 3 puntos débiles, explica por qué importan y da versión corregida.</button>
+          </li>
+          <li>
+            <button class="copiable prompt" data-copy="Divide el trabajo en fases: 1. Investigar las ideas principales. 2. Resumir los hallazgos. 3. Organizar la información. 4. Redactar el resultado final.">Divide el trabajo en 4 fases: investigar, resumir, organizar y redactar.</button>
+          </li>
+          <li>
+            <button class="copiable prompt" data-copy="Compara estas alternativas con una matriz de decisión usando los criterios [criterios]. Recomienda una y explica el motivo.">Compara con matriz de decisión usando [criterios]. Recomienda una y explica por qué.</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <!-- ===== 3. APRENDIZAJE ===== -->
+  <section id="aprendizaje" class="seccion">
+    <div class="seccion-titulo">
+      <span class="num">3</span> Aprendizaje
+    </div>
+    <div class="grid-2">
+      <div class="tarjeta">
+        <h3>⌨️ Comandos 
+          <span class="etiqueta">tutores</span>
+        </h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable c-aprende" data-copy="/5vo">/5vo</button> o 
+            <button class="copiable c-aprende" data-copy="/eli5">/eli5</button> — explica como a un niño de 5 años.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/enseñame">/enseñame</button> o 
+            <button class="copiable c-aprende" data-copy="/teachme">/teachme</button> — tutor paso a paso.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/ierga">/ierga</button> — define el vocabulario técnico.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/sin-jerga">/sin-jerga</button> — explica sin tecnicismos.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/expert">/expert</button> — nivel experto con terminología.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/firstprinciples">/firstprinciples</button> — razona desde lo más básico.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/deepdive">/deepdive</button> — explicación profunda y exhaustiva.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/analogia">/analogia</button> — analogías de la vida cotidiana.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/socratic">/socratic</button> — guía con preguntas.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/quiz_me">/quiz_me</button> o 
+            <button class="copiable c-aprende" data-copy="/examiname">/examiname</button> — test interactivo.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/te-lo-explico">/te-lo-explico</button> — conversacional adaptado a tu nivel.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/preguntas-de-principiante">/preguntas-de-principiante</button> — dudas comunes.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/por-donde-empiezo">/por-donde-empiezo</button> — ruta ordenada.
+          </li>
+          <li>
+            <button class="copiable c-aprende" data-copy="/aplicalo">/aplicalo</button> — teoría en acciones para un caso real.
+          </li>
+        </ul>
+      </div>
+      <div class="tarjeta">
+        <h3>💬 Prompts</h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable prompt" data-copy="Explícamelo desde cero, como a un principiante, con un caso real.">Explícamelo desde cero, como a un principiante, con un caso real.</button>
+          </li>
+          <li>
+            <button class="copiable prompt" data-copy="Explícame qué es la inteligencia artificial para alguien que empieza. Usa un ejemplo cotidiano, distingue entre IA generativa y automatización, y termina con 3 aplicaciones prácticas.">Explícame IA para principiantes: ejemplo cotidiano, generativa vs automatización y 3 aplicaciones prácticas.</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <!-- ===== 4. SÍNTESIS ===== -->
+  <section id="sintesis" class="seccion">
+    <div class="seccion-titulo">
+      <span class="num">4</span> Síntesis y resumen
+    </div>
+    <div class="tarjeta">
+      <ul class="lista-compacta" style="columns: 2; column-gap: 2rem;">
+        <li>
+          <button class="copiable c-sintesis" data-copy="/resume-este-documento">/resume-este-documento</button> — resume lo esencial.
+        </li>
+        <li>
+          <button class="copiable c-sintesis" data-copy="/ideas-clave">/ideas-clave</button> — lista breve de conceptos principales.
+        </li>
+        <li>
+          <button class="copiable c-sintesis" data-copy="/chuleta">/chuleta</button> — hoja de repaso de una página.
+        </li>
+        <li>
+          <button class="copiable c-sintesis" data-copy="/apuntes-a-mano">/apuntes-a-mano</button> — apuntes con formato cuaderno.
+        </li>
+        <li>
+          <button class="copiable c-sintesis" data-copy="/traduce-a-mi-mundo">/traduce-a-mi-mundo</button> — lleva el contenido a tu día a día.
+        </li>
+      </ul>
+    </div>
+  </section>
+  <!-- ===== 5. VISUALIZACIÓN ===== -->
+  <section id="visualizacion" class="seccion">
+    <div class="seccion-titulo">
+      <span class="num">5</span> Visualización
+    </div>
+    <div class="tarjeta">
+      <ul class="lista-compacta" style="columns: 2; column-gap: 2rem;">
+        <li>
+          <button class="copiable c-visual" data-copy="/visualize">/visualize</button> — propone cómo visualizar el contenido.
+        </li>
+        <li>
+          <button class="copiable c-visual" data-copy="/visualize learning">/visualize learning</button> — explicación visual e interactiva.
+        </li>
+        <li>
+          <button class="copiable c-visual" data-copy="/mindmap">/mindmap</button> — estructura de un mapa mental.
+        </li>
+        <li>
+          <button class="copiable c-visual" data-copy="/diagrama">/diagrama</button> — ordena las ideas paso a paso.
+        </li>
+        <li>
+          <button class="copiable c-visual" data-copy="/sketchnote">/sketchnote</button> — dibujo + notas escritas.
+        </li>
+        <li>
+          <button class="copiable c-visual" data-copy="/sticky-notes">/sticky-notes</button> — ideas breves en notas adhesivas.
+        </li>
+        <li>
+          <button class="copiable c-visual" data-copy="/infographic">/infographic</button> — estructura de una infografía.
+        </li>
+        <li>
+          <button class="copiable c-visual" data-copy="/timeline">/timeline</button> — línea temporal cronológica.
+        </li>
+        <li>
+          <button class="copiable c-visual" data-copy="/beforeafter">/beforeafter</button> — comparativa antes/después.
+        </li>
+        <li>
+          <button class="copiable c-visual" data-copy="/storyboard">/storyboard</button> — guion gráfico escena por escena.
+        </li>
+        <li>
+          <button class="copiable c-visual" data-copy="/comicidactico">/comicidactico</button> — cómic educativo.
+        </li>
+        <li>
+          <button class="copiable c-visual" data-copy="/receta-visual">/receta-visual</button> — procedimiento formato receta.
+        </li>
+        <li>
+          <button class="copiable c-visual" data-copy="/paso-a-paso-visual">/paso-a-paso-visual</button> — guía ilustrada paso a paso.
+        </li>
+      </ul>
+    </div>
+  </section>
+  <!-- ===== 6. IMÁGENES ===== -->
+  <section id="imagenes" class="seccion">
+    <div class="seccion-titulo">
+      <span class="num">6</span> Generación de imágenes
+    </div>
+    <div class="subtitulo">🎥 Planos, ángulos y óptica</div>
+    <div class="grid-2">
+      <div class="tarjeta">
+        <h3>Planos y ángulos</h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable c-imagen" data-copy="/wide_shot">/wide_shot</button> encuadre amplio.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/macro">/macro</button> primer plano extremo 1:1.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/low_angle">/low_angle</button> contrapicado.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/high_angle">/high_angle</button> picado.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/top_down">/top_down</button> vista desde arriba.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/flat_lay">/flat_lay</button> objetos desde arriba.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/cenital">/cenital</button> cámara perpendicular 90°.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/dutch_angle">/dutch_angle</button> horizonte inclinado.
+          </li>
+        </ul>
+      </div>
+      <div class="tarjeta">
+        <h3>Óptica e iluminación</h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable c-imagen" data-copy="/bokeh">/bokeh</button> fondo desenfocado.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/deep_focus">/deep_focus</button> nitidez total.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/telephoto">/telephoto</button> 85-200 mm.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/wide_angle">/wide_angle</button> 14-24 mm.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/golden_hour">/golden_hour</button> luz cálida de atardecer.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/chiaroscuro">/chiaroscuro</button> alto contraste Rembrandt.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/soft_box">/soft_box</button> luz difusa.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/studio">/studio</button> luz limpia y profesional.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/cinematic">/cinematic</button> aspecto de cine.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/relight">/relight</button> reiluminación selectiva.
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="subtitulo">🛠️ Consistencia, edición y restauración</div>
+    <div class="grid-2">
+      <div class="tarjeta">
+        <h3>Consistencia</h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable c-imagen" data-copy="/id_lock">/id_lock</button> bloquea rasgos faciales.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/style_transfer">/style_transfer</button> copia estilo y color.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/asset_lock">/asset_lock</button> fija elementos.
+          </li>
+        </ul>
+      </div>
+      <div class="tarjeta">
+        <h3>Edición y restauración</h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable c-imagen" data-copy="/clean_scratches">/clean_scratches</button> elimina rayones.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/deblur">/deblur</button> recupera nitidez.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/denoise">/denoise</button> reduce el ruido.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/inpaint">/inpaint</button> reconstruye zonas dañadas.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/colorize">/colorize</button> colorea fotos históricas.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/tone_balance">/tone_balance</button> equilibra luces y sombras.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/defade">/defade</button> recupera fotos desvaídas.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/hdreal">/hdreal</button> alta definición hiperrealista.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/enhance4k">/enhance4k</button> mejora a 4K.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/upscale">/upscale</button> agranda sin perder calidad.
+          </li>
+          <li>
+            <button class="copiable c-imagen" data-copy="/vectorize">/vectorize</button> convierte a vectores.
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="subtitulo">🔬 Análisis técnico de imágenes</div>
+    <div class="tarjeta">
+      <ul class="lista-compacta" style="columns: 2; column-gap: 2rem;">
+        <li>
+          <button class="copiable c-imagen" data-copy="/deconstruct">/deconstruct</button> desglose de piezas.
+        </li>
+        <li>
+          <button class="copiable c-imagen" data-copy="/how_it_works">/how_it_works</button> explica esquema paso a paso.
+        </li>
+        <li>
+          <button class="copiable c-imagen" data-copy="/reverse_engineer">/reverse_engineer</button> deduce cómo se creó.
+        </li>
+        <li>
+          <button class="copiable c-imagen" data-copy="/extract_data">/extract_data</button> gráficos a tablas Markdown.
+        </li>
+        <li>
+          <button class="copiable c-imagen" data-copy="/ocr_clean">/ocr_clean</button> transcribe textos manuscritos.
+        </li>
+        <li>
+          <button class="copiable c-imagen" data-copy="/inspect">/inspect</button> deduce info de detalles.
+        </li>
+        <li>
+          <button class="copiable c-imagen" data-copy="/multimodal_sync">/multimodal_sync</button> contrasta texto e imagen.
+        </li>
+        <li>
+          <button class="copiable c-imagen" data-copy="/contextualize">/contextualize</button> identifica época o estilo.
+        </li>
+        <li>
+          <button class="copiable c-imagen" data-copy="/spot_errors">/spot_errors</button> detecta errores o anomalías.
+        </li>
+      </ul>
+    </div>
+    <div class="subtitulo">🎨 Estilos y estética</div>
+    <div class="grid-2">
+      <div class="tarjeta">
+        <h3>Técnicas tradicionales</h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable c-imagen" data-copy="/oil_impasto">/oil_impasto</button> 
+            <button class="copiable c-imagen" data-copy="/watercolor">/watercolor</button> 
+            <button class="copiable c-imagen" data-copy="/woodcut">/woodcut</button> 
+            <button class="copiable c-imagen" data-copy="/charcoal">/charcoal</button> 
+            <button class="copiable c-imagen" data-copy="/ligne_claire">/ligne_claire</button> 
+            <button class="copiable c-imagen" data-copy="/concept_art">/concept_art</button> 
+            <button class="copiable c-imagen" data-copy="/serigrafia">/serigrafia</button> 
+            <button class="copiable c-imagen" data-copy="/comic">/comic</button> 
+            <button class="copiable c-imagen" data-copy="/sketch">/sketch</button> 
+            <button class="copiable c-imagen" data-copy="/hand_drawn">/hand_drawn</button>
+          </li>
+        </ul>
+      </div>
+      <div class="tarjeta">
+        <h3>Render 3D y digital</h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable c-imagen" data-copy="/octane_render">/octane_render</button> 
+            <button class="copiable c-imagen" data-copy="/clay_render">/clay_render</button> 
+            <button class="copiable c-imagen" data-copy="/cel_shading">/cel_shading</button> 
+            <button class="copiable c-imagen" data-copy="/low_poly">/low_poly</button> 
+            <button class="copiable c-imagen" data-copy="/isometric">/isometric</button>
+          </li>
+        </ul>
+      </div>
+      <div class="tarjeta">
+        <h3>Estéticas y movimientos</h3>
+        <ul class="lista-compacta">
+          <li>
+            <button class="copiable c-imagen" data-copy="/retro_scifi">/retro_scifi</button> 
+            <button class="copiable c-imagen" data-copy="/cyberpunk">/cyberpunk</button> 
+            <button class="copiable c-imagen" data-copy="/constructivism">/constructivism</button> 
+            <button class="copiable c-imagen" data-copy="/bauhaus">/bauhaus</button> 
+            <button class="copiable c-imagen" data-copy="/editorial">/editorial</button> 
+            <button class="copiable c-imagen" data-copy="/minimal">/minimal</button> 
+            <button class="copiable c-imagen" data-copy="/luxury">/luxury</button> 
+            <button class="copiable c-imagen" data-copy="/vintage">/vintage</button> 
+            <button class="copiable c-imagen" data-copy="/polaroid">/polaroid</button> 
+            <button class="copiable c-imagen" data-copy="/moody">/moody</button> 
+            <button class="copiable c-imagen" data-copy="/documentary">/documentary</button> 
+            <button class="copiable c-imagen" data-copy="/collage">/collage</button> 
+            <button class="copiable c-imagen" data-copy="/neon">/neon</button> 
+            <button class="copiable c-imagen" data-copy="/black_and_white">/black_and_white</button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <!-- ===== 7. COMBINACIONES ===== -->
+  <section id="combinaciones" class="seccion">
+    <div class="seccion-titulo">
+      <span class="num">7</span> Combinaciones
+    </div>
+    <table class="tabla-combinaciones">
+      <thead>
+        <tr>
+          <th>Propósito</th>
+          <th>Secuencia de comandos</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <strong>Simplificar</strong>
+          </td>
+          <td>
+            <button class="copiable c-combo" data-copy="/resume-este-documento → /sin-jerga → /aplicalo">/resume-este-documento</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/sin-jerga">/sin-jerga</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/aplicalo">/aplicalo</button>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Estudiar</strong>
+          </td>
+          <td>
+            <button class="copiable c-combo" data-copy="/por-donde-empiezo → /chuleta → /examiname">/por-donde-empiezo</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/chuleta">/chuleta</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/examiname">/examiname</button>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Explicar con imágenes</strong>
+          </td>
+          <td>
+            <button class="copiable c-combo" data-copy="/resume-este-documento → /mindmap → /paso-a-paso-visual">/resume-este-documento</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/mindmap">/mindmap</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/paso-a-paso-visual">/paso-a-paso-visual</button>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Redactar</strong>
+          </td>
+          <td>
+            <button class="copiable c-combo" data-copy="/rewrite → /polish → /whatsapp">/rewrite</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/polish">/polish</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/whatsapp">/whatsapp</button>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Decidir</strong>
+          </td>
+          <td>
+            <button class="copiable c-combo" data-copy="/proscons → /decisionmatrix → /recommendations → /actionplan">/proscons</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/decisionmatrix">/decisionmatrix</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/recommendations">/recommendations</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/actionplan">/actionplan</button>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Resolver problemas</strong>
+          </td>
+          <td>
+            <button class="copiable c-combo" data-copy="/fivewhys → /rootcause → /actionplan">/fivewhys</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/rootcause">/rootcause</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/actionplan">/actionplan</button>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Restaurar foto antigua</strong>
+          </td>
+          <td>
+            <button class="copiable c-combo" data-copy="/clean_scratches → /deblur → /denoise → /colorize → /upscale">/clean_scratches</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/deblur">/deblur</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/denoise">/denoise</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/colorize">/colorize</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/upscale">/upscale</button>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            <strong>Fotografía de producto</strong>
+          </td>
+          <td>
+            <button class="copiable c-combo" data-copy="/macro → /soft_box → /bokeh → /enhance4k">/macro</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/soft_box">/soft_box</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/bokeh">/bokeh</button>
+            <span class="flecha">→</span>
+            <button class="copiable c-combo" data-copy="/enhance4k">/enhance4k</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <!-- ===== WORKFLOW DE MARCA ===== -->
+  <section id="workflow-marca" class="seccion">
+    <div class="seccion-titulo">
+      <span class="num">📈</span> Flujo de trabajo para contenido de marca
+    </div>
+    <div class="subtitulo">1 · Atracción en redes sociales 
+      <span class="etiqueta">uso diario</span>
+    </div>
+    <div class="workflow-card">
+      <h4>🎯 Captar atención y aumentar alcance</h4>
+      <ul>
+        <li>
+          <button class="copiable c-marca" data-copy="/reelcover">/reelcover</button> portada de reel o vídeo nuevo.
+        </li>
+        <li>
+          <button class="copiable c-marca" data-copy="/thumbnail">/thumbnail</button> miniatura para YouTube o vídeo largo.
+        </li>
+        <li>
+          <button class="copiable c-marca" data-copy="/quote">/quote</button> cita visual para marca personal.
+        </li>
+        <li>
+          <button class="copiable c-marca" data-copy="/beforeafter">/beforeafter</button> casos de éxito.
+        </li>
+        <li>
+          <button class="copiable c-marca" data-copy="/infographic">/infographic</button> educación del cliente.
+        </li>
+      </ul>
+      <div class="destacado">
+        <strong>Producción recomendada:</strong> 3 portadas · 2 infografías · 2 citas visuales · 1 antes/después.
+      </div>
+    </div>
+    <div class="subtitulo">2 · Construcción de marca 
+      <span class="etiqueta">uso semanal</span>
+    </div>
+    <div class="workflow-card">
+      <h4>🧩 Identidad visual coherente</h4>
+      <ul>
+        <li>
+          <button class="copiable c-marca" data-copy="/branding">/branding</button> lanzamiento de negocio.
+        </li>
+        <li>
+          <button class="copiable c-marca" data-copy="/logo">/logo</button> revisión de identidad.
+        </li>
+        <li>
+          <button class="copiable c-marca" data-copy="/poster">/poster</button> promociones.
+        </li>
+        <li>
+          <button class="copiable c-marca" data-copy="/magazine">/magazine</button> posicionamiento premium.
+        </li>
+      </ul>
+      <div class="destacado">
+        <strong>Resultado:</strong> manual visual · paleta de colores · estilos gráficos · biblioteca de recursos.
+      </div>
+    </div>
+    <div class="subtitulo">3 · Marketing de productos y servicios 
+      <span class="etiqueta">uso comercial</span>
+    </div>
+    <div class="workflow-card">
+      <h4>📢 Conversiones y ventas</h4>
+      <ul>
+        <li>
+          <button class="copiable c-marca" data-copy="/mockup">/mockup</button> 
+          <button class="copiable c-marca" data-copy="/floating">/floating</button> 
+          <button class="copiable c-marca" data-copy="/lifestyle">/lifestyle</button> 
+          <button class="copiable c-marca" data-copy="/premium">/premium</button> 
+          <button class="copiable c-marca" data-copy="/splash">/splash</button> 
+          <button class="copiable c-marca" data-copy="/ad">/ad</button>
+        </li>
+      </ul>
+      <div class="destacado">
+        <strong>Embudo:</strong> Descubrimiento 
+        <button class="copiable c-marca" data-copy="/ad">/ad</button> + 
+        <button class="copiable c-marca" data-copy="/lifestyle">/lifestyle</button> ·
+        Consideración 
+        <button class="copiable c-marca" data-copy="/mockup">/mockup</button> + 
+        <button class="copiable c-marca" data-copy="/floating">/floating</button> ·
+        Decisión 
+        <button class="copiable c-marca" data-copy="/premium">/premium</button> + 
+        <button class="copiable c-marca" data-copy="/splash">/splash</button>
+      </div>
+      <div class="destacado">
+        <strong>Por producto:</strong> 3 anuncios · 2 mockups · 2 lifestyle · 1 imagen premium.
+      </div>
+    </div>
+    <div class="subtitulo">4 · Autoridad tecnológica 
+      <span class="etiqueta">uso mensual</span>
+    </div>
+    <div class="workflow-card">
+      <h4>🚀 Innovación y especialización</h4>
+      <ul>
+        <li>
+          <button class="copiable c-marca" data-copy="/techad">/techad</button> 
+          <button class="copiable c-marca" data-copy="/workspace">/workspace</button> 
+          <button class="copiable c-marca" data-copy="/minimal">/minimal</button> 
+          <button class="copiable c-marca" data-copy="/futuristic">/futuristic</button>
+        </li>
+      </ul>
+      <div class="destacado">
+        <strong>Ideal para:</strong> consultores · creadores · empresas tech · freelancers digitales.
+        <br>
+        <strong>Plan mensual:</strong> 4 workspace · 2 minimalistas · 2 futuristas.
+      </div>
+    </div>
+    <div class="subtitulo">5 · Campañas de alto impacto 
+      <span class="etiqueta">lanzamientos</span>
+    </div>
+    <div class="workflow-card">
+      <h4>💥 Diferenciación visual</h4>
+      <ul>
+        <li>
+          <button class="copiable c-marca" data-copy="/cinematic">/cinematic</button> 
+          <button class="copiable c-marca" data-copy="/filmstill">/filmstill</button> 
+          <button class="copiable c-marca" data-copy="/drone">/drone</button> 
+          <button class="copiable c-marca" data-copy="/night">/night</button> 
+          <button class="copiable c-marca" data-copy="/noir">/noir</button> 
+          <button class="copiable c-marca" data-copy="/action">/action</button> 
+          <button class="copiable c-marca" data-copy="/cyberpunk">/cyberpunk</button>
+        </li>
+      </ul>
+      <div class="destacado">
+        <strong>Cuándo:</strong> lanzamientos · eventos · campañas · storytelling de marca.
+        <br>
+        <em>Consejo: úsalos solo en momentos clave para conservar el impacto.</em>
+      </div>
+    </div>
+    <div class="subtitulo">⏱️ Sistema de trabajo en 15 minutos</div>
+    <div class="workflow-card">
+      <ul>
+        <li>
+          <strong>Paso 1:</strong> genera una idea con 
+          <button class="copiable c-marca" data-copy="/ad">/ad</button>.
+        </li>
+        <li>
+          <strong>Paso 2:</strong> convierte la mejor idea en imagen con 
+          <button class="copiable c-marca" data-copy="/mockup">/mockup</button> o 
+          <button class="copiable c-marca" data-copy="/lifestyle">/lifestyle</button>.
+        </li>
+        <li>
+          <strong>Paso 3:</strong> crea contenido educativo con 
+          <button class="copiable c-marca" data-copy="/infographic">/infographic</button>.
+        </li>
+        <li>
+          <strong>Paso 4:</strong> diseña la portada con 
+          <button class="copiable c-marca" data-copy="/reelcover">/reelcover</button>.
+        </li>
+        <li>
+          <strong>Paso 5:</strong> produce una versión premium con 
+          <button class="copiable c-marca" data-copy="/cinematic">/cinematic</button> o 
+          <button class="copiable c-marca" data-copy="/premium">/premium</button>.
+        </li>
+      </ul>
+    </div>
+  </section>
+  <div class="footer-nota">
+    <strong>✨ Haz clic en cualquier comando o prompt para copiarlo al portapapeles.</strong>
+    <br>
+    El botón se vuelve verde ✅ y aparece una notificación cuando el copiado es exitoso.
+  </div>
+</div>
+<!-- Toast -->
+<div class="toast" id="toast">✓ Copiado al portapapeles</div>
+<script>(function() {
+    const toast = document.getElementById('toast');
+    let toastTimeout = null;
+    function mostrarToast(mensaje, esError = false) {
+      toast.textContent = mensaje;
+      toast.classList.toggle('error', esError);
+      toast.classList.add('visible');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('visible');
+      }, 1800);
+    }
+    async function copiarTexto(texto) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(texto);
+          return true;
+        } catch (e) {}
+      }
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = texto;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+    document.addEventListener('click', async function(e) {
+      const boton = e.target.closest('.copiable');
+      if (!boton) return;
+      const texto = boton.getAttribute('data-copy') || boton.textContent.trim();
+      // Guardar estado original
+      if (boton.dataset.copiando) return;
+      boton.dataset.copiando = 'true';
+      const exito = await copiarTexto(texto);
+      if (exito) {
+        boton.classList.add('copiado');
+        setTimeout(() => {
+          boton.classList.remove('copiado');
+          delete boton.dataset.copiando;
+        }, 1500);
+        mostrarToast('✅ Copiado: ' + (texto.length > 45 ? texto.slice(0, 45) + '…' : texto));
+      } else {
+        delete boton.dataset.copiando;
+        mostrarToast('⚠️ No se pudo copiar. Intenta de nuevo.', true);
+      }
+    });
+  })();</script>

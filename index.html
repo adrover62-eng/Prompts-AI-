@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Directorio IA — Artefactos por Secciones</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-btn: #2563eb;
+      --accent-btn-hover: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* Barra lateral */
+    aside {
+      width: 310px;
+      min-width: 260px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .sidebar-header p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    #buscador {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    #buscador:focus {
+      border-color: var(--accent);
+    }
+
+    .sections-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    .section-block {
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 4px 8px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-count {
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+    }
+
+    .item-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      display: block;
+    }
+
+    .item-btn:hover {
+      background: var(--panel-2);
+    }
+
+    .item-btn.active {
+      background: var(--accent-btn);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .item-sub {
+      display: block;
+      font-size: 0.73rem;
+      opacity: 0.78;
+      margin-top: 2px;
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #334155;
+    }
+
+    .btn-primary {
+      background: var(--accent-btn);
+      border-color: var(--accent-btn);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-btn-hover);
+    }
+
+    /* Área principal */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      color: #0f172a;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 52px;
+      background: var(--panel);
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .current-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    #current-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .viewer-container {
+      flex: 1;
+      position: relative;
+      background: #ffffff;
+    }
+
+    iframe#visor {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #ffffff;
+    }
+
+    /* Modal para añadir artefacto HTML */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal h2 {
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .field textarea {
+      min-height: 180px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 800px) {
+      body {
+        flex-direction: column;
+      }
+      aside {
+        width: 100%;
+        height: 42vh;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      main {
+        height: 58vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="sidebar-header">
+      <h1>Directorio IA</h1>
+      <p>Artefactos organizados por sección</p>
+      <input type="text" id="buscador" placeholder="Buscar por nombre o sección..." oninput="renderizarMenu()" />
+    </div>
+
+    <div class="sections-nav" id="menu-secciones"></div>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-primary" onclick="abrirModal()">+ Añadir HTML</button>
+      <button class="btn" title="Restaurar ejemplos iniciales" onclick="restaurarEjemplos()">Reset</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="current-meta">
+        <span class="badge" id="current-section">TEXTO</span>
+        <span id="current-title">Selecciona un artefacto</span>
+      </div>
+      <button class="btn" onclick="abrirEnPestanaNueva()">Abrir en pestaña</button>
+    </div>
+
+    <div class="viewer-container">
+      <iframe id="visor" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal">
+      <h2>Añadir artefacto HTML al directorio</h2>
+
+      <div class="field">
+        <label for="input-seccion">Sección</label>
+        <select id="input-seccion">
+          <option value="TEXTO">TEXTO</option>
+          <option value="FOTO">FOTO</option>
+          <option value="DISEÑO">DISEÑO</option>
+          <option value="INVESTIGACION">INVESTIGACION</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="input-titulo">Título del artefacto</label>
+        <input type="text" id="input-titulo" placeholder="Ej. Resumen ejecutivo o Prompt de retrato" />
+      </div>
+
+      <div class="field">
+        <label for="input-html">Código HTML completo o fragmento</label>
+        <textarea id="input-html" placeholder="Pega aquí el contenido de tu archivo .html..."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarArtefacto()">Guardar en sección</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "directorio_ia_artefactos_v1";
+    const SECCIONES = ["TEXTO", "FOTO", "DISEÑO", "INVESTIGACION"];
+
+    const ARTEFACTOS_INICIALES = [
+      {
+        id: "txt-1",
+        seccion: "TEXTO",
+        titulo: "Plantilla de redacción y síntesis",
+        html: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{font-family:system-ui,sans-serif;padding:28px;line-height:1.6;color:#1e293b;max-width:800px;margin:auto}h1{color:#0f172a;margin-bottom:10px}.card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin-top:16px}</style></head><body><h1>Sección TEXTO</h1><p>Aquí se mostrarán tus artefactos HTML de redacción, resúmenes, guiones o prompts de texto.</p><div class="card"><strong>Consejo:</strong> Haz clic en <em>+ Añadir HTML</em> en la barra lateral para pegar el contenido de cualquiera de tus archivos exportados.</div></body></html>`
+      },
+      {
+        id: "fot-1",
+        seccion: "FOTO",
+        titulo: "Guía de fotografía y consistencia visual",
+        html: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{font-family:system-ui,sans-serif;padding:28px;line-height:1.6;color:#1e293b;max-width:800px;margin:auto}h1{color:#0f172a;margin-bottom:10px}.tag{display:inline-block;background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:12px}</style></head><body><span class="tag">FOTO</span><h1>Sección FOTO</h1><p>Espacio dedicado a fichas de dirección fotográfica, iluminación, composición o prompts de imagen.</p></body></html>`
+      },
+      {
+        id: "dis-1",
+        seccion: "DISEÑO",
+        titulo: "Sistema de diseño y maquetación",
+        html: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{font-family:system-ui,sans-serif;padding:28px;line-height:1.6;color:#1e293b;max-width:800px;margin:auto}h1{color:#0f172a;margin-bottom:10px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:16px}.box{padding:16px;border-radius:10px;background:#f1f5f9;font-weight:600}</style></head><body><h1>Sección DISEÑO</h1><p>Ideal para infografías HTML, paletas, componentes visuales o presentaciones.</p><div class="grid"><div class="box">Tipografía</div><div class="box">Color &amp; Contraste</div><div class="box">Layout</div></div></body></html>`
+      },
+      {
+        id: "inv-1",
+        seccion: "INVESTIGACION",
+        titulo: "Síntesis y fuentes de investigación",
+        html: `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><style>body{font-family:system-ui,sans-serif;padding:28px;line-height:1.6;color:#1e293b;max-width:800px;margin:auto}h1{color:#0f172a;margin-bottom:10px}li{margin-bottom:8px}</style></head><body><h1>Sección INVESTIGACION</h1><p>Centraliza aquí informes, análisis comparativos y artefactos generados en NotebookLM.</p><ul><li>Hallazgos clave por fuente</li><li>Comparativas y matrices</li><li>Próximos pasos de verificación</li></ul></body></html>`
+      }
+    ];
+
+    let artefactos = cargarArtefactos();
+    let activoId = artefactos[0]?.id || null;
+
+    function cargarArtefactos() {
+      try {
+        const guardado = localStorage.getItem(STORAGE_KEY);
+        if (guardado) {
+          const parsed = JSON.parse(guardado);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.error("Error leyendo localStorage:", e);
+      }
+      return structuredClone(ARTEFACTOS_INICIALES);
+    }
+
+    function guardarEnStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(artefactos));
+    }
+
+    function renderizarMenu() {
+      const contenedor = document.getElementById("menu-secciones");
+      const filtro = document.getElementById("buscador").value.trim().toLowerCase();
+      contenedor.innerHTML = "";
+
+      SECCIONES.forEach((sec) => {
+        const items = artefactos.filter((item) => {
+          const coincideSec = item.seccion === sec;
+          if (!coincideSec) return false;
+          if (!filtro) return true;
+          return (
+            item.titulo.toLowerCase().includes(filtro) ||
+            item.seccion.toLowerCase().includes(filtro)
+          );
+        });
+
+        const block = document.createElement("div");
+        block.className = "section-block";
+
+        const title = document.createElement("div");
+        title.className = "section-title";
+        title.innerHTML = `<span>${sec}</span><span class="section-count">${items.length}</span>`;
+        block.appendChild(title);
+
+        if (items.length === 0) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "font-size:0.78rem;color:var(--muted);padding:4px 8px;";
+          empty.textContent = "Sin elementos";
+          block.appendChild(empty);
+        } else {
+          items.forEach((item) => {
+            const btn = document.createElement("button");
+            btn.className = "item-btn" + (item.id === activoId ? " active" : "");
+            btn.innerHTML = `${escaparHtml(item.titulo)}<span class="item-sub">${item.seccion}</span>`;
+            btn.onclick = () => seleccionarArtefacto(item.id);
+            block.appendChild(btn);
+          });
+        }
+
+        contenedor.appendChild(block);
+      });
+    }
+
+    function seleccionarArtefacto(id) {
+      const item = artefactos.find((a) => a.id === id);
+      if (!item) return;
+      activoId = item.id;
+
+      document.getElementById("current-section").textContent = item.seccion;
+      document.getElementById("current-title").textContent = item.titulo;
+      document.getElementById("visor").srcdoc = item.html;
+
+      renderizarMenu();
+    }
+
+    function abrirEnPestanaNueva() {
+      const item = artefactos.find((a) => a.id === activoId);
+      if (!item) return;
+      const blob = new Blob([item.html], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener,noreferrer");
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function abrirModal() {
+      document.getElementById("input-titulo").value = "";
+      document.getElementById("input-html").value = "";
+      document.getElementById("modal-backdrop").classList.add("open");
+      document.getElementById("input-titulo").focus();
+    }
+
+    function cerrarModal() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    function guardarArtefacto() {
+      const seccion = document.getElementById("input-seccion").value;
+      const titulo = document.getElementById("input-titulo").value.trim();
+      const html = document.getElementById("input-html").value.trim();
+
+      if (!titulo || !html) {
+        alert("Escribe un título y pega el código HTML antes de guardar.");
+        return;
+      }
+
+      const nuevo = {
+        id: "art-" + Date.now(),
+        seccion,
+        titulo,
+        html
+      };
+
+      artefactos.push(nuevo);
+      guardarEnStorage();
+      cerrarModal();
+      seleccionarArtefacto(nuevo.id);
+    }
+
+    function restaurarEjemplos() {
+      if (!confirm("¿Restaurar los elementos de ejemplo y borrar los añadidos en este navegador?")) return;
+      artefactos = structuredClone(ARTEFACTOS_INICIALES);
+      guardarEnStorage();
+      activoId = artefactos[0]?.id || null;
+      renderizarMenu();
+      if (activoId) seleccionarArtefacto(activoId);
+    }
+
+    function escaparHtml(str) {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    renderizarMenu();
+    if (activoId) seleccionarArtefacto(activoId);
+  </script>
+</body>
+</html>

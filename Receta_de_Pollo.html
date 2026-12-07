@@ -1,0 +1,2473 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="canopy">
+<title>Cuaderno de Recetas Instant Pot — Explorador, Porciones y Temporizadores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&amp;family=Nunito+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>:root {
+      color-scheme: light;
+      /* Page and surfaces (earth strata) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+      --error-container: #f8dada;
+      --on-error-container: #7a1c1a;
+      /* Data series */
+      --data-1: #366948;
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+      /* Fonts */
+      --font-headline: 'Literata', serif;
+      --font-body: 'Nunito Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-sm: 0.375rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+      /* Style effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+      --border-soft: 1px solid rgb(203 197 184 / 0.65);
+      --border-outline: 1px solid var(--outline);
+      --focus-glow: 0 0 0 4px rgb(54 105 72 / 0.18);
+      /* Shared tokens */
+      --positive: #2c6b42;
+      --positive-container: #d8efe0;
+      --warning: #8f5822;
+      --warning-container: #f2d4a7;
+      --focus: #366948;
+      /* Dashboard / Tool type scale */
+      --display-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-glow);
+    }
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1220px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+    /* Masthead */
+    .masthead {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--border-soft);
+    }
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .kicker {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .page-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .lede {
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      margin: var(--space-sm) 0 0 0;
+      font-size: var(--body-size);
+    }
+    .masthead-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    /* Scope transparency banner */
+    .scope-note {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .scope-note-icon {
+      color: var(--tertiary);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    /* KPI / Summary Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+    }
+    .card.is-leaf-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .kpi-card {
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+    }
+    .card.is-leaf-highlight .kpi-label {
+      color: var(--on-primary-container);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2rem);
+      line-height: 1.15;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+    }
+    .card.is-leaf-highlight .kpi-value {
+      color: var(--on-primary-container);
+    }
+    .kpi-caption {
+      font-size: 0.85rem;
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .card.is-leaf-highlight .kpi-caption {
+      color: var(--on-primary-container);
+      opacity: 0.9;
+    }
+    /* Section Headings */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-subtitle {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      max-width: 65ch;
+    }
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      box-shadow: var(--shadow-soft-hover);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-ochre {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .btn-ochre:hover:not(:disabled) {
+      box-shadow: var(--shadow-soft);
+    }
+    .btn-danger {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      font-size: 0.85rem;
+    }
+    /* Filter Bar */
+    .filter-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: var(--space-lg);
+      align-items: end;
+      margin-bottom: var(--space-lg);
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      display: block;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .filter-pill {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 0;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .filter-pill:hover {
+      background: var(--surface-container-high);
+    }
+    .filter-pill.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .text-input, .number-input, .select-input {
+      min-height: 44px;
+      width: 100%;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+    /* Recipe Cards Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-wrapper {
+      container-type: inline-size;
+    }
+    .recipe-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      height: 100%;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: transform var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+      text-align: left;
+      width: 100%;
+      border: 0;
+    }
+    .recipe-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft-hover);
+    }
+    .recipe-card.is-selected-card {
+      background: var(--surface-container);
+      box-shadow: var(--shadow-soft-hover), inset 0 0 0 2px var(--primary);
+    }
+    .recipe-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .badge {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px var(--space-sm);
+      border-radius: var(--rounded-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-ochre {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .badge-leaf {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .recipe-card.is-selected-card .badge-leaf {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .badge-neutral {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .recipe-card-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      margin: 0;
+    }
+    .recipe-card-meta {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    /* Canopy Almanac / Cycle Strip */
+    .season-strip {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .season-label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+    }
+    .season-cells {
+      display: flex;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+    .season-cell {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      min-width: 26px;
+      height: 24px;
+      padding: 0 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--rounded-sm);
+      background: var(--surface-container-high);
+      color: var(--secondary);
+    }
+    .season-cell.is-prep {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      font-weight: 700;
+    }
+    .season-cell.is-peak {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+    .recipe-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--border-soft);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+    }
+    /* Empty state for filters */
+    .empty-state {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    /* Active Recipe Workbench (Asymmetric 2-column) */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .workbench-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    /* Portion Calculator Card */
+    .calculator-card {
+      box-shadow: var(--shadow-soft);
+    }
+    .portion-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .factor-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      padding: 4px var(--space-sm);
+      border-radius: var(--rounded-sm);
+    }
+    .portion-controls {
+      display: grid;
+      grid-template-columns: auto 84px auto minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+    .portion-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .range-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .liquid-alert {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+      margin-bottom: var(--space-md);
+    }
+    /* Ingredient Checklist */
+    .ingredient-group-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+      margin: var(--space-md) 0 var(--space-sm) 0;
+    }
+    .ingredient-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .ingredient-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--background);
+      min-height: 44px;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .ingredient-item:hover {
+      background: var(--surface-container);
+    }
+    .ingredient-item.is-checked {
+      opacity: 0.65;
+      text-decoration: line-through;
+    }
+    .ingredient-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .ingredient-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .ingredient-qty {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--primary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .ingredient-tools {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--border-soft);
+    }
+    .inline-status {
+      font-size: 0.85rem;
+      color: var(--positive);
+      font-weight: 600;
+      min-height: 1.4em;
+    }
+    /* Integrated Timers Console */
+    .timer-console {
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .timer-console-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .timer-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .active-timers-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .timer-item {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      box-shadow: var(--shadow-soft);
+    }
+    .timer-item.is-done {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .timer-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .timer-clock {
+      font-family: var(--font-label);
+      font-size: clamp(1.5rem, 1.25rem + 1vw, 2.1rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .timer-item.is-done .timer-clock {
+      color: var(--on-tertiary-container);
+    }
+    .timer-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      overflow: hidden;
+    }
+    .timer-progress-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .timer-item.is-done .timer-progress-fill {
+      background: var(--tertiary);
+    }
+    .timer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .custom-timer-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 92px auto;
+      gap: var(--space-sm);
+      align-items: end;
+      padding-top: var(--space-sm);
+      border-top: var(--border-soft);
+    }
+    /* Step-by-step Instructions */
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .step-card {
+      background: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-left: 4px solid var(--surface-container-high);
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  opacity var(--dur-micro) var(--ease-out);
+    }
+    .step-card.is-pressure {
+      border-left-color: var(--primary);
+    }
+    .step-card.is-saute {
+      border-left-color: var(--tertiary);
+    }
+    .step-card.is-done {
+      opacity: 0.65;
+    }
+    .step-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .step-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.85rem;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded-sm);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-card.is-pressure .step-num {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .step-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.0625rem;
+      margin: 0;
+    }
+    .step-body {
+      margin: 0;
+      color: var(--on-surface);
+      max-width: 65ch;
+    }
+    .step-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .step-timer-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    /* Comparison Chart & Table */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    .chart-box {
+      width: 100%;
+      overflow-x: auto;
+      padding: var(--space-sm) 0;
+    }
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    thead th {
+      background: var(--surface-container);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--border-soft);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: var(--space-md);
+      border-bottom: var(--border-soft);
+      vertical-align: top;
+    }
+    tbody tr {
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    tbody tr:hover {
+      background: var(--surface-container);
+    }
+    tbody tr.is-selected-row {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .mono-cell {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    /* Footer */
+    .source-footer {
+      border-top: var(--border-soft);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    /* Scroll reveal */
+    .reveal-section {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-long) var(--ease-out),
+                  transform var(--dur-long) var(--ease-out);
+    }
+    /* Responsive container & page breakpoints */
+    @container (max-width: 320px) {
+      .season-strip {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-panel {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .workbench-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .portion-controls {
+        grid-template-columns: auto 1fr auto;
+      }
+      .portion-slider-wrap {
+        grid-column: 1 / -1;
+      }
+      .custom-timer-form {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }</style>
+<main class="page-grid"><!-- Masthead -->
+  <header class="masthead">
+    <div class="masthead-top">
+      <div>
+        <p class="kicker">Almanaque de Cocina · Olla a Presión Eléctrica</p>
+        <h1 class="page-title">Cuaderno de Recetas Instant Pot</h1>
+        <p class="lede">Explorador interactivo con las cuatro recetas de cocción a presión del cuaderno: ajuste dinámico de porciones e ingredientes, guía paso a paso y temporizadores integrados para salteado, alta presión y despresurización.</p>
+      </div>
+      <div class="masthead-actions">
+        <button type="button" id="btn-sound-toggle" class="btn btn-secondary" onclick="toggleSound()">
+          <i data-lucide="volume-2" aria-hidden="true"></i>
+          <span id="sound-label">Aviso sonoro: Activo</span>
+        </button>
+        <button type="button" id="btn-reset-all" class="btn btn-secondary" onclick="handleResetAll(this)">
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          <span>Reiniciar cuaderno</span>
+        </button>
+      </div>
+    </div>
+    <div class="scope-note" role="note">
+      <i data-lucide="book-open" class="scope-note-icon" aria-hidden="true"></i>
+      <span>
+        <strong>Contenido de la fuente:</strong> la nota guardada («Recetas Instant Pot») reúne cuatro recetas completas de olla a presión: dos estofados de ternera (uno tradicional y otro en fricandó con picada), carne en salsa y sudado de solomillo con verduras. No hay recetas independientes de pollo ni de salsas sueltas en la nota actual.
+      </span>
+    </div>
+  </header>
+    <!-- Summary KPIs -->
+  <section aria-label="Resumen del recetario" class="kpi-grid">
+    <article class="card kpi-card">
+      <span class="kpi-label">Recetas del cuaderno</span>
+      <span class="kpi-value" id="kpi-recipe-count">4</span>
+      <span class="kpi-caption">Estofado · Fricandó · Salsa · Sudado</span>
+    </article>
+    <article class="card kpi-card">
+      <span class="kpi-label">Alta presión habitual</span>
+      <span class="kpi-value">20–25 min</span>
+      <span class="kpi-caption">Modos Meat/Stew y Pressure Cook</span>
+    </article>
+    <article class="card kpi-card">
+      <span class="kpi-label">Despresurización</span>
+      <span class="kpi-value">5–10 min</span>
+      <span class="kpi-caption">Natural Release + liberación manual</span>
+    </article>
+    <article class="card kpi-card" id="kpi-timer-card">
+      <span class="kpi-label">Temporizadores activos</span>
+      <span class="kpi-value" id="kpi-active-timers" style="color: var(--primary);">0</span>
+      <span class="kpi-caption" id="kpi-timer-status">Listo para iniciar desde cualquier paso</span>
+    </article>
+  </section>
+    <!-- Recipe Explorer & Filters -->
+  <section aria-labelledby="explorer-heading">
+    <div class="section-header">
+      <div>
+        <h2 id="explorer-heading" class="section-title">Explorador de recetas por tipo de preparación</h2>
+        <p class="section-subtitle">Filtra por método culinario, duración de presión o ingrediente, y selecciona una ficha para abrir su escalador y temporizadores.</p>
+      </div>
+    </div>
+    <div class="filter-panel">
+      <div class="filter-group">
+        <span class="field-label">Tipo de preparación</span>
+        <div class="pill-row" role="group" aria-label="Filtrar por tipo de preparación">
+          <button type="button" class="filter-pill is-active" data-filter-type="todas" onclick="setTypeFilter('todas')">Todas (4)</button>
+          <button type="button" class="filter-pill" data-filter-type="estofado" onclick="setTypeFilter('estofado')">Estofados (2)</button>
+          <button type="button" class="filter-pill" data-filter-type="salsa" onclick="setTypeFilter('salsa')">En salsa y picada (2)</button>
+          <button type="button" class="filter-pill" data-filter-type="sudado" onclick="setTypeFilter('sudado')">Sudado (1)</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <span class="field-label">Cocción a presión</span>
+        <div class="pill-row" role="group" aria-label="Filtrar por tiempo de presión">
+          <button type="button" class="filter-pill is-active" data-filter-pressure="todos" onclick="setPressureFilter('todos')">Todos</button>
+          <button type="button" class="filter-pill" data-filter-pressure="20" onclick="setPressureFilter('20')">20 min</button>
+          <button type="button" class="filter-pill" data-filter-pressure="25" onclick="setPressureFilter('25')">25 min</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label for="recipe-search" class="field-label">Buscar ingrediente, corte o modo</label>
+        <input type="search" id="recipe-search" class="text-input" placeholder="Ej.: moixernons, solomillo, Meat/Stew…" oninput="setSearchQuery(this.value)">
+      </div>
+    </div>
+    <div id="recipes-grid" class="card-grid"></div>
+    <div id="recipes-empty" class="empty-state" style="display: none;">
+      <p>
+        <strong>No hay recetas que coincidan con los filtros actuales.</strong> Prueba limpiar la búsqueda o volver a mostrar las cuatro preparaciones del cuaderno.
+      </p>
+      <button type="button" class="btn btn-primary" onclick="clearFilters()">Mostrar todas las recetas</button>
+    </div>
+  </section>
+    <!-- Active Recipe Workbench -->
+  <section aria-labelledby="workbench-heading" id="workbench-section">
+    <div class="section-header">
+      <div>
+        <p class="kicker" id="wb-kicker">Receta activa en mesa de trabajo</p>
+        <h2 id="workbench-heading" class="section-title">Estofado de Ternera Tradicional en Instant Pot</h2>
+        <p class="section-subtitle" id="wb-subtitle">Modo Meat/Stew en Alta Presión · 25 min presión + 10 min liberación natural</p>
+      </div>
+    </div>
+    <div class="workbench-grid"><!-- Left Column: Dynamic Portion Calculator & Ingredients -->
+      <div class="workbench-col">
+        <article class="card calculator-card">
+          <div class="portion-header">
+            <div>
+              <h3 class="section-title" style="font-size: var(--subhead-size);">Calculador dinámico de porciones</h3>
+              <p class="section-subtitle" id="portion-base-note" style="font-size: 0.85rem;">Base original: 4 porciones</p>
+            </div>
+            <span class="factor-readout" id="scale-factor-badge">Factor ×1.00</span>
+          </div>
+          <div class="portion-controls">
+            <div>
+              <span class="field-label" style="margin-bottom: var(--space-xs);">Menos</span>
+              <button type="button" class="btn btn-secondary" aria-label="Reducir una porción" onclick="stepServings(-1)">−</button>
+            </div>
+            <div>
+              <label for="servings-number" class="field-label" style="margin-bottom: var(--space-xs);">Porciones</label>
+              <input type="number" id="servings-number" class="number-input" min="1" max="16" step="1" value="4" oninput="syncServingsFromNumber(this.value)">
+            </div>
+            <div>
+              <span class="field-label" style="margin-bottom: var(--space-xs);">Más</span>
+              <button type="button" class="btn btn-secondary" aria-label="Aumentar una porción" onclick="stepServings(1)">+</button>
+            </div>
+            <div class="portion-slider-wrap">
+              <label for="servings-slider" class="field-label" style="margin-bottom: var(--space-xs);">Ajuste continuo (1–16)</label>
+              <input type="range" id="servings-slider" class="range-slider" min="1" max="16" step="1" value="4" oninput="syncServingsFromSlider(this.value)">
+            </div>
+          </div>
+          <div class="portion-presets" role="group" aria-label="Porciones rápidas">
+            <button type="button" class="filter-pill" data-preset-servings="2" onclick="setServingsPreset(2)">2 porciones</button>
+            <button type="button" class="filter-pill is-active" data-preset-servings="4" onclick="setServingsPreset(4)">4 porciones (base)</button>
+            <button type="button" class="filter-pill" data-preset-servings="6" onclick="setServingsPreset(6)">6 porciones</button>
+            <button type="button" class="filter-pill" data-preset-servings="8" onclick="setServingsPreset(8)">8 porciones</button>
+          </div>
+          <div id="liquid-safety-alert" class="liquid-alert" style="display: none;" role="alert">
+            <i data-lucide="droplets" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px;"></i>
+            <span id="liquid-safety-text"></span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span class="field-label">Lista de ingredientes escalada</span>
+            <span class="field-label" id="ingredients-progress">0 de 0 listos</span>
+          </div>
+          <div id="ingredients-container"></div>
+          <div class="ingredient-tools">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportIngredientsTxt()">
+              <i data-lucide="download" aria-hidden="true"></i>
+              <span>Descargar lista (.txt)</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearCheckedIngredients()">
+              <span>Desmarcar ingredientes</span>
+            </button>
+            <span id="export-feedback" class="inline-status" role="status"></span>
+          </div>
+        </article>
+      </div>
+        <!-- Right Column: Integrated Timers Console + Interactive Steps -->
+      <div class="workbench-col"><!-- Integrated Timers -->
+        <article class="card is-leaf-highlight timer-console" aria-labelledby="timers-heading">
+          <div class="timer-console-head">
+            <div>
+              <h3 id="timers-heading" class="section-title" style="font-size: var(--subhead-size); color: var(--on-primary-container);">Temporizadores de cocción integrados</h3>
+              <p style="margin: 0; font-size: 0.875rem; color: var(--on-primary-container); opacity: 0.9;">Controla las fases de salteado, alta presión y despresurización de esta receta.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="stopSoundAlert()" id="btn-mute-alarm" style="display: none;">
+              <i data-lucide="bell-off" aria-hidden="true"></i>
+              <span>Detener aviso</span>
+            </button>
+          </div>
+          <div>
+            <span class="field-label" style="color: var(--on-primary-container); margin-bottom: var(--space-xs); display: block;">Accesos directos de la receta activa</span>
+            <div id="recipe-timer-presets" class="timer-presets-row"></div>
+          </div>
+          <div id="active-timers-container" class="active-timers-list"></div>
+          <div class="custom-timer-form">
+            <div>
+              <label for="custom-timer-name" class="field-label" style="color: var(--on-primary-container); margin-bottom: var(--space-xs);">Etiqueta personalizada</label>
+              <input type="text" id="custom-timer-name" class="text-input" placeholder="Ej.: Dorar segunda tanda">
+            </div>
+            <div>
+              <label for="custom-timer-phase" class="field-label" style="color: var(--on-primary-container); margin-bottom: var(--space-xs);">Fase</label>
+              <select id="custom-timer-phase" class="select-input">
+                <option value="Salteado">Salteado</option>
+                <option value="Alta Presión">Alta Presión</option>
+                <option value="Despresurización">Despresurización</option>
+                <option value="Preparación">Preparación</option>
+              </select>
+            </div>
+            <div>
+              <label for="custom-timer-minutes" class="field-label" style="color: var(--on-primary-container); margin-bottom: var(--space-xs);">Minutos</label>
+              <input type="number" id="custom-timer-minutes" class="number-input" min="1" max="120" value="5">
+            </div>
+            <div>
+              <button type="button" class="btn btn-primary" onclick="addCustomTimer()">
+                <i data-lucide="plus" aria-hidden="true"></i>
+                <span>Añadir</span>
+              </button>
+            </div>
+          </div>
+        </article>
+          <!-- Step-by-step guide -->
+        <article class="card">
+          <div class="section-header" style="margin-bottom: var(--space-md);">
+            <div>
+              <h3 class="section-title" style="font-size: var(--subhead-size);">Paso a paso en Instant Pot</h3>
+              <p class="section-subtitle" id="steps-progress-text" style="font-size: 0.875rem;">0 de 6 pasos completados</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="clearCompletedSteps()">Reiniciar pasos</button>
+          </div>
+          <ol id="steps-list" class="steps-list"></ol>
+        </article>
+      </div>
+    </div>
+  </section>
+    <!-- Comparative Table & Timeline Chart -->
+  <section aria-labelledby="comparison-heading">
+    <div class="section-header">
+      <div>
+        <h2 id="comparison-heading" class="section-title">Tabla comparativa de tiempos y despresurización</h2>
+        <p class="section-subtitle">Referencia rápida de programación para comparar preparación, salteado, presión alta y liberación de vapor entre las cuatro recetas.</p>
+      </div>
+    </div>
+    <div class="comparison-grid">
+      <article class="card">
+        <div class="legend-row" aria-label="Leyenda de fases de tiempo">
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: var(--data-4);"></span>Hidratación / Prep
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: var(--data-2);"></span>Salteado / Reducción
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: var(--data-1);"></span>Alta Presión
+          </span>
+          <span class="legend-item">
+            <span class="legend-swatch" style="background: var(--data-3);"></span>Despresurización / Reposo
+          </span>
+        </div>
+        <div id="timeline-chart-container" class="chart-box" style="min-height: 220px;"></div>
+      </article>
+      <article class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Receta</th>
+                <th>Tipo</th>
+                <th>Modo Instant Pot</th>
+                <th>Salteado / Prep</th>
+                <th>Alta Presión</th>
+                <th>Despresurización</th>
+                <th>Acabado</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-table-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+  <footer class="source-footer">
+    <span>Fuente: nota del cuaderno «Recetas Instant Pot» (cuatro recetas para olla a presión eléctrica).</span>
+    <span>Los tiempos de salteado sin cifra fija en las recetas se muestran como orientación ajustable en el temporizador.</span>
+  </footer>
+</main>
+<api-shim></api-shim>
+<script>const RECIPES = [
+      {
+        id: `estofado-tradicional`,
+        title: `Estofado de Ternera Tradicional en Instant Pot`,
+        prepCategory: `estofado`,
+        tags: [`Estofado`, `Ternera`],
+        mode: `Sauté + Meat/Stew (Alta Presión)`,
+        baseServings: 4,
+        servingsNote: `Base de referencia estándar para 500 g de carne`,
+        pressureMin: 25,
+        releaseMin: 10,
+        releaseLabel: `Natural Release 10 min + válvula manual`,
+        sauteLabel: `Sellar tandas + sofrito (orient. ~8 min)`,
+        sauteChartMin: 8,
+        prepChartMin: 0,
+        finishChartMin: 5,
+        finishLabel: `5 min calor residual con guisantes`,
+        phaseStrip: [
+          { code: `SE`, state: `is-prep`, label: `Sauté: sellar carne y sofrito` },
+          { code: `25m`, state: `is-peak`, label: `Meat/Stew Alta Presión: 25 min` },
+          { code: `10m`, state: `is-prep`, label: `Natural Release: 10 min` },
+          { code: `5m`, state: `is-prep`, label: `Reposo final: 5 min` }
+        ],
+        ingredientGroups: [
+          {
+            group: `Ingredientes principales`,
+            items: [
+              { id: `est-carne`, name: `Ternera en dados`, qty: 500, unit: `g`, scalable: true },
+              { id: `est-patatas`, name: `Patatas en cubos`, qty: 300, unit: `g`, scalable: true },
+              { id: `est-guisantes`, name: `Guisantes congelados`, qty: 150, unit: `g`, scalable: true },
+              { id: `est-cebolla`, name: `Cebolla`, qty: 1, unit: `ud.`, scalable: true },
+              { id: `est-zanahoria`, name: `Zanahoria`, qty: 1, unit: `ud.`, scalable: true },
+              { id: `est-apio`, name: `Tallo de apio`, qty: 1, unit: `ud.`, scalable: true },
+              { id: `est-caldo`, name: `Caldo vegetal`, qty: 200, unit: `ml`, scalable: true, isLiquid: true }
+            ]
+          },
+          {
+            group: `Condimentos`,
+            items: [
+              { id: `est-aceite`, name: `Aceite de oliva`, qty: null, unit: `al gusto`, scalable: false },
+              { id: `est-tomate`, name: `Concentrado de tomate`, qty: null, unit: `al gusto`, scalable: false },
+              { id: `est-laurel`, name: `Hojas de laurel`, qty: null, unit: `al gusto`, scalable: false },
+              { id: `est-vino`, name: `Vino (opcional para desglasar)`, qty: null, unit: `opcional`, scalable: false },
+              { id: `est-sal`, name: `Sal y pimienta`, qty: null, unit: `al gusto`, scalable: false }
+            ]
+          }
+        ],
+        timerPresets: [
+          { id: `est-t-saute`, label: `Sellar carne y sofrito (orient.)`, phase: `Salteado`, minutes: 8, valve: `Tapa abierta` },
+          { id: `est-t-press`, label: `Meat/Stew Alta Presión`, phase: `Alta Presión`, minutes: 25, valve: `Válvula en Sellado` },
+          { id: `est-t-rel`, label: `Natural Release`, phase: `Despresurización`, minutes: 10, valve: `Esperar 10 min antes de abrir` },
+          { id: `est-t-fin`, label: `Reposo con guisantes`, phase: `Preparación`, minutes: 5, valve: `Calor residual` }
+        ],
+        steps: [
+          {
+            num: 1,
+            title: `Sellar la carne`,
+            phaseType: `saute`,
+            modeTag: `Sauté`,
+            text: `En función Sauté (sofreír), dora la carne en varias tandas con aceite.`,
+            timers: [{ label: `Salteado orientativo (6 min)`, phase: `Salteado`, minutes: 6, valve: `Tapa abierta` }]
+          },
+          {
+            num: 2,
+            title: `Sofrito`,
+            phaseType: `saute`,
+            modeTag: `Sauté`,
+            text: `Sofríe la cebolla, zanahoria y apio; añade el concentrado de tomate y desglasa con vino si lo deseas.`,
+            timers: []
+          },
+          {
+            num: 3,
+            title: `Montaje`,
+            phaseType: `prep`,
+            modeTag: `Montaje`,
+            text: `Reincorpora la carne, las patatas, el laurel, la sal, la pimienta y el caldo vegetal.`,
+            timers: []
+          },
+          {
+            num: 4,
+            title: `Cocción a presión`,
+            phaseType: `pressure`,
+            modeTag: `Meat/Stew · Alta Presión`,
+            text: `Cierra la tapa y programa el modo Meat/Stew en Alta Presión durante 25 minutos.`,
+            timers: [{ label: `Meat/Stew Alta Presión`, phase: `Alta Presión`, minutes: 25, valve: `Válvula en Sellado` }]
+          },
+          {
+            num: 5,
+            title: `Despresurización`,
+            phaseType: `release`,
+            modeTag: `Natural Release`,
+            text: `Deja reposar 10 minutos para una liberación natural de vapor (Natural Release) antes de abrir la válvula manual.`,
+            timers: [{ label: `Liberación natural`, phase: `Despresurización`, minutes: 10, valve: `Luego abrir válvula manual` }]
+          },
+          {
+            num: 6,
+            title: `Toque final`,
+            phaseType: `finish`,
+            modeTag: `Calor residual`,
+            text: `Retira el laurel, añade los guisantes congelados y deja reposar 5 minutos con el calor residual antes de servir.`,
+            timers: [{ label: `Reposo con guisantes`, phase: `Preparación`, minutes: 5, valve: `Calor residual` }]
+          }
+        ]
+      },
+      {
+        id: `fricando`,
+        title: `Fricandó en Instant Pot (Ternera Estofada con Moixernons)`,
+        prepCategory: `estofado`,
+        alsoSalsa: true,
+        tags: [`Estofado`, `En salsa / Picada`, `Ternera`],
+        mode: `Sauté + Pressure Cook (Alto)`,
+        baseServings: 4,
+        servingsNote: `4 personas (receta original)`,
+        pressureMin: 25,
+        releaseMin: 10,
+        releaseLabel: `Natural Release 10 min`,
+        sauteLabel: `2 min vino + 5 min picada (+ marcado)`,
+        sauteChartMin: 7,
+        prepChartMin: 20,
+        finishChartMin: 0,
+        finishLabel: `Reducción final 5 min en Sauté bajo`,
+        phaseStrip: [
+          { code: `20m`, state: `is-prep`, label: `Hidratar moixernons: 20 min` },
+          { code: `2m`, state: `is-prep`, label: `Reducir vino: 2 min` },
+          { code: `25m`, state: `is-peak`, label: `Pressure Cook Alto: 25 min` },
+          { code: `10m`, state: `is-prep`, label: `Natural Release: 10 min` },
+          { code: `5m`, state: `is-prep`, label: `Reducir con picada: 5 min` }
+        ],
+        ingredientGroups: [
+          {
+            group: `Ingredientes principales`,
+            items: [
+              { id: `fri-carne`, name: `Ternera (llata o culata en filetes finos)`, qty: 800, unit: `g`, scalable: true },
+              { id: `fri-setas`, name: `Moixernons deshidratados`, qty: 30, unit: `g`, scalable: true },
+              { id: `fri-cebolla`, name: `Cebolla picada`, qty: 1, unit: `ud.`, scalable: true },
+              { id: `fri-tomates`, name: `Tomates rallados`, qty: 2, unit: `ud.`, scalable: true },
+              { id: `fri-ajo`, name: `Diente de ajo picado`, qty: 1, unit: `ud.`, scalable: true },
+              { id: `fri-vino`, name: `Vino blanco`, qty: 150, unit: `ml`, scalable: true, isLiquid: true },
+              { id: `fri-caldo`, name: `Caldo de carne`, qty: 300, unit: `ml`, scalable: true, isLiquid: true },
+              { id: `fri-harina`, name: `Harina (para enharinar)`, qty: null, unit: `c/n`, scalable: false },
+              { id: `fri-aceite`, name: `Aceite de oliva, sal y pimienta`, qty: null, unit: `al gusto`, scalable: false }
+            ]
+          },
+          {
+            group: `Picada tradicional`,
+            items: [
+              { id: `fri-frutos`, name: `Almendras, avellanas, ajo y perejil`, qty: null, unit: `al gusto`, scalable: false },
+              { id: `fri-galleta`, name: `Galleta maría`, qty: 1, unit: `ud.`, scalable: true }
+            ]
+          }
+        ],
+        timerPresets: [
+          { id: `fri-t-hid`, label: `Hidratar moixernons`, phase: `Preparación`, minutes: 20, valve: `Agua tibia aparte` },
+          { id: `fri-t-vino`, label: `Reducir vino blanco`, phase: `Salteado`, minutes: 2, valve: `Sauté / Tapa abierta` },
+          { id: `fri-t-press`, label: `Pressure Cook Alto`, phase: `Alta Presión`, minutes: 25, valve: `Tapa cerrada · Sellado` },
+          { id: `fri-t-rel`, label: `Natural Release`, phase: `Despresurización`, minutes: 10, valve: `Liberación natural` },
+          { id: `fri-t-pic`, label: `Reducir picada (Sauté bajo)`, phase: `Salteado`, minutes: 5, valve: `Tapa abierta` }
+        ],
+        steps: [
+          {
+            num: 1,
+            title: `Hidratar las setas`,
+            phaseType: `prep`,
+            modeTag: `Preparación`,
+            text: `Remoja los moixernons en agua tibia durante 20 minutos; cuela y reserva el agua.`,
+            timers: [{ label: `Hidratar setas`, phase: `Preparación`, minutes: 20, valve: `Reservar agua del remojo` }]
+          },
+          {
+            num: 2,
+            title: `Marcar la carne`,
+            phaseType: `saute`,
+            modeTag: `Sauté alta`,
+            text: `Salpimienta y enharina los filetes; dóralos en tandas con aceite usando la función Sauté alta.`,
+            timers: []
+          },
+          {
+            num: 3,
+            title: `Sofrito`,
+            phaseType: `saute`,
+            modeTag: `Sauté`,
+            text: `En la misma olla, sofríe la cebolla y el ajo, incorpora el tomate rallado y cocina unos minutos.`,
+            timers: []
+          },
+          {
+            num: 4,
+            title: `Desglasar`,
+            phaseType: `saute`,
+            modeTag: `Sauté`,
+            text: `Vierte el vino blanco y rasca el fondo con una espátula para soltar los jugos; reduce 2 minutos.`,
+            timers: [{ label: `Reducir vino`, phase: `Salteado`, minutes: 2, valve: `Rascar fondo de la cubeta` }]
+          },
+          {
+            num: 5,
+            title: `Cocción a presión`,
+            phaseType: `pressure`,
+            modeTag: `Pressure Cook · Alto`,
+            text: `Introduce la carne con sus jugos, las setas hidratadas, el agua reservada y el caldo. Programa 25 minutos en Pressure Cook (Alto) con la tapa cerrada.`,
+            timers: [{ label: `Pressure Cook Alto`, phase: `Alta Presión`, minutes: 25, valve: `Tapa cerrada · Sellado` }]
+          },
+          {
+            num: 6,
+            title: `Picada y reducción`,
+            phaseType: `release`,
+            modeTag: `Natural 10 min + Sauté bajo 5 min`,
+            text: `Tritura los ingredientes de la picada. Deja despresurizar de forma natural 10 minutos, abre la tapa, incorpora la picada y reduce en Sauté bajo durante 5 minutos hasta que espese la salsa.`,
+            timers: [
+              { label: `Despresurizar natural`, phase: `Despresurización`, minutes: 10, valve: `Natural Release` },
+              { label: `Espesar con picada`, phase: `Salteado`, minutes: 5, valve: `Sauté bajo · Tapa abierta` }
+            ]
+          }
+        ]
+      },
+      {
+        id: `carne-en-salsa`,
+        title: `Carne en Salsa — Instant Pot Duo`,
+        prepCategory: `salsa`,
+        alsoSalsa: true,
+        tags: [`En salsa`, `Ternera`],
+        mode: `Sauté + Pressure Cook (Alta Presión)`,
+        baseServings: 4,
+        servingsNote: `Base de referencia estándar para 800 g de ternera`,
+        pressureMin: 25,
+        releaseMin: 10,
+        releaseLabel: `Combinada 10 min (natural + rápida)`,
+        sauteLabel: `5 min carne + 6 min verduras`,
+        sauteChartMin: 11,
+        prepChartMin: 0,
+        finishChartMin: 0,
+        finishLabel: `Servir tras despresurización`,
+        phaseStrip: [
+          { code: `5m`, state: `is-prep`, label: `Sauté alta carne: 5 min` },
+          { code: `6m`, state: `is-prep`, label: `Sauté verduras: 6 min` },
+          { code: `25m`, state: `is-peak`, label: `Pressure Cook Alta Presión: 25 min` },
+          { code: `10m`, state: `is-prep`, label: `Despresurización combinada: 10 min` }
+        ],
+        ingredientGroups: [
+          {
+            group: `Ingredientes`,
+            items: [
+              { id: `sal-carne`, name: `Ternera troceada`, qty: 800, unit: `g`, scalable: true },
+              { id: `sal-verduras`, name: `Verduras picadas (zanahoria, cebolla, ajo)`, qty: null, unit: `al gusto`, scalable: false },
+              { id: `sal-caldo`, name: `Caldo`, qty: 250, unit: `ml`, scalable: true, isLiquid: true }
+            ]
+          }
+        ],
+        timerPresets: [
+          { id: `sal-t-carne`, label: `Dorar carne (Sauté alta)`, phase: `Salteado`, minutes: 5, valve: `Tapa abierta` },
+          { id: `sal-t-verd`, label: `Pochar verduras (Sauté)`, phase: `Salteado`, minutes: 6, valve: `Tapa abierta` },
+          { id: `sal-t-press`, label: `Pressure Cook Alta Presión`, phase: `Alta Presión`, minutes: 25, valve: `Válvula en Sellado` },
+          { id: `sal-t-rel`, label: `Despresurización combinada`, phase: `Despresurización`, minutes: 10, valve: `Natural + rápida` }
+        ],
+        steps: [
+          {
+            num: 1,
+            title: `Dorar la carne`,
+            phaseType: `saute`,
+            modeTag: `Sauté alta · 5 min`,
+            text: `Función Sauté alta durante 5 minutos.`,
+            timers: [{ label: `Dorar carne`, phase: `Salteado`, minutes: 5, valve: `Sauté alta` }]
+          },
+          {
+            num: 2,
+            title: `Pochar verduras`,
+            phaseType: `saute`,
+            modeTag: `Sauté · 6 min`,
+            text: `Función Sauté durante 6 minutos.`,
+            timers: [{ label: `Pochar verduras`, phase: `Salteado`, minutes: 6, valve: `Sauté` }]
+          },
+          {
+            num: 3,
+            title: `Cocción a presión`,
+            phaseType: `pressure`,
+            modeTag: `Pressure Cook · Alta Presión`,
+            text: `Añade 250 ml de caldo y programa Pressure Cook en Alta Presión durante 25 minutos.`,
+            timers: [{ label: `Pressure Cook Alto`, phase: `Alta Presión`, minutes: 25, valve: `Válvula en Sellado` }]
+          },
+          {
+            num: 4,
+            title: `Liberar y servir`,
+            phaseType: `release`,
+            modeTag: `Despresurización combinada`,
+            text: `Despresurización combinada de 10 minutos (natural + rápida) y servir.`,
+            timers: [{ label: `Despresurización combinada`, phase: `Despresurización`, minutes: 10, valve: `Natural + liberación rápida` }]
+          }
+        ]
+      },
+      {
+        id: `sudado-solomillo`,
+        title: `Sudado de Solomillo con Verduras`,
+        prepCategory: `sudado`,
+        tags: [`Sudado`, `Solomillo`],
+        mode: `Saltear + Cocción a Presión (Alto)`,
+        baseServings: 4,
+        servingsNote: `Base de referencia para 1 solomillo`,
+        pressureMin: 20,
+        releaseMin: 8,
+        releaseLabel: `Natural 5–10 min + Venting manual`,
+        sauteLabel: `5–10 min (Saltear alto)`,
+        sauteChartMin: 7.5,
+        prepChartMin: 0,
+        finishChartMin: 0,
+        finishLabel: `45–50 min totales estimados`,
+        phaseStrip: [
+          { code: `5-10`, state: `is-prep`, label: `Saltear alto: 5–10 min` },
+          { code: `SE`, state: `is-prep`, label: `Sellar solomillo + Cancelar` },
+          { code: `20m`, state: `is-peak`, label: `Cocción a Presión Alto: 20 min` },
+          { code: `5-10`, state: `is-prep`, label: `Natural 5–10 min + Venting` }
+        ],
+        ingredientGroups: [
+          {
+            group: `Ingredientes`,
+            items: [
+              { id: `sud-solomillo`, name: `Solomillo (entero o en trozos)`, qty: 1, unit: `pieza`, scalable: true },
+              { id: `sud-verduras`, name: `Patatas, zanahorias y pimentones`, qty: null, unit: `al gusto`, scalable: false },
+              { id: `sud-sofrito`, name: `Cebolla, ajo y tomate`, qty: null, unit: `al gusto`, scalable: false },
+              { id: `sud-aceite`, name: `Aceite`, qty: null, unit: `al gusto`, scalable: false },
+              { id: `sud-liquido`, name: `Agua o caldo (mínimo ½ taza)`, qty: 120, unit: `ml`, scalable: true, isLiquid: true, minFloorMl: 120 }
+            ]
+          }
+        ],
+        timerPresets: [
+          { id: `sud-t-sal1`, label: `Base de sabor (mín. 5 min)`, phase: `Salteado`, minutes: 5, valve: `Saltear nivel alto` },
+          { id: `sud-t-sal2`, label: `Base de sabor (máx. 10 min)`, phase: `Salteado`, minutes: 10, valve: `Saltear nivel alto` },
+          { id: `sud-t-press`, label: `Cocción a Presión Alto`, phase: `Alta Presión`, minutes: 20, valve: `Válvula en Sellado (Sealing)` },
+          { id: `sud-t-rel1`, label: `Liberación natural (5 min)`, phase: `Despresurización`, minutes: 5, valve: `Luego Venting manual` },
+          { id: `sud-t-rel2`, label: `Liberación natural (10 min)`, phase: `Despresurización`, minutes: 10, valve: `Luego Venting manual` }
+        ],
+        steps: [
+          {
+            num: 1,
+            title: `Base de sabor`,
+            phaseType: `saute`,
+            modeTag: `Saltear alto · 5–10 min`,
+            text: `Función Saltear en nivel alto durante 5 a 10 minutos con cebolla, ajo y tomate.`,
+            timers: [
+              { label: `Saltear 5 min`, phase: `Salteado`, minutes: 5, valve: `Nivel alto` },
+              { label: `Saltear 10 min`, phase: `Salteado`, minutes: 10, valve: `Nivel alto` }
+            ]
+          },
+          {
+            num: 2,
+            title: `Sellar el solomillo`,
+            phaseType: `saute`,
+            modeTag: `Sellar + Cancelar`,
+            text: `Dora ligeramente la carne por todos los lados y presiona Cancelar.`,
+            timers: []
+          },
+          {
+            num: 3,
+            title: `Armar la olla`,
+            phaseType: `prep`,
+            modeTag: `Mínimo ½ taza líquido`,
+            text: `Coloca las patatas, zanahorias y pimentones, y vierte mínimo ½ taza de agua o caldo (hasta cubrir parcialmente).`,
+            timers: []
+          },
+          {
+            num: 4,
+            title: `Ajuste de válvula`,
+            phaseType: `prep`,
+            modeTag: `Sealing`,
+            text: `Cierra la tapa asegurando la válvula en posición Sellado (Sealing).`,
+            timers: []
+          },
+          {
+            num: 5,
+            title: `Cocción`,
+            phaseType: `pressure`,
+            modeTag: `Cocción a Presión · Alto`,
+            text: `Selecciona Cocción a Presión en nivel Alto durante 20 minutos.`,
+            timers: [{ label: `Cocción a Presión Alto`, phase: `Alta Presión`, minutes: 20, valve: `Válvula en Sellado` }]
+          },
+          {
+            num: 6,
+            title: `Despresurización`,
+            phaseType: `release`,
+            modeTag: `5–10 min + Venting manual`,
+            text: `Deja reposar de 5 a 10 minutos para liberación natural, y luego activa la válvula a Liberación (Venting) manual una vez baje el indicador de seguridad. Tiempo total estimado: 45–50 minutos.`,
+            timers: [
+              { label: `Natural 5 min`, phase: `Despresurización`, minutes: 5, valve: `Luego Venting manual` },
+              { label: `Natural 10 min`, phase: `Despresurización`, minutes: 10, valve: `Luego Venting manual` }
+            ]
+          }
+        ]
+      }
+    ];
+    let appState = {
+      selectedRecipeId: `estofado-tradicional`,
+      servingsByRecipe: {
+        'estofado-tradicional': 4,
+        'fricando': 4,
+        'carne-en-salsa': 4,
+        'sudado-solomillo': 4
+      },
+      checkedIngredients: {},
+      completedSteps: {},
+      filterType: `todas`,
+      filterPressure: `todos`,
+      searchQuery: ``,
+      soundEnabled: true,
+      timers: []
+    };
+    let timerInterval = null;
+    let audioCtx = null;
+    let alarmLoopTimer = null;
+    function getSelectedRecipe() {
+      return RECIPES.find(r => r.id === appState.selectedRecipeId) || RECIPES[0];
+    }
+    function getCurrentServings() {
+      const r = getSelectedRecipe();
+      const val = Number(appState.servingsByRecipe[r.id]);
+      return Number.isFinite(val) && val >= 1 && val <= 16 ? val : r.baseServings;
+    }
+    function formatQuantity(qty, unit, factor, minFloorMl) {
+      if (qty === null || qty === undefined) return unit;
+      let scaled = qty * factor;
+      if (minFloorMl && scaled < minFloorMl) {
+        scaled = minFloorMl;
+      }
+      if (unit === `g` || unit === `ml`) {
+        const rounded = Math.round(scaled);
+        return `${rounded} ${unit}`;
+      }
+      const roundedDec = Math.round(scaled * 4) / 4;
+      const whole = Math.floor(roundedDec);
+      const frac = roundedDec - whole;
+      let fracStr = ``;
+      if (Math.abs(frac - 0.25) < 0.01) fracStr = `¼`;
+      else if (Math.abs(frac - 0.5) < 0.01) fracStr = `½`;
+      else if (Math.abs(frac - 0.75) < 0.01) fracStr = `¾`;
+      else if (frac > 0.01) {
+        return `${roundedDec.toFixed(1).replace(`.`, `,`)} ${unit}`;
+      }
+      if (whole === 0 && fracStr) return `${fracStr} ${unit}`;
+      if (whole > 0 && fracStr) return `${whole}${fracStr} ${unit}`;
+      return `${whole} ${unit}`;
+    }
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignore persistence errors in standalone preview
+      }
+    }
+    function getFilteredRecipes() {
+      const q = (appState.searchQuery || ``).trim().toLowerCase();
+      return RECIPES.filter(r => {
+        if (appState.filterType === `estofado` && r.prepCategory !== `estofado`) return false;
+        if (appState.filterType === `salsa` && !r.alsoSalsa) return false;
+        if (appState.filterType === `sudado` && r.prepCategory !== `sudado`) return false;
+        if (appState.filterPressure === `20` && r.pressureMin !== 20) return false;
+        if (appState.filterPressure === `25` && r.pressureMin !== 25) return false;
+        if (q) {
+          const hay = [
+            r.title,
+            r.mode,
+            r.tags.join(` `),
+            r.ingredientGroups.map(g => g.items.map(i => i.name).join(` `)).join(` `),
+            r.steps.map(s => `${s.title} ${s.text}`).join(` `)
+          ].join(` `).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+    function setTypeFilter(type) {
+      appState.filterType = type;
+      document.querySelectorAll(`[data-filter-type]`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.filterType === type);
+      });
+      renderRecipeCards();
+      persistState();
+    }
+    function setPressureFilter(pressure) {
+      appState.filterPressure = pressure;
+      document.querySelectorAll(`[data-filter-pressure]`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.filterPressure === pressure);
+      });
+      renderRecipeCards();
+      persistState();
+    }
+    function setSearchQuery(val) {
+      appState.searchQuery = val;
+      renderRecipeCards();
+      persistState();
+    }
+    function clearFilters() {
+      appState.filterType = `todas`;
+      appState.filterPressure = `todos`;
+      appState.searchQuery = ``;
+      const searchEl = document.getElementById(`recipe-search`);
+      if (searchEl) searchEl.value = ``;
+      document.querySelectorAll(`[data-filter-type]`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.filterType === `todas`);
+      });
+      document.querySelectorAll(`[data-filter-pressure]`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.filterPressure === `todos`);
+      });
+      renderRecipeCards();
+      persistState();
+    }
+    function selectRecipe(recipeId) {
+      appState.selectedRecipeId = recipeId;
+      renderAll();
+      persistState();
+    }
+    function renderRecipeCards() {
+      const grid = document.getElementById(`recipes-grid`);
+      const empty = document.getElementById(`recipes-empty`);
+      if (!grid || !empty) return;
+      const filtered = getFilteredRecipes();
+      if (filtered.length === 0) {
+        grid.innerHTML = ``;
+        empty.style.display = `flex`;
+        return;
+      }
+      empty.style.display = `none`;
+      grid.innerHTML = filtered.map(r => {
+        const isSelected = r.id === appState.selectedRecipeId;
+        const cells = r.phaseStrip.map(c =>
+          `<span class="season-cell ${c.state}" title="${c.label}">${c.code}</span>`
+        ).join(``);
+        const badges = r.tags.map((t, idx) =>
+          `<span class="badge ${idx === 0 ? `badge-ochre` : `badge-leaf`}">${t}</span>`
+        ).join(``);
+        return `
+          <div class="card-wrapper">
+            <button
+              type="button"
+              class="recipe-card ${isSelected ? `is-selected-card` : ``}"
+              onclick="selectRecipe('${r.id}')"
+              aria-pressed="${isSelected ? `true` : `false`}"
+            >
+              <div>
+                <div class="recipe-card-tags" style="margin-bottom: var(--space-sm);">${badges}</div>
+                <h3 class="recipe-card-title">${r.title}</h3>
+                <p class="recipe-card-meta" style="margin-top: var(--space-xs);">${r.mode}</p>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                <div class="season-strip">
+                  <span class="season-label">Fases</span>
+                  <div class="season-cells">${cells}</div>
+                </div>
+                <div class="recipe-card-footer">
+                  <span>Presión: ${r.pressureMin} min · Base ${r.baseServings} pers.</span>
+                  <span>${isSelected ? `En mesa de trabajo` : `Seleccionar →`}</span>
+                </div>
+              </div>
+            </button>
+          </div>
+        `;
+      }).join(``);
+    }
+    function updateServings(newVal) {
+      const clamped = Math.max(1, Math.min(16, Math.round(Number(newVal) || 4)));
+      const r = getSelectedRecipe();
+      appState.servingsByRecipe[r.id] = clamped;
+      const numEl = document.getElementById(`servings-number`);
+      const sliderEl = document.getElementById(`servings-slider`);
+      if (numEl) numEl.value = String(clamped);
+      if (sliderEl) sliderEl.value = String(clamped);
+      renderWorkbenchIngredients();
+      persistState();
+    }
+    function syncServingsFromSlider(val) {
+      const clamped = Math.max(1, Math.min(16, Math.round(Number(val) || 4)));
+      const r = getSelectedRecipe();
+      appState.servingsByRecipe[r.id] = clamped;
+      const numEl = document.getElementById(`servings-number`);
+      if (numEl) numEl.value = String(clamped);
+      renderWorkbenchIngredients();
+      persistState();
+    }
+    function syncServingsFromNumber(val) {
+      const parsed = Number(val);
+      if (!Number.isFinite(parsed) || parsed < 1) return;
+      const clamped = Math.max(1, Math.min(16, Math.round(parsed)));
+      const r = getSelectedRecipe();
+      appState.servingsByRecipe[r.id] = clamped;
+      const sliderEl = document.getElementById(`servings-slider`);
+      if (sliderEl) sliderEl.value = String(clamped);
+      renderWorkbenchIngredients();
+      persistState();
+    }
+    function stepServings(delta) {
+      updateServings(getCurrentServings() + delta);
+    }
+    function setServingsPreset(val) {
+      updateServings(val);
+    }
+    function toggleIngredient(itemId) {
+      const r = getSelectedRecipe();
+      if (!appState.checkedIngredients[r.id]) {
+        appState.checkedIngredients[r.id] = [];
+      }
+      const list = appState.checkedIngredients[r.id];
+      const idx = list.indexOf(itemId);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(itemId);
+      renderWorkbenchIngredients();
+      persistState();
+    }
+    function clearCheckedIngredients() {
+      const r = getSelectedRecipe();
+      appState.checkedIngredients[r.id] = [];
+      renderWorkbenchIngredients();
+      persistState();
+    }
+    function renderWorkbenchIngredients() {
+      const r = getSelectedRecipe();
+      const servings = getCurrentServings();
+      const factor = servings / r.baseServings;
+      const baseNoteEl = document.getElementById(`portion-base-note`);
+      const badgeEl = document.getElementById(`scale-factor-badge`);
+      const numEl = document.getElementById(`servings-number`);
+      const sliderEl = document.getElementById(`servings-slider`);
+      const container = document.getElementById(`ingredients-container`);
+      const progressEl = document.getElementById(`ingredients-progress`);
+      const liquidAlert = document.getElementById(`liquid-safety-alert`);
+      const liquidText = document.getElementById(`liquid-safety-text`);
+      if (baseNoteEl) baseNoteEl.textContent = `${r.servingsNote} (${r.baseServings} porciones)`;
+      if (badgeEl) badgeEl.textContent = `Factor ×${factor.toFixed(2)}`;
+      if (numEl) numEl.value = String(servings);
+      if (sliderEl) sliderEl.value = String(servings);
+      document.querySelectorAll(`[data-preset-servings]`).forEach(btn => {
+        btn.classList.toggle(`is-active`, Number(btn.dataset.presetServings) === servings);
+      });
+      const checkedList = appState.checkedIngredients[r.id] || [];
+      let totalItems = 0;
+      let totalLiquidMl = 0;
+      let hasFloorApplied = false;
+      if (container) {
+        container.innerHTML = r.ingredientGroups.map(grp => {
+          const itemsHtml = grp.items.map(item => {
+            totalItems += 1;
+            const isChecked = checkedList.includes(item.id);
+            if (item.isLiquid && item.qty) {
+              let scaledLiq = item.qty * factor;
+              if (item.minFloorMl && scaledLiq < item.minFloorMl) {
+                hasFloorApplied = true;
+                scaledLiq = item.minFloorMl;
+              }
+              totalLiquidMl += scaledLiq;
+            }
+            const qtyText = formatQuantity(item.qty, item.unit, factor, item.minFloorMl);
+            return `
+              <li class="ingredient-item ${isChecked ? `is-checked` : ``}" onclick="toggleIngredient('${item.id}')">
+                <span class="ingredient-left">
+                  <input
+                    type="checkbox"
+                    class="ingredient-checkbox"
+                    ${isChecked ? `checked` : ``}
+                    aria-label="Marcar ${item.name}"
+                    onclick="event.stopPropagation(); toggleIngredient('${item.id}')"
+                  >
+                  <span>${item.name}</span>
+                </span>
+                <span class="ingredient-qty">${qtyText}</span>
+              </li>
+            `;
+          }).join(``);
+          return `
+            <div>
+              <h4 class="ingredient-group-title">${grp.group}</h4>
+              <ul class="ingredient-list">${itemsHtml}</ul>
+            </div>
+          `;
+        }).join(``);
+      }
+      if (progressEl) {
+        const doneCount = checkedList.length;
+        progressEl.textContent = `${doneCount} de ${totalItems} listos`;
+      }
+      if (liquidAlert && liquidText) {
+        if (hasFloorApplied || (totalLiquidMl > 0 && totalLiquidMl < 120)) {
+          liquidAlert.style.display = `flex`;
+          liquidText.textContent = `Aviso Instant Pot: mantén al menos 120 ml (½ taza) de líquido total en la cubeta para generar vapor y evitar el aviso Burn.`;
+        } else {
+          liquidAlert.style.display = `none`;
+        }
+      }
+    }
+    function exportIngredientsTxt() {
+      const r = getSelectedRecipe();
+      const servings = getCurrentServings();
+      const factor = servings / r.baseServings;
+      const lines = [
+        `${r.title}`,
+        `Porciones: ${servings} (Factor x${factor.toFixed(2)})`,
+        `Modo: ${r.mode}`,
+        ``
+      ];
+      r.ingredientGroups.forEach(grp => {
+        lines.push(grp.group.toUpperCase());
+        grp.items.forEach(item => {
+          const qtyText = formatQuantity(item.qty, item.unit, factor, item.minFloorMl);
+          lines.push(`- ${item.name}: ${qtyText}`);
+        });
+        lines.push(``);
+      });
+      const content = lines.join(`\n`);
+      const filename = `ingredientes-${r.id}-${servings}-porciones.txt`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      }
+      const feedback = document.getElementById(`export-feedback`);
+      if (feedback) {
+        feedback.textContent = `Lista generada para ${servings} porciones.`;
+        setTimeout(() => {
+          const el = document.getElementById(`export-feedback`);
+          if (el) el.textContent = ``;
+        }, 3500);
+      }
+    }
+    function toggleStep(stepNum) {
+      const r = getSelectedRecipe();
+      if (!appState.completedSteps[r.id]) {
+        appState.completedSteps[r.id] = [];
+      }
+      const list = appState.completedSteps[r.id];
+      const idx = list.indexOf(stepNum);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(stepNum);
+      renderSteps();
+      persistState();
+    }
+    function clearCompletedSteps() {
+      const r = getSelectedRecipe();
+      appState.completedSteps[r.id] = [];
+      renderSteps();
+      persistState();
+    }
+    function renderSteps() {
+      const r = getSelectedRecipe();
+      const listEl = document.getElementById(`steps-list`);
+      const progEl = document.getElementById(`steps-progress-text`);
+      if (!listEl) return;
+      const doneSteps = appState.completedSteps[r.id] || [];
+      if (progEl) {
+        progEl.textContent = `${doneSteps.length} de ${r.steps.length} pasos completados`;
+      }
+      listEl.innerHTML = r.steps.map(step => {
+        const isDone = doneSteps.includes(step.num);
+        const typeClass = step.phaseType === `pressure` ? `is-pressure` : (step.phaseType === `saute` ? `is-saute` : ``);
+        const timerBtns = (step.timers || []).map(t => {
+          const safeLabel = t.label.replace(/'/g, `&#39;`);
+          const safePhase = t.phase.replace(/'/g, `&#39;`);
+          const safeValve = t.valve.replace(/'/g, `&#39;`);
+          return `
+            <button
+              type="button"
+              class="btn btn-ochre btn-sm"
+              onclick="startTimerFromStep('${safeLabel}', '${safePhase}', ${t.minutes}, '${safeValve}')"
+            >
+              <i data-lucide="timer" aria-hidden="true"></i>
+              <span>Iniciar ${t.label} (${t.minutes} min)</span>
+            </button>
+          `;
+        }).join(``);
+        return `
+          <li class="step-card ${typeClass} ${isDone ? `is-done` : ``}">
+            <div class="step-top">
+              <div class="step-title-wrap">
+                <span class="step-num">${step.num}</span>
+                <h4 class="step-title">${step.title}</h4>
+              </div>
+              <span class="badge ${step.phaseType === `pressure` ? `badge-leaf` : `badge-ochre`}">${step.modeTag}</span>
+            </div>
+            <p class="step-body">${step.text}</p>
+            <div class="step-actions">
+              <label style="display: inline-flex; align-items: center; gap: var(--space-xs); cursor: pointer; min-height: 44px;">
+                <input
+                  type="checkbox"
+                  class="ingredient-checkbox"
+                  ${isDone ? `checked` : ``}
+                  onchange="toggleStep(${step.num})"
+                >
+                <span style="font-size: 0.875rem; font-weight: 600;">${isDone ? `Paso completado` : `Marcar paso`}</span>
+              </label>
+              <div class="step-timer-group">${timerBtns}</div>
+            </div>
+          </li>
+        `;
+      }).join(``);
+      if (window.lucide) window.lucide.createIcons();
+    }
+    /* Timer Engine */
+    function formatClock(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      const mm = String(mins).padStart(2, `0`);
+      const ss = String(secs).padStart(2, `0`);
+      return `${mm}:${ss}`;
+    }
+    function playChimeOnce() {
+      if (!appState.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === `suspended`) audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = `sine`;
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.48);
+        });
+      } catch (e) {
+        // AudioContext blocked or unavailable
+      }
+    }
+    function triggerSoundAlert() {
+      playChimeOnce();
+      const muteBtn = document.getElementById(`btn-mute-alarm`);
+      if (muteBtn) muteBtn.style.display = `inline-flex`;
+      if (alarmLoopTimer) clearInterval(alarmLoopTimer);
+      alarmLoopTimer = setInterval(() => {
+        const hasDone = appState.timers.some(t => t.status === `done`);
+        if (!hasDone || !appState.soundEnabled) {
+          stopSoundAlert();
+          return;
+        }
+        playChimeOnce();
+      }, 4000);
+    }
+    function stopSoundAlert() {
+      if (alarmLoopTimer) {
+        clearInterval(alarmLoopTimer);
+        alarmLoopTimer = null;
+      }
+      const muteBtn = document.getElementById(`btn-mute-alarm`);
+      if (muteBtn) muteBtn.style.display = `none`;
+    }
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      const lbl = document.getElementById(`sound-label`);
+      if (lbl) lbl.textContent = appState.soundEnabled ? `Aviso sonoro: Activo` : `Aviso sonoro: Silenciado`;
+      if (!appState.soundEnabled) stopSoundAlert();
+      persistState();
+    }
+    function createTimerObject(label, phase, minutes, valve, autoStart) {
+      const totalSec = Math.max(60, Math.round(minutes * 60));
+      return {
+        id: `tm-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+        label: label,
+        phase: phase,
+        valve: valve || `Revisar olla`,
+        totalSeconds: totalSec,
+        remainingSeconds: totalSec,
+        status: autoStart ? `running` : `paused`,
+        lastTickMs: autoStart ? Date.now() : null
+      };
+    }
+    function startTimerFromPreset(presetId) {
+      const r = getSelectedRecipe();
+      const preset = r.timerPresets.find(p => p.id === presetId);
+      if (!preset) return;
+      appState.timers.unshift(createTimerObject(`${preset.label} (${r.title.split(` `)[0]})`, preset.phase, preset.minutes, preset.valve, true));
+      ensureTimerLoop();
+      renderTimers();
+      persistState();
+    }
+    function startTimerFromStep(label, phase, minutes, valve) {
+      appState.timers.unshift(createTimerObject(label, phase, minutes, valve, true));
+      ensureTimerLoop();
+      renderTimers();
+      persistState();
+      const consoleEl = document.getElementById(`timers-heading`);
+      if (consoleEl) consoleEl.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+    }
+    function addCustomTimer() {
+      const nameEl = document.getElementById(`custom-timer-name`);
+      const phaseEl = document.getElementById(`custom-timer-phase`);
+      const minEl = document.getElementById(`custom-timer-minutes`);
+      const rawName = nameEl ? nameEl.value.trim() : ``;
+      const phase = phaseEl ? phaseEl.value : `Salteado`;
+      const mins = minEl ? Math.max(1, Math.min(120, Math.round(Number(minEl.value) || 5))) : 5;
+      const label = rawName || `${phase} personalizado`;
+      appState.timers.unshift(createTimerObject(label, phase, mins, `Control manual`, true));
+      if (nameEl) nameEl.value = ``;
+      ensureTimerLoop();
+      renderTimers();
+      persistState();
+    }
+    function toggleTimerPause(timerId) {
+      const t = appState.timers.find(item => item.id === timerId);
+      if (!t) return;
+      if (t.status === `running`) {
+        t.status = `paused`;
+        t.lastTickMs = null;
+      } else if (t.status === `paused`) {
+        t.status = `running`;
+        t.lastTickMs = Date.now();
+        ensureTimerLoop();
+      } else if (t.status === `done`) {
+        t.remainingSeconds = t.totalSeconds;
+        t.status = `running`;
+        t.lastTickMs = Date.now();
+        stopSoundAlert();
+        ensureTimerLoop();
+      }
+      renderTimers();
+      persistState();
+    }
+    function addMinuteToTimer(timerId) {
+      const t = appState.timers.find(item => item.id === timerId);
+      if (!t) return;
+      t.remainingSeconds += 60;
+      t.totalSeconds = Math.max(t.totalSeconds, t.remainingSeconds);
+      if (t.status === `done`) {
+        t.status = `paused`;
+        stopSoundAlert();
+      }
+      renderTimers();
+      persistState();
+    }
+    function resetTimer(timerId) {
+      const t = appState.timers.find(item => item.id === timerId);
+      if (!t) return;
+      t.remainingSeconds = t.totalSeconds;
+      t.status = `paused`;
+      t.lastTickMs = null;
+      stopSoundAlert();
+      renderTimers();
+      persistState();
+    }
+    function removeTimer(timerId) {
+      appState.timers = appState.timers.filter(item => item.id !== timerId);
+      if (!appState.timers.some(item => item.status === `done`)) {
+        stopSoundAlert();
+      }
+      renderTimers();
+      persistState();
+    }
+    function ensureTimerLoop() {
+      if (timerInterval) return;
+      timerInterval = setInterval(tickTimers, 500);
+    }
+    function tickTimers() {
+      const now = Date.now();
+      let changed = false;
+      let newlyFinished = false;
+      let anyRunning = false;
+      appState.timers.forEach(t => {
+        if (t.status === `running`) {
+          anyRunning = true;
+          const prev = t.lastTickMs || now;
+          const elapsedSec = (now - prev) / 1000;
+          if (elapsedSec >= 1) {
+            const wholeSec = Math.floor(elapsedSec);
+            t.remainingSeconds = Math.max(0, t.remainingSeconds - wholeSec);
+            t.lastTickMs = prev + wholeSec * 1000;
+            changed = true;
+            if (t.remainingSeconds <= 0) {
+              t.status = `done`;
+              t.lastTickMs = null;
+              newlyFinished = true;
+            }
+          }
+        }
+      });
+      if (!anyRunning && timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (newlyFinished) {
+        triggerSoundAlert();
+      }
+      if (changed) {
+        renderTimers();
+      }
+    }
+    function renderTimers() {
+      const r = getSelectedRecipe();
+      const presetsEl = document.getElementById(`recipe-timer-presets`);
+      const containerEl = document.getElementById(`active-timers-container`);
+      const kpiCountEl = document.getElementById(`kpi-active-timers`);
+      const kpiStatusEl = document.getElementById(`kpi-timer-status`);
+      if (presetsEl) {
+        presetsEl.innerHTML = r.timerPresets.map(p => `
+          <button type="button" class="btn btn-secondary btn-sm" onclick="startTimerFromPreset('${p.id}')">
+            <i data-lucide="play" aria-hidden="true"></i>
+            <span>${p.label} (${p.minutes}m)</span>
+          </button>
+        `).join(``);
+      }
+      const runningCount = appState.timers.filter(t => t.status === `running`).length;
+      const doneCount = appState.timers.filter(t => t.status === `done`).length;
+      if (kpiCountEl) kpiCountEl.textContent = String(appState.timers.length);
+      if (kpiStatusEl) {
+        if (doneCount > 0) {
+          kpiStatusEl.textContent = `${doneCount} fase completada`;
+        } else if (runningCount > 0) {
+          const next = appState.timers.find(t => t.status === `running`);
+          kpiStatusEl.textContent = next ? `${next.phase}: ${formatClock(next.remainingSeconds)}` : `En marcha`;
+        } else {
+          kpiStatusEl.textContent = `Listo para iniciar desde cualquier paso`;
+        }
+      }
+      if (containerEl) {
+        if (appState.timers.length === 0) {
+          containerEl.innerHTML = `
+            <div class="timer-item" style="background: var(--surface-container-low);">
+              <p style="margin: 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+                No hay temporizadores activos. Pulsa un acceso directo arriba o el botón de temporizador en cualquier paso de la receta.
+              </p>
+            </div>
+          `;
+        } else {
+          containerEl.innerHTML = appState.timers.map(t => {
+            const pct = t.totalSeconds > 0
+              ? Math.max(0, Math.min(100, ((t.totalSeconds - t.remainingSeconds) / t.totalSeconds) * 100))
+              : 100;
+            const isDone = t.status === `done`;
+            const isRunning = t.status === `running`;
+            return `
+              <div class="timer-item ${isDone ? `is-done` : ``}">
+                <div class="timer-item-top">
+                  <div>
+                    <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; margin-bottom: 2px;">
+                      <span class="badge ${t.phase === `Alta Presión` ? `badge-leaf` : `badge-ochre`}">${t.phase}</span>
+                      <span class="badge badge-neutral">${t.valve}</span>
+                    </div>
+                    <strong style="font-size: 0.95rem;">${t.label}</strong>
+                  </div>
+                  <span class="timer-clock">${isDone ? `¡Listo! 00:00` : formatClock(t.remainingSeconds)}</span>
+                </div>
+                <div class="timer-progress-track" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="timer-progress-fill" style="width: ${pct.toFixed(1)}%;"></div>
+                </div>
+                <div class="timer-controls">
+                  <button type="button" class="btn ${isRunning ? `btn-secondary` : `btn-primary`} btn-sm" onclick="toggleTimerPause('${t.id}')">
+                    <span>${isDone ? `Repetir` : (isRunning ? `Pausar` : `Reanudar`)}</span>
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="addMinuteToTimer('${t.id}')">+1 min</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="resetTimer('${t.id}')">Reiniciar</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="removeTimer('${t.id}')">Quitar</button>
+                </div>
+              </div>
+            `;
+          }).join(``);
+        }
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+    function renderComparison() {
+      const tbody = document.getElementById(`comparison-table-body`);
+      const chartBox = document.getElementById(`timeline-chart-container`);
+      if (tbody) {
+        tbody.innerHTML = RECIPES.map(r => {
+          const isSel = r.id === appState.selectedRecipeId;
+          return `
+            <tr class="${isSel ? `is-selected-row` : ``}" onclick="selectRecipe('${r.id}')">
+              <td><strong>${r.title}</strong></td>
+              <td>${r.tags[0]}</td>
+              <td>${r.mode}</td>
+              <td>${r.prepChartMin > 0 ? `20 min hidratar + ${r.sauteLabel}` : r.sauteLabel}</td>
+              <td class="mono-cell"><strong>${r.pressureMin} min</strong></td>
+              <td>${r.releaseLabel}</td>
+              <td>${r.finishLabel}</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+      if (chartBox) {
+        const maxMin = 65;
+        const svgW = 760;
+        const rowH = 44;
+        const padLeft = 225;
+        const padRight = 80;
+        const plotW = svgW - padLeft - padRight;
+        const svgH = RECIPES.length * rowH + 36;
+        const gridTicks = [0, 15, 30, 45, 60];
+        const gridLines = gridTicks.map(tick => {
+          const x = padLeft + (tick / maxMin) * plotW;
+          return `
+            <line x1="${x}" y1="10" x2="${x}" y2="${svgH - 24}" stroke="var(--outline-variant)" stroke-width="1" />
+            <text x="${x}" y="${svgH - 6}" text-anchor="middle" fill="var(--secondary)" font-family="Geist Mono, monospace" font-size="11">${tick} min</text>
+          `;
+        }).join(``);
+        const bars = RECIPES.map((r, idx) => {
+          const y = 14 + idx * rowH;
+          const barH = 22;
+          const shortName = r.id === `estofado-tradicional` ? `Estofado Tradicional` :
+                            r.id === `fricando` ? `Fricandó Moixernons` :
+                            r.id === `carne-en-salsa` ? `Carne en Salsa Duo` :
+                            `Sudado de Solomillo`;
+          const segs = [
+            { val: r.prepChartMin, color: `var(--data-4)` },
+            { val: r.sauteChartMin, color: `var(--data-2)` },
+            { val: r.pressureMin, color: `var(--data-1)` },
+            { val: r.releaseMin + r.finishChartMin, color: `var(--data-3)` }
+          ];
+          let curX = padLeft;
+          let totalMin = 0;
+          const rects = segs.map(s => {
+            if (s.val <= 0) return ``;
+            const w = (s.val / maxMin) * plotW;
+            const rect = `<rect x="${curX.toFixed(1)}" y="${y}" width="${Math.max(2, w - 1.5).toFixed(1)}" height="${barH}" rx="4" fill="${s.color}" />`;
+            curX += w;
+            totalMin += s.val;
+            return rect;
+          }).join(``);
+          return `
+            <g style="cursor: pointer;" onclick="selectRecipe('${r.id}')">
+              <text x="${padLeft - 12}" y="${y + 15}" text-anchor="end" fill="var(--on-surface)" font-family="Nunito Sans, sans-serif" font-size="13" font-weight="${r.id === appState.selectedRecipeId ? `700` : `600`}">${shortName}</text>
+              ${rects}
+              <text x="${(curX + 8).toFixed(1)}" y="${y + 15}" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="12" font-weight="600">~${Math.round(totalMin)}m</text>
+            </g>
+          `;
+        }).join(``);
+        chartBox.innerHTML = `
+          <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="min-width: 580px; height: auto; display: block;" role="img" aria-label="Comparativa de tiempos por fase en minutos">
+            ${gridLines}
+            ${bars}
+          </svg>
+        `;
+      }
+    }
+    function renderWorkbenchHeader() {
+      const r = getSelectedRecipe();
+      const titleEl = document.getElementById(`workbench-heading`);
+      const subEl = document.getElementById(`wb-subtitle`);
+      const kickerEl = document.getElementById(`wb-kicker`);
+      if (kickerEl) kickerEl.textContent = `Receta activa · ${r.tags.join(` · `)}`;
+      if (titleEl) titleEl.textContent = r.title;
+      if (subEl) subEl.textContent = `${r.mode} · ${r.pressureMin} min presión · ${r.releaseLabel}`;
+    }
+    function renderAll() {
+      renderRecipeCards();
+      renderWorkbenchHeader();
+      renderWorkbenchIngredients();
+      renderTimers();
+      renderSteps();
+      renderComparison();
+      if (window.lucide) window.lucide.createIcons();
+    }
+    function handleResetAll(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Confirmar reinicio`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            const s = btn.querySelector(`span`);
+            if (s) s.textContent = `Reiniciar cuaderno`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      const span = btn.querySelector(`span`);
+      if (span) span.textContent = `Reiniciar cuaderno`;
+      stopSoundAlert();
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      appState = {
+        selectedRecipeId: `estofado-tradicional`,
+        servingsByRecipe: {
+          'estofado-tradicional': 4,
+          'fricando': 4,
+          'carne-en-salsa': 4,
+          'sudado-solomillo': 4
+        },
+        checkedIngredients: {},
+        completedSteps: {},
+        filterType: `todas`,
+        filterPressure: `todos`,
+        searchQuery: ``,
+        soundEnabled: true,
+        timers: []
+      };
+      const searchEl = document.getElementById(`recipe-search`);
+      if (searchEl) searchEl.value = ``;
+      const soundLbl = document.getElementById(`sound-label`);
+      if (soundLbl) soundLbl.textContent = `Aviso sonoro: Activo`;
+      document.querySelectorAll(`[data-filter-type]`).forEach(b => b.classList.toggle(`is-active`, b.dataset.filterType === `todas`));
+      document.querySelectorAll(`[data-filter-pressure]`).forEach(b => b.classList.toggle(`is-active`, b.dataset.filterPressure === `todos`));
+      renderAll();
+      persistState();
+    }
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+            if (!appState.servingsByRecipe) {
+              appState.servingsByRecipe = {
+                'estofado-tradicional': 4,
+                'fricando': 4,
+                'carne-en-salsa': 4,
+                'sudado-solomillo': 4
+              };
+            }
+            if (!Array.isArray(appState.timers)) appState.timers = [];
+            // Pause running timers cleanly on reload to avoid surprising jumps
+            appState.timers.forEach(t => {
+              if (t.status === `running` && t.lastTickMs) {
+                const diff = Math.floor((Date.now() - t.lastTickMs) / 1000);
+                t.remainingSeconds = Math.max(0, t.remainingSeconds - diff);
+                t.lastTickMs = Date.now();
+                if (t.remainingSeconds === 0) t.status = `done`;
+              }
+            });
+          }
+        }
+      } catch (e) {
+        // Fallback to default state
+      }
+      const searchEl = document.getElementById(`recipe-search`);
+      if (searchEl) searchEl.value = appState.searchQuery || ``;
+      const soundLbl = document.getElementById(`sound-label`);
+      if (soundLbl) soundLbl.textContent = appState.soundEnabled ? `Aviso sonoro: Activo` : `Aviso sonoro: Silenciado`;
+      document.querySelectorAll(`[data-filter-type]`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.filterType === appState.filterType);
+      });
+      document.querySelectorAll(`[data-filter-pressure]`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.filterPressure === appState.filterPressure);
+      });
+      if (appState.timers.some(t => t.status === `running`)) {
+        ensureTimerLoop();
+      }
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+    document.addEventListener(`DOMContentLoaded`, initApp);</script>

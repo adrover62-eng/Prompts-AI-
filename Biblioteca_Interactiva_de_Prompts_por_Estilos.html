@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="showroom">
+  <title>Explorador de estilos visuales para NotebookLM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Showroom) */
+      --background: #fbfbfd;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+
+      /* Ink */
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      /* Rules */
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      /* Accents */
+      --primary: #006bd6;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* Semantic & focus */
+      --positive: #248a3d;
+      --positive-container: #e7f5eb;
+      --on-positive-container: #145a26;
+      --warning: #bf4800;
+      --focus: #006bd6;
+
+      /* Fonts */
+      --font-headline: 'Inter Tight', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Inter', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-md: 0.75rem;
+      --rounded-lg: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --headline-tracking: -0.035em;
+      --section-tracking: -0.02em;
+      --figure-tracking: -0.03em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --focus-ring: 0 0 0 3px rgb(0 107 214 / 0.25);
+
+      /* Type scale (Dashboard / Data Explorer) */
+      --display-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.8125rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Centered Headline Stack */
+    .headline-stack {
+      text-align: center;
+      padding-block: var(--space-xl) var(--space-md);
+    }
+    .eyebrow {
+      display: inline-block;
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      margin-bottom: var(--space-sm);
+    }
+    .headline-stack h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.05;
+      color: var(--on-surface);
+      margin: 0 auto;
+      max-width: 22ch;
+    }
+    .headline-stack .lede {
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      max-width: 56ch;
+      margin: var(--space-md) auto 0;
+      line-height: 1.5;
+    }
+
+    /* KPI Summary Tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .tile {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+    }
+    .tile.figure {
+      text-align: center;
+      padding: var(--space-lg) var(--space-md);
+    }
+    .tile.figure .label {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+      margin-bottom: var(--space-xs);
+    }
+    .tile.figure .value {
+      font-family: var(--font-headline);
+      font-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: var(--figure-tracking);
+      line-height: 1.05;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .tile.figure .caption {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+      margin-top: var(--space-xs);
+    }
+
+    /* Quick Usage Strip */
+    .usage-strip {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .usage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .usage-header h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: var(--section-tracking);
+      margin: 0;
+      line-height: 1.15;
+    }
+    .usage-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .usage-step {
+      background: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--label-size);
+      margin-bottom: var(--space-sm);
+    }
+    .usage-step h3 {
+      font-family: var(--font-headline);
+      font-size: var(--body-size);
+      font-weight: 600;
+      margin: 0 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+    .usage-step p {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    /* Interactive Controls Bar */
+    .controls-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .controls-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: var(--space-md);
+      color: var(--on-surface-variant);
+      pointer-events: none;
+      display: inline-flex;
+    }
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--body-size);
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .text-input.has-icon {
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+    }
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+    .clear-btn {
+      position: absolute;
+      right: var(--space-sm);
+      width: 32px;
+      height: 32px;
+      border-radius: var(--rounded);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .clear-btn:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    /* Segmented Control */
+    .segmented-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-container);
+      padding: 4px;
+      border-radius: var(--rounded);
+      gap: 4px;
+      min-height: 44px;
+      align-items: center;
+    }
+    .seg-btn {
+      min-height: 36px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--background);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Family Filter Pills */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .filter-pill {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .filter-pill:hover {
+      background: var(--surface-container);
+    }
+    .filter-pill[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .filter-pill .count {
+      opacity: 0.78;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.75rem;
+    }
+    .filter-extras {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .toggle-chip {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .toggle-chip[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Results bar */
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-inline: var(--space-xs);
+    }
+    .results-count {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    /* Main Split Workspace: Catalog Grid + Inspector */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .style-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      cursor: pointer;
+      position: relative;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .style-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--tile-shadow-hover);
+    }
+    .style-card.is-selected {
+      background: var(--primary-container);
+      box-shadow: var(--tile-shadow-hover);
+    }
+    .style-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .style-meta-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .style-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      background: var(--background);
+      padding: 2px 8px;
+      border-radius: var(--rounded);
+    }
+    .family-badge {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      padding: 2px 10px;
+      border-radius: var(--rounded);
+    }
+    .style-card.is-selected .family-badge {
+      background: var(--background);
+    }
+    .status-badge {
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 2px 10px;
+      border-radius: var(--rounded);
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+    .status-badge.is-partial {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .fav-btn {
+      width: 44px;
+      height: 44px;
+      margin: -8px -8px 0 0;
+      border-radius: var(--rounded);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .fav-btn:hover {
+      background: var(--background);
+      color: var(--on-surface);
+    }
+    .fav-btn[aria-pressed="true"] {
+      color: var(--secondary);
+    }
+
+    .style-card h3 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: var(--section-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .style-use {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+    .style-card.is-selected .style-use {
+      color: var(--on-surface);
+    }
+
+    /* Palette Strip on Card */
+    .card-palette {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-md);
+    }
+    .swatch-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      flex-shrink: 0;
+    }
+    .palette-hex-preview {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-specs-mini {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .style-card.is-selected .card-specs-mini {
+      color: var(--on-surface);
+    }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-top: auto;
+      padding-top: var(--space-xs);
+    }
+
+    /* Buttons (Showroom Pills) */
+    .btn-primary {
+      min-height: 44px;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-sm) var(--space-lg);
+      border: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .btn-primary.is-copied {
+      background: var(--positive);
+    }
+    .btn-secondary {
+      min-height: 44px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-sm) var(--space-md);
+      border: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-link {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-sm);
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Technical Spec Inspector (Right Panel) */
+    .inspector-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+      position: sticky;
+      top: var(--space-lg);
+    }
+    .inspector-head {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .inspector-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .inspector-head h2 {
+      font-family: var(--font-headline);
+      font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: var(--section-tracking);
+      line-height: 1.12;
+      margin: 0;
+    }
+    .inspector-sub {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+    }
+
+    /* Live Specimen Preview */
+    .specimen-box {
+      border-radius: var(--rounded-md);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .specimen-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .specimen-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: var(--rounded);
+      font-weight: 500;
+    }
+    .specimen-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .specimen-body {
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      margin: 0;
+      opacity: 0.92;
+    }
+    .specimen-bars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .specimen-bar {
+      height: 6px;
+      border-radius: var(--rounded);
+    }
+
+    /* Interactive Color Palette Swatches */
+    .spec-block {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .spec-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .spec-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .contrast-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      background: var(--background);
+      padding: 2px 10px;
+      border-radius: var(--rounded);
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: var(--space-sm);
+    }
+    .swatch-btn {
+      background: var(--background);
+      border: 0;
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      min-height: 48px;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .swatch-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--tile-shadow-hover);
+    }
+    .swatch-chip {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--outline);
+      flex-shrink: 0;
+    }
+    .swatch-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .swatch-role {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      line-height: 1.2;
+    }
+    .swatch-hex {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    /* Tech Spec Rows */
+    .spec-box {
+      background: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .tone-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tone-chip {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: 4px 10px;
+      border-radius: var(--rounded);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .tag-chip {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 4px 10px;
+      border-radius: var(--rounded);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .spec-text {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      line-height: 1.5;
+    }
+
+    /* Prompt Output Box */
+    .prompt-code-box {
+      background: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid var(--outline-variant);
+    }
+    .prompt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Partial Notice */
+    .partial-callout {
+      background: var(--background);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .partial-callout p {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-2xl) var(--space-lg);
+      text-align: center;
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: center;
+      grid-column: 1 / -1;
+    }
+    .empty-state h3 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      margin: 0;
+    }
+    .empty-state p {
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 44ch;
+    }
+
+    /* Toast feedback */
+    .copy-toast {
+      position: fixed;
+      bottom: var(--space-lg);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--tertiary);
+      color: var(--background);
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+      z-index: 50;
+      box-shadow: var(--tile-shadow-hover);
+    }
+    .copy-toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .site-footer p {
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .inspector-panel {
+        position: static;
+      }
+      .controls-top {
+        grid-template-columns: 1fr;
+      }
+      .usage-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .usage-steps {
+        grid-template-columns: 1fr;
+      }
+      .headline-stack {
+        padding-block: var(--space-lg) var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Centered Headline Stack -->
+    <header class="headline-stack">
+      <span class="eyebrow">Gemini Notebook · Catálogo de estilos visuales</span>
+      <h1>Estilos visuales para infografías y presentaciones en NotebookLM</h1>
+      <p class="lede">Explora las 6 familias de diseño, inspecciona su paleta cromática, tipografía y características técnicas, personaliza tu tema y copia cada prompt con un clic.</p>
+    </header>
+
+    <!-- Top-line Summary Figures -->
+    <section class="kpi-grid" aria-label="Resumen del catálogo">
+      <div class="tile figure">
+        <div class="label">Catálogo completo</div>
+        <div class="value">37</div>
+        <div class="caption">Estilos en 6 familias</div>
+      </div>
+      <div class="tile figure">
+        <div class="label">Prompts listos</div>
+        <div class="value" id="kpi-complete-count">19</div>
+        <div class="caption">Con ficha técnica y copia directa</div>
+      </div>
+      <div class="tile figure">
+        <div class="label">Formatos compatibles</div>
+        <div class="value">2</div>
+        <div class="caption">Infografías y presentaciones</div>
+      </div>
+    </section>
+
+    <!-- 4-step usage strip -->
+    <section class="usage-strip" aria-labelledby="usage-title">
+      <div class="usage-header">
+        <h2 id="usage-title">Cómo aplicar un estilo en cuatro pasos</h2>
+        <span class="field-hint">Funciona mejor con fuentes estructuradas (listas, pasos, cifras o comparativas).</span>
+      </div>
+      <div class="usage-steps">
+        <article class="usage-step">
+          <span class="step-num">1</span>
+          <h3>Abre tu cuaderno</h3>
+          <p>Carga el documento, PDF o notas de origen: el contenido visual parte siempre de tus fuentes.</p>
+        </article>
+        <article class="usage-step">
+          <span class="step-num">2</span>
+          <h3>Pulsa el lápiz en Studio</h3>
+          <p>En el panel derecho, elige el icono de lápiz en <strong>Infografía</strong> o <strong>Presentación</strong> para editar instrucciones.</p>
+        </article>
+        <article class="usage-step">
+          <span class="step-num">3</span>
+          <h3>Pega el prompt</h3>
+          <p>Sustituye <code>[EL TEMA]</code> por tu contenido concreto antes de generar. Cada ejecución produce un resultado distinto.</p>
+        </article>
+        <article class="usage-step">
+          <span class="step-num">4</span>
+          <h3>Elige formato y revisa</h3>
+          <p>Selecciona orientación y nivel de detalle. Verifica siempre cifras y rótulos antes de compartir.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Filter & Personalization Controls -->
+    <section class="controls-panel" aria-label="Filtros y personalización de prompts">
+      <div class="controls-top">
+        <div class="field-group">
+          <label class="field-label" for="search-input">Buscar por nombre, etiqueta o caso de uso</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true"><i data-lucide="search" width="18" height="18"></i></span>
+            <input type="text" id="search-input" class="text-input has-icon" placeholder="Ej. blueprint, manga, minimalista, diagramas…" oninput="handleSearchInput(this.value)">
+            <button type="button" id="clear-search-btn" class="clear-btn" aria-label="Limpiar búsqueda" onclick="clearSearch()" hidden>
+              <i data-lucide="x" width="16" height="16" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="topic-input">Personaliza [EL TEMA] en todos los prompts</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true"><i data-lucide="sparkles" width="18" height="18"></i></span>
+            <input type="text" id="topic-input" class="text-input has-icon" placeholder="Ej. el protocolo de acogida o cifras del Q4" oninput="handleTopicInput(this.value)">
+            <button type="button" id="clear-topic-btn" class="clear-btn" aria-label="Restaurar marcador [EL TEMA]" onclick="clearTopic()" hidden>
+              <i data-lucide="rotate-ccw" width="16" height="16" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="segmented-wrap">
+          <span class="field-label">Formato de salida</span>
+          <div class="segmented" role="group" aria-label="Formato de salida del prompt">
+            <button type="button" class="seg-btn" id="fmt-infografia" aria-pressed="true" onclick="setOutputFormat('infografía')">Infografía</button>
+            <button type="button" class="seg-btn" id="fmt-presentacion" aria-pressed="false" onclick="setOutputFormat('presentación')">Presentación</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="pill-group" id="family-pills" role="group" aria-label="Filtrar por familia de estilos"></div>
+        <div class="filter-extras">
+          <button type="button" class="toggle-chip" id="toggle-complete-only" aria-pressed="false" onclick="toggleCompleteOnly()">
+            <i data-lucide="check-circle-2" width="16" height="16" aria-hidden="true"></i>
+            <span>Solo prompts completos</span>
+          </button>
+          <button type="button" class="toggle-chip" id="toggle-favorites-only" aria-pressed="false" onclick="toggleFavoritesOnly()">
+            <i data-lucide="bookmark" width="16" height="16" aria-hidden="true"></i>
+            <span>Guardados (<span id="fav-count">0</span>)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="results-meta">
+      <div class="results-count" id="results-summary">Mostrando 37 estilos</div>
+      <button type="button" class="btn-link" id="reset-filters-btn" onclick="resetAllFilters()" hidden>Restablecer filtros</button>
+    </div>
+
+    <!-- Split Workspace: Catalog Grid + Technical Spec Inspector -->
+    <section class="workspace" aria-label="Catálogo e inspector de ficha técnica">
+      <div class="card-grid" id="styles-grid"></div>
+
+      <aside class="inspector-panel" id="inspector-panel" aria-labelledby="inspector-title">
+        <!-- Populated dynamically -->
+      </aside>
+    </section>
+
+    <footer class="site-footer">
+      <p>Fuentes consultadas: Guía «37 estilos visuales para tus infografías de NotebookLM» (Paco Vida · Diario Vida, 2026) y NotebookLM Infographic Style Library (GitHub, 2026). Los estilos marcados como «En índice» conservan únicamente su numeración y metadatos verificados en los extractos fuente.</p>
+      <p>Hecho para copiar y adaptar directamente en Gemini Notebook / NotebookLM.</p>
+    </footer>
+  </main>
+
+  <div class="copy-toast" id="copy-toast" role="status" aria-live="polite"></div>
+
+  <api-shim></api-shim>
+  <script>
+    const FAMILIES = [
+      { id: `all`, label: `Todas` },
+      { id: `Técnico e industrial`, label: `Técnico e industrial` },
+      { id: `Cyberpunk y modo oscuro`, label: `Cyberpunk y modo oscuro` },
+      { id: `Narrativo y cómic`, label: `Narrativo y cómic` },
+      { id: `Vintage e histórico`, label: `Vintage e histórico` },
+      { id: `Educativo y hecho a mano`, label: `Educativo y hecho a mano` },
+      { id: `Moderno y minimalista`, label: `Moderno y minimalista` }
+    ];
+
+    const STYLES_DATA = [
+      {
+        num: `01`,
+        name: `Blueprint Arquitectónico`,
+        family: `Técnico e industrial`,
+        hasFullPrompt: true,
+        para: `Procesos técnicos, arquitecturas de sistema, diagramas de flujo`,
+        difficulty: `Media`,
+        time: `5 min`,
+        tone: `Precise, Structural, Industrial, Educational, Authoritative`,
+        colors: { bg: `#1E5DA2`, text: `#FFFFFF`, accent: `#A8D5FF`, secondary: [`#0F3666`, `#5A8CC9`, `#DCEEFF`] },
+        features: `White line art technical drawings, isometric projections, floor-plan schematics, measurement lines, dashed indicators, grid background.`,
+        typography: `Geometric Sans-Serif (DIN, Roboto, Noto Sans JP)`,
+        tags: [`Blueprint`, `Technical Schematic`, `Engineering`, `Isometric`]
+      },
+      {
+        num: `02`,
+        name: `Blueprint CAD Industrial`,
+        family: `Técnico e industrial`,
+        hasFullPrompt: true,
+        para: `Comparativas problema/solución, especificaciones técnicas`,
+        difficulty: `Media`,
+        time: `≈ 5 min`,
+        tone: `Analytical, Precise, Pedagogical, Structured, Professional`,
+        colors: { bg: `#1C4E80`, text: `#FFFFFF`, accent: `#E85D5D`, secondary: [`#F2D64B`, `#8FBCE6`] },
+        features: `CAD-inspired layout, mechanical gear motifs, flowchart connectors, modular information blocks, white square mesh grid overlay. Rough chalk-like yellow brush strokes for emphasis. Split-panel logic flow (Problem vs Solution), technical borders with measurement ticks. CAD footer bar with scale, date, and author metadata.`,
+        typography: `Bold Geometric Sans-Serif / Clean Monolinear Sans-Serif`,
+        tags: [`Blueprint`, `CAD`, `Technical`, `Process Flow`, `Industrial`]
+      },
+      {
+        num: `03`,
+        name: `Engineering Schematic Exploded`,
+        family: `Técnico e industrial`,
+        hasFullPrompt: true,
+        para: `Hardware, componentes, despieces técnicos`,
+        difficulty: `Alta`,
+        time: `7 min`,
+        tone: `Precise, Technical, Analytical, Structured, Cinematic`,
+        colors: { bg: `#0B1A2E`, text: `#E8EEF5`, accent: `#F5A623`, secondary: [] },
+        features: `Glowing amber line-art schematics on a dark navy engineering grid. Exploded-view diagrams with components separated and labelled. A radiant central core with orbiting parts as the focal point, framed modular panels around it with chart insets, a wireframe human figure and floor-plan drawings as supporting diagrams. Thin technical borders, measurement ticks and callout lines.`,
+        typography: `Condensed Geometric Sans-Serif, Bold headers`,
+        tags: [`Engineering`, `Exploded View`, `Technical Schematic`, `Dark Blueprint`]
+      },
+      {
+        num: `04`,
+        name: `PCB Schematic Architecture`,
+        family: `Técnico e industrial`,
+        hasFullPrompt: true,
+        para: `Redes de conceptos, sistemas interconectados`,
+        difficulty: `Alta`,
+        time: `8 min`,
+        tone: `Precision-engineered, Technical, Authoritative, Structured`,
+        colors: { bg: `#0F3B2C`, text: `#EAD0AC`, accent: `#D98C53`, secondary: [] },
+        features: `Printed circuit board (PCB) aesthetic, connecting copper traces, solder pads, integrated circuit (IC) chip outlines, component nodes. Network-based layout with central core connected to peripheral data clusters via grid-aligned paths (traces). Flat, uniform schematic lighting; color contrast rather than shadows.`,
+        typography: `Industrial Monospace or DIN Condensed, Uppercase`,
+        tags: [`Engineering`, `Tech-Industrial`, `Data Visualization`, `Schematic`]
+      },
+      {
+        num: `05`,
+        name: `Industrial Workbench`,
+        family: `Técnico e industrial`,
+        hasFullPrompt: true,
+        para: `Contenido técnico práctico: un equipo, una herramienta, especificaciones`,
+        difficulty: `Alta`,
+        time: `≈ 8 min`,
+        tone: `Precision Engineering, Rugged Reliability, Technical Authority, Hardware-Focused`,
+        colors: { bg: `#CFD3D6`, text: `#1F1F1F`, accent: `#FFC107`, secondary: [] },
+        features: `Photorealistic hardware components integrated with 2D schematic diagrams (PCB traces), metallic plaque substrate, workshop tools framing the scene. Texture: Brushed aluminum, scratched metal, rubber cable insulation, matte plastic. Central information plate screwed onto a dirty work surface, framed by disorganized tools (calipers, cables) acting as a border. Subtle glowing effects on yellow LED/circuit indicators.`,
+        typography: `DIN Condensed or Impact (Industrial Sans Serif), Uppercase`,
+        tags: [`Industrial`, `Skeuomorphic`, `Engineering`, `Hardware`, `Tactile`]
+      },
+      {
+        num: `06`,
+        name: `Thermal Insight Tech`,
+        family: `Técnico e industrial`,
+        hasFullPrompt: true,
+        para: `Comparativas de rendimiento, análisis de datos`,
+        difficulty: `Alta`,
+        time: `7 min`,
+        tone: `Professional, Informative, Structured, Sleek, Modern Security`,
+        colors: { bg: `#F4F6F8`, text: `#2C2C2C`, accent: `#EB5757`, secondary: [] },
+        features: `Centralized hub-and-spoke layout, gradient flow lines, soft circular containers for icons, clean vector iconography. Bilateral symmetry with central focal point; branching curved connectors to balanced text blocks on left and right. Soft diffuse ambient lighting creating gentle drop shadows (neumorphic effect).`,
+        typography: `Condensed Sans-Serif (Roboto Condensed / Oswald), Uppercase, Bold`,
+        tags: [`Corporate Tech`, `Neumorphism`, `Clean Minimalist`, `Symmetrical`]
+      },
+      {
+        num: `07`,
+        name: `Neumorphic Tech Schematic`,
+        family: `Técnico e industrial`,
+        hasFullPrompt: false,
+        para: `Comparativas de features, resúmenes corporativos`,
+        difficulty: `Media`,
+        time: `5 min`,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Neumorphism`, `Tech Schematic`]
+      },
+      {
+        num: `08`,
+        name: `Cyberpunk Neon`,
+        family: `Cyberpunk y modo oscuro`,
+        hasFullPrompt: true,
+        para: `Flujos lógicos de tecnología, diagramas de procesos digitales`,
+        difficulty: `Media`,
+        time: `5 min`,
+        tone: `Futuristic, Analytical, Sophisticated, Instructional with a high-tech aesthetic`,
+        colors: { bg: `#080A12`, text: `#FFFFFF`, accent: `#00C4FA`, secondary: [`#9D4EDD`, `#1F253A`, `#4A536B`, `#2D3446`] },
+        features: `Glowing borders, rounded rectangular containers, directional flow arrows, schematic icons (brain, code, charts), faint circuit-board background patterns. Smooth digital matte with luminescent neon edges and semi-transparent glassmorphic container fills. Structured logical flowchart arranged hierarchically.`,
+        typography: `Modern Sans-Serif (Bold/Heavy), Clean Sans-Serif (Regular)`,
+        tags: [`Cyberpunk`, `Dark Mode`, `Tech-Infographic`, `Neon-Glow`, `Process-Flow`]
+      },
+      {
+        num: `09`,
+        name: `Cyberpunk Glassmorphic`,
+        family: `Cyberpunk y modo oscuro`,
+        hasFullPrompt: true,
+        para: `Tecnología, IA, procesos digitales`,
+        difficulty: `Media`,
+        time: `5 min`,
+        tone: `Futuristic, Analytical, Sophisticated, High-Tech, Cinematic`,
+        colors: { bg: `#020814`, text: `#FFFFFF`, accent: `#00F0FF`, secondary: [`#D600FF`, `#0057FF`, `#1C2E4A`, `#80DEEA`] },
+        features: `Isometric 3D rendered assets floating on platforms, interconnected by glowing circuit board traces. Holographic projection aesthetics with glass-like panels and digital artifacts. Centralized hub-and-spoke layout; core element (center chip) anchors the design. Enclosed in a technical HUD (Heads-Up Display) frame. Bloom, Lens Flare, Digital Noise effects.`,
+        typography: `Industrial Geometric Sans-Serif (Eurostile Bold, Orbitron)`,
+        tags: [`Cyberpunk`, `Sci-Fi Interface`, `Isometric 3D`, `Data Visualization`]
+      },
+      {
+        num: `10`,
+        name: `Holographic UI Isométrico 3D`,
+        family: `Cyberpunk y modo oscuro`,
+        hasFullPrompt: false,
+        para: `Datos complejos, arquitecturas de IA`,
+        difficulty: `Alta`,
+        time: `8 min`,
+        tone: `Technological, Analytical, Urgent, Futuristic, High-Contrast`,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Cyberpunk`, `Holographic UI`, `Neon Noir`, `Futuristic`]
+      },
+      {
+        num: `11`,
+        name: `Cyberpunk Holographic Neon Noir`,
+        family: `Cyberpunk y modo oscuro`,
+        hasFullPrompt: true,
+        para: `Infografías de alto impacto visual, ciberseguridad`,
+        difficulty: `Alta`,
+        time: `8 min`,
+        tone: `Technical, Authoritative, Nostalgic, Cryptic, High-tech Hacker Ethos`,
+        colors: { bg: `#050505`, text: `#2CFF56`, accent: `#FFB200`, secondary: [] },
+        features: `ASCII art, pixel-art iconography, wireframe circuit traces, binary rain data streams, command-line interfaces, schematic flowcharts. CRT monitor phosphor glow, scanlines, digital noise, high-contrast pixelation. Modular vertical layout separated by dashed dividers, centered hero graphic (terminal/computer). Hex codes, binary strings, and ASCII art elements in margins.`,
+        typography: `Monospaced Console (VT323, Courier New, Fira Code)`,
+        tags: [`ASCII Art`, `Cyberpunk`, `Retro-Computing`, `Pixel Art`, `Terminal UI`]
+      },
+      {
+        num: `12`,
+        name: `Terminal Hacker Green`,
+        family: `Cyberpunk y modo oscuro`,
+        hasFullPrompt: false,
+        para: `Ciberseguridad, arquitectura de software, consola`,
+        difficulty: ``,
+        time: ``,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Terminal`, `Hacker`, `Dark Mode`]
+      },
+      {
+        num: `13`,
+        name: `CRT Matrix Hacker Den`,
+        family: `Cyberpunk y modo oscuro`,
+        hasFullPrompt: false,
+        para: `Sistemas digitales, narrativa retro-computacional`,
+        difficulty: ``,
+        time: ``,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`CRT`, `Matrix`, `Cyberpunk`]
+      },
+      {
+        num: `14`,
+        name: `Fractal Mandelbrot Cyber-Psychedelic`,
+        family: `Cyberpunk y modo oscuro`,
+        hasFullPrompt: false,
+        para: `Contenido abstracto de alto impacto visual`,
+        difficulty: `Alta`,
+        time: `8 min`,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Fractal`, `Cyberpunk`, `Abstract`]
+      },
+      {
+        num: `15`,
+        name: `Manga Instructivo Monocromo`,
+        family: `Narrativo y cómic`,
+        hasFullPrompt: true,
+        para: `Guías narrativas paso a paso, explicaciones dinámicas`,
+        difficulty: ``,
+        time: ``,
+        tone: `Energetic, Dramatic, Educational, Expressive, Action-Oriented`,
+        colors: { bg: `#FFFFFF`, text: `#000000`, accent: `#FF3333`, secondary: [`#4D4D4D`, `#808080`, `#B3B3B3`] },
+        features: `Manga-inspired character art, speed lines (beta flash), jagged speech bubbles, sound effect text visualization, halftone shading patterns. Sequential panel layout (top-down flow), dynamic framing with characters breaking frame boundaries. High-contrast ink rendering, screentones for depth. Visual metaphors: lightbulbs, gears, sweat drops, impact flashes.`,
+        typography: `Heavy Impact Gothic / Manga Sound Effect Style`,
+        tags: [`Manga Style`, `Comic Strip`, `Instructional`, `Monochrome`, `Dynamic Action`]
+      },
+      {
+        num: `16`,
+        name: `Manga High-Octane Sports Tech`,
+        family: `Narrativo y cómic`,
+        hasFullPrompt: false,
+        para: `Rendimiento, retos competitivos, narrativa energética`,
+        difficulty: ``,
+        time: ``,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Manga`, `Sports Tech`, `Action`]
+      },
+      {
+        num: `17`,
+        name: `Comic Retro Americano Pop Art`,
+        family: `Narrativo y cómic`,
+        hasFullPrompt: true,
+        para: `Storytelling secuencial, casos prácticos con acción`,
+        difficulty: ``,
+        time: ``,
+        tone: `Energetic, satirical, action-oriented, and retro-cinematic`,
+        colors: { bg: `#F9F7E8`, text: `#050505`, accent: `#FCEE21`, secondary: [`#E62E2D`, `#2A5CAA`, `#D4A578`, `#5C4535`] },
+        features: `Sequential narrative panels, speech bubbles, jagged explosion bursts, heavy black contour lines, exaggerated superhero anatomy. Vintage newsprint grain, ink bleed simulation, flat color filling without gradients. Dense multi-panel grid with a dominant title header, interspersed with dynamic action poses overlapping panel borders. Onomatopoeic sound effects in jagged starbursts.`,
+        typography: `Hand-Drawn Block Display / Uppercase Hand-Lettered Comic Script`,
+        tags: [`Pop Art`, `Vintage Comic`, `Retro`, `Sequential Art`, `Action`]
+      },
+      {
+        num: `18`,
+        name: `Retro-Comic Action (Ben-Day)`,
+        family: `Narrativo y cómic`,
+        hasFullPrompt: false,
+        para: `Narrativa visual pop, tramas de puntos clásicos`,
+        difficulty: ``,
+        time: ``,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Retro-Comic`, `Ben-Day`, `Pop Art`]
+      },
+      {
+        num: `19`,
+        name: `Fighting Game Versus`,
+        family: `Narrativo y cómic`,
+        hasFullPrompt: false,
+        para: `Comparativas frente a frente, análisis de opciones`,
+        difficulty: ``,
+        time: ``,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Versus`, `Arcade`, `Comparativa`]
+      },
+      {
+        num: `20`,
+        name: `Retro Pop Americana Diner`,
+        family: `Narrativo y cómic`,
+        hasFullPrompt: false,
+        para: `Cultura popular, historias ligeras, estilo años 50`,
+        difficulty: ``,
+        time: ``,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Retro Pop`, `Americana`, `Vintage`]
+      },
+      {
+        num: `21`,
+        name: `Art Deco Gatsby`,
+        family: `Vintage e histórico`,
+        hasFullPrompt: false,
+        para: `Contenido premium, análisis sofisticados`,
+        difficulty: `Alta`,
+        time: `10 min`,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Art Deco`, `Gatsby`, `Vintage`]
+      },
+      {
+        num: `22`,
+        name: `Art Nouveau Mucha`,
+        family: `Vintage e histórico`,
+        hasFullPrompt: true,
+        para: `Historia, perfiles culturales, narrativa editorial elegante`,
+        difficulty: ``,
+        time: ``,
+        tone: `Alphonse Mucha, Nostalgic, Aristocratic, Educational, Elegant, Authoritative`,
+        colors: { bg: `#F3EAD3`, text: `#3E2F26`, accent: `#A83E36`, secondary: [`#D9B87F`, `#6D8EA6`, `#6E8B5E`, `#8F8376`] },
+        features: `Hand-drawn lithograph illustrations, ornamental ribbon banners, vignette borders, fine ink hatching, historical portraiture. Aged parchment grain, watercolor wash, ink stipple, paper fibers. Segmented collage layout connected by decorative scrolls, distinct illustrative zones with clear separation. A. Mucha Art Nouveau inspired corner flourishes and scrollwork banners.`,
+        typography: `Classic Victorian Serif (Heavy Weight) / Traditional Garamond-style Serif`,
+        tags: [`Neo-Vintage`, `Historical`, `Belle Époque`, `Lithograph`, `Art Nouveau`]
+      },
+      {
+        num: `23`,
+        name: `Botánico Victoriano`,
+        family: `Vintage e histórico`,
+        hasFullPrompt: false,
+        para: `Clasificaciones naturales, láminas científicas clásicas`,
+        difficulty: ``,
+        time: ``,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Botanical`, `Victorian`, `Scientific`]
+      },
+      {
+        num: `24`,
+        name: `Ukiyo-e Japonés`,
+        family: `Vintage e histórico`,
+        hasFullPrompt: true,
+        para: `Contenido de alto contraste, comparativas narrativas`,
+        difficulty: `Alta`,
+        time: `8 min`,
+        tone: `Mythological, Didactic, Authoritative, Historical, Dramatic`,
+        colors: { bg: `#F0E3CE`, text: `#0D0D15`, accent: `#E85D35`, secondary: [`#223A70`, `#75D6EA`, `#BF3A3A`, `#E6B658`] },
+        features: `Traditional woodblock aesthetics, bold brush outlines, Great Wave motifs, comic-strip paneling, kaiju imagery. Aged washi paper grain, distressed ink edges, matte finish. Structured triptych layout with a dominant central figure flanked by vertical instructional columns and a heavy top header.`,
+        typography: `Heavy Edo-style Calligraphy (Kanji/Brush) / Legible Medium-Weight Serif`,
+        tags: [`Ukiyo-e`, `Woodblock Print`, `Narrative Infographic`, `Retro Japanese`, `High-Contrast`]
+      },
+      {
+        num: `25`,
+        name: `Ancient Egyptian / Papyrus`,
+        family: `Vintage e histórico`,
+        hasFullPrompt: true,
+        para: `Historia antigua, principios fundacionales, alegorías`,
+        difficulty: ``,
+        time: ``,
+        tone: `Authoritative, Mythological, Instructional, Allegorical, Timeless`,
+        colors: { bg: `#DCCB96`, text: `#2B2118`, accent: `#009DA0`, secondary: [] },
+        features: `Flat profile figures (frontalism), hieroglyphic borders, architectural diagrams, isometric pyramids, symbolic iconography with technical labels.`,
+        typography: ``,
+        tags: [`Ancient Egyptian`, `Papyrus`, `Historical`, `Symbolic`]
+      },
+      {
+        num: `26`,
+        name: `Steampunk Nebula Explorer`,
+        family: `Vintage e histórico`,
+        hasFullPrompt: true,
+        para: `Storytelling visual complejo, creatividad`,
+        difficulty: `Alta`,
+        time: `10 min`,
+        tone: `Adventurous, Technical, Imaginative, Industrial, Authoritative`,
+        colors: { bg: `#0D1B33`, text: `#2B1D0E`, accent: `#CD7F32`, secondary: [] },
+        features: `Central steampunk astronaut illustration, interlocking brass gears, copper piping connecting data points, deep space nebula background, torn parchment text containers, analog gauges. Weathered paper grain, brushed bronze metal, starry cosmic void. Central hero figure with radial data points connected by visual conduits (pipes/gears). Cinematic warm rim lighting contrasting with cool ambient starlight.`,
+        typography: `Vintage Condensed Slab Serif (Distressed)`,
+        tags: [`Steampunk`, `Retro-Futurism`, `Sci-Fi`, `Vintage Industrial`, `Space`],
+        contrastNote: `En este estilo, el texto (#2B1D0E) se imprime sobre contenedores de pergamino rasgado sobre el fondo cósmico (#0D1B33).`
+      },
+      {
+        num: `27`,
+        name: `Denim Craft Skeuomorphic`,
+        family: `Vintage e histórico`,
+        hasFullPrompt: false,
+        para: `Artesanía, materiales táctiles, producto físico`,
+        difficulty: ``,
+        time: ``,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Denim`, `Craft`, `Skeuomorphic`]
+      },
+      {
+        num: `28`,
+        name: `Sumi-e Tech Scroll`,
+        family: `Vintage e histórico`,
+        hasFullPrompt: false,
+        para: `Contenido de filosofía, metodología`,
+        difficulty: `Alta`,
+        time: `8 min`,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Sumi-e`, `Scroll`, `Philosophy`]
+      },
+      {
+        num: `29`,
+        name: `Risograph Retro Educativo`,
+        family: `Educativo y hecho a mano`,
+        hasFullPrompt: true,
+        para: `Conceptos pedagógicos, flujos de ideas, divulgación`,
+        difficulty: ``,
+        time: ``,
+        tone: `Analytic yet Playful, Structured, Conceptual, Instruction-Oriented`,
+        colors: { bg: `#FDFBF6`, text: `#1C1C5E`, accent: `#E63E85`, secondary: [`#E8AF3F`, `#5C66B2`, `#242D45`] },
+        features: `Simulated offset printing, varying opacity layers (multiply effect), speech bubble containers, iconographic metaphors (brains, gears, lightbulbs), distinct outline misregistration. Coarse paper grain, ink bleed, slight halftone noise, rough stamp-like stroke edges. Flowchart logic with top-down hierarchy, grouped clusters connected by arrows. Flat, uniform lighting; depth implied through color overlapping and drop shadows.`,
+        typography: `Heavy Geometric Sans-Serif (Japanese Gothic style)`,
+        tags: [`Risograph`, `Retro-Educational`, `Hand-Drawn UI`, `Zine Aesthetic`]
+      },
+      {
+        num: `30`,
+        name: `Sketch Note Visual Thinking`,
+        family: `Educativo y hecho a mano`,
+        hasFullPrompt: true,
+        para: `Frameworks abstractos, modelos mentales`,
+        difficulty: `Baja`,
+        time: `3 min`,
+        tone: `Authentic, intellectual, informal, creative, and instructional`,
+        colors: { bg: `#F4F1EA`, text: `#0E2A5C`, accent: `#D12828`, secondary: [`#C8AB83`] },
+        features: `Hand-drawn diagrams, spiral binding, coffee ring stains, arrows, stick figures, speech bubbles, stars for emphasis. Matte paper grain, horizontal rule lines, ink bleed. Strict 2-column grid system divided into 8 distinct rectangular panels. Soft, pastel marker shading with slight unevenness. Visual metaphors: prisms, funnels, levers, cycles, icebergs.`,
+        typography: `Hand-Lettered Bold Caps (Marker Style); Red for titles, Blue/Black for body`,
+        tags: [`Hand-Drawn`, `Educational`, `Sketch-Note`, `Visual Thinking`]
+      },
+      {
+        num: `31`,
+        name: `Chalkboard Educativo`,
+        family: `Educativo y hecho a mano`,
+        hasFullPrompt: false,
+        para: `Clases magistrales, explicaciones de aula en pizarra`,
+        difficulty: ``,
+        time: ``,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Chalkboard`, `Educational`, `Classroom`]
+      },
+      {
+        num: `32`,
+        name: `Isométrico Educativo Diagramático`,
+        family: `Educativo y hecho a mano`,
+        hasFullPrompt: true,
+        para: `Jerarquías de datos, comparativas estructurales`,
+        difficulty: `Media`,
+        time: `5 min`,
+        tone: `Educational, authoritative, structured, precise, and diagrammatic`,
+        colors: { bg: `#FBFBFB`, text: `#222222`, accent: `#7FA1C3`, secondary: [`#E6B89C`, `#9CCEA6`, `#CCCCCC`, `#555555`] },
+        features: `Isometric 3D blocks, node-tree structures, stippled texture fills, dashed flow lines. Matte textbook paper with subtle dithering or grain on filled shapes. Two-column split: detailed text description on left, illustrative diagrams on right. Thin, clean, uniform width lines; dashed curves with small triangular arrow heads. Isometric component blocks and hierarchical tree nodes.`,
+        typography: `Bold Sans Serif (Gothic); horizontal rules to separate semantic sections`,
+        tags: [`Educational`, `Isometric`, `Technical Schematic`, `Clean UI`, `Data Visualization`]
+      },
+      {
+        num: `33`,
+        name: `Ghibli Watercolor Narrative`,
+        family: `Educativo y hecho a mano`,
+        hasFullPrompt: true,
+        para: `Storytelling educativo, guías ilustrativas cálidas`,
+        difficulty: ``,
+        time: ``,
+        tone: `Nostalgic, Educational, Whimsical, Softly Structured, Magical`,
+        colors: { bg: `#FAF8F2`, text: `#2B2B2B`, accent: `#212635`, secondary: [] },
+        features: `Ghibli characters, character vignettes, organic connecting paths, watercolor scenic blending, illustrative storytelling icons.`,
+        typography: ``,
+        tags: [`Watercolor`, `Ghibli`, `Storytelling`, `Educational`, `Whimsical`]
+      },
+      {
+        num: `34`,
+        name: `Clean Tech Corporativo`,
+        family: `Moderno y minimalista`,
+        hasFullPrompt: true,
+        para: `Presentaciones de empresa, onboarding`,
+        difficulty: `Baja`,
+        time: `3 min`,
+        tone: `Professional, Optimistic, Airy, Informative`,
+        colors: { bg: `#F4F9FB`, text: `#667882`, accent: `#5DB6E3`, secondary: [`#3B6075`, `#91AAB8`, `#FFFFFF`] },
+        features: `Flat vector iconography, curved central timeline path, simplified geometric forms, dashed guide lines. Vertical scrolling timeline, alternating left-right alignment, central spine flow, ample whitespace. Shadowless, high-key luminosity. Two-tone flat vector icons (Sky Blue and Dark Slate). S-Curve central axis guiding the eye downwards.`,
+        typography: `Tall Condensed Sans-Serif (Bebas Neue / Oswald)`,
+        tags: [`Infographic`, `Minimalist`, `Clean Tech`, `Flat Design`, `Futuristic`]
+      },
+      {
+        num: `35`,
+        name: `Flat Lay Knolling Split-Screen`,
+        family: `Moderno y minimalista`,
+        hasFullPrompt: true,
+        para: `Comparativas problema/solución, tool stacks`,
+        difficulty: `Media`,
+        time: `5 min`,
+        tone: `Professional, Structured, Instructional, Clear, Organizational`,
+        colors: { bg: `#FFFFFF`, text: `#333333`, accent: `#008B8B`, secondary: [] },
+        features: `Flat lay knolling arrangement of objects, split-screen comparative layout for problem/solution or tool stacks.`,
+        typography: `Modern Sans-Serif (JP Gothic style), Medium Weight`,
+        tags: [`Knolling`, `Split-Screen`, `Pastel`, `Flat Lay`, `Minimalist`]
+      },
+      {
+        num: `36`,
+        name: `Radial Flow Corporativo`,
+        family: `Moderno y minimalista`,
+        hasFullPrompt: false,
+        para: `Ecosistemas corporativos, flujos desde un núcleo central`,
+        difficulty: ``,
+        time: ``,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Radial Flow`, `Corporate`, `Minimalist`]
+      },
+      {
+        num: `37`,
+        name: `Rococo Cherubs Whimsical`,
+        family: `Moderno y minimalista`,
+        hasFullPrompt: false,
+        para: `Contraste ornamental irónico, piezas editoriales creativas`,
+        difficulty: ``,
+        time: ``,
+        tone: ``,
+        colors: null,
+        features: ``,
+        typography: ``,
+        tags: [`Rococo`, `Whimsical`, `Editorial`]
+      }
+    ];
+
+    let state = {
+      family: `all`,
+      search: ``,
+      topic: ``,
+      format: `infografía`,
+      completeOnly: false,
+      favoritesOnly: false,
+      selectedNum: `01`,
+      favorites: []
+    };
+
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById(`copy-toast`);
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add(`is-visible`);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        toast.classList.remove(`is-visible`);
+      }, 2200);
+    }
+
+    function copyTextToClipboard(text, successMsg, triggerBtn) {
+      if (!text) return;
+      const done = function() {
+        showToast(successMsg || `Copiado al portapapeles`);
+        if (triggerBtn) {
+          const origHtml = triggerBtn.dataset.origHtml || triggerBtn.innerHTML;
+          triggerBtn.dataset.origHtml = origHtml;
+          triggerBtn.classList.add(`is-copied`);
+          triggerBtn.textContent = `✓ Copiado`;
+          setTimeout(function() {
+            triggerBtn.classList.remove(`is-copied`);
+            triggerBtn.innerHTML = origHtml;
+            if (window.lucide) window.lucide.createIcons();
+          }, 1400);
+        }
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function() {
+          fallbackCopy(text, done);
+        });
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, callback) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.setAttribute(`readonly`, ``);
+      ta.style.position = `fixed`;
+      ta.style.opacity = `0`;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand(`copy`);
+        callback();
+      } catch (e) {
+        showToast(`No se pudo copiar automáticamente. Selecciona el texto y pulsa Ctrl+C.`);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function buildPromptString(style) {
+      if (!style || !style.hasFullPrompt) return ``;
+      const topicVal = state.topic.trim() ? state.topic.trim() : `[EL TEMA]`;
+      const lines = [
+        `Crea una ` + state.format + ` sobre ` + topicVal + ` con este estilo visual:`,
+        ``,
+        `Tone: ` + style.tone,
+        `Colors: background ` + style.colors.bg + `, text ` + style.colors.text + `, accent ` + style.colors.accent,
+        ``,
+        `Features: ` + style.features
+      ];
+      if (style.typography) {
+        lines.push(`Typography: ` + style.typography);
+      }
+      if (style.tags && style.tags.length > 0) {
+        lines.push(`Tags: ` + style.tags.join(`, `));
+      }
+      lines.push(``);
+      lines.push(`Textos en español.`);
+      return lines.join(`\n`);
+    }
+
+    function hexToRgb(hex) {
+      const clean = String(hex || ``).replace(`#`, ``).trim();
+      if (clean.length !== 6) return null;
+      const num = parseInt(clean, 16);
+      if (isNaN(num)) return null;
+      return {
+        r: (num >> 16) & 255,
+        g: (num >> 8) & 255,
+        b: num & 255
+      };
+    }
+
+    function relativeLuminance(rgb) {
+      const srgb = [rgb.r / 255, rgb.g / 255, rgb.b / 255].map(function(v) {
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * srgb[0] + 0.7152 * srgb[1] + 0.0722 * srgb[2];
+    }
+
+    function calcContrastRatio(hex1, hex2) {
+      const rgb1 = hexToRgb(hex1);
+      const rgb2 = hexToRgb(hex2);
+      if (!rgb1 || !rgb2) return null;
+      const l1 = relativeLuminance(rgb1);
+      const l2 = relativeLuminance(rgb2);
+      const lighter = Math.max(l1, l2);
+      const darker = Math.min(l1, l2);
+      return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    function pickContrastInk(bgHex) {
+      const rgb = hexToRgb(bgHex);
+      if (!rgb) return `#FFFFFF`;
+      return relativeLuminance(rgb) > 0.35 ? `#1D1D1F` : `#FFFFFF`;
+    }
+
+    function getFilteredStyles() {
+      const q = state.search.trim().toLowerCase();
+      return STYLES_DATA.filter(function(item) {
+        if (state.family !== `all` && item.family !== state.family) return false;
+        if (state.completeOnly && !item.hasFullPrompt) return false;
+        if (state.favoritesOnly && state.favorites.indexOf(item.num) === -1) return false;
+        if (!q) return true;
+        const haystack = [
+          item.num,
+          item.name,
+          item.family,
+          item.para,
+          item.tone,
+          item.typography,
+          item.features,
+          (item.tags || []).join(` `)
+        ].join(` `).toLowerCase();
+        return haystack.indexOf(q) !== -1;
+      });
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            family: state.family,
+            topic: state.topic,
+            format: state.format,
+            completeOnly: state.completeOnly,
+            selectedNum: state.selectedNum,
+            favorites: state.favorites
+          });
+        } catch (e) {
+          // Ignore persistence errors silently
+        }
+      }
+    }
+
+    function renderFamilyPills() {
+      const container = document.getElementById(`family-pills`);
+      if (!container) return;
+      container.innerHTML = FAMILIES.map(function(fam) {
+        const count = fam.id === `all`
+          ? STYLES_DATA.length
+          : STYLES_DATA.filter(function(s) { return s.family === fam.id; }).length;
+        const pressed = state.family === fam.id ? `true` : `false`;
+        return `<button type="button" class="filter-pill" aria-pressed="` + pressed + `" onclick="setFamilyFilter('` + fam.id + `')">` +
+          `<span>` + fam.label + `</span>` +
+          `<span class="count">(` + count + `)</span>` +
+          `</button>`;
+      }).join(``);
+    }
+
+    function renderCards() {
+      const grid = document.getElementById(`styles-grid`);
+      const summary = document.getElementById(`results-summary`);
+      const resetBtn = document.getElementById(`reset-filters-btn`);
+      const favCountEl = document.getElementById(`fav-count`);
+      if (!grid) return;
+
+      if (favCountEl) favCountEl.textContent = String(state.favorites.length);
+
+      const list = getFilteredStyles();
+      if (summary) {
+        summary.textContent = `Mostrando ` + list.length + ` de ` + STYLES_DATA.length + ` estilos` +
+          (state.family !== `all` ? ` en ` + state.family : ``);
+      }
+
+      const hasActiveFilters = state.family !== `all` || state.search.trim() !== `` || state.completeOnly || state.favoritesOnly;
+      if (resetBtn) resetBtn.hidden = !hasActiveFilters;
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty-state">` +
+          `<h3>Ningún estilo coincide con los filtros actuales</h3>` +
+          `<p>Prueba limpiando la búsqueda o cambiando la familia seleccionada para ver todo el catálogo.</p>` +
+          `<button type="button" class="btn-primary" onclick="resetAllFilters()">Ver los 37 estilos</button>` +
+          `</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(function(item) {
+        const isSelected = state.selectedNum === item.num;
+        const isFav = state.favorites.indexOf(item.num) !== -1;
+        const statusHtml = item.hasFullPrompt
+          ? `<span class="status-badge">Prompt completo</span>`
+          : `<span class="status-badge is-partial">En índice</span>`;
+
+        let paletteHtml = ``;
+        if (item.colors) {
+          paletteHtml = `<div class="card-palette">` +
+            `<div class="swatch-dots">` +
+            `<span class="swatch-dot" style="background-color:` + item.colors.bg + `;" title="Fondo ` + item.colors.bg + `"></span>` +
+            `<span class="swatch-dot" style="background-color:` + item.colors.text + `;" title="Texto ` + item.colors.text + `"></span>` +
+            `<span class="swatch-dot" style="background-color:` + item.colors.accent + `;" title="Acento ` + item.colors.accent + `"></span>` +
+            `</div>` +
+            `<span class="palette-hex-preview">` + item.colors.bg + ` · ` + item.colors.text + ` · ` + item.colors.accent + `</span>` +
+            `</div>`;
+        } else {
+          paletteHtml = `<div class="card-palette">` +
+            `<span class="palette-hex-preview">Paleta no detallada en el extracto fuente</span>` +
+            `</div>`;
+        }
+
+        const metaParts = [];
+        if (item.difficulty) metaParts.push(`Dificultad ` + item.difficulty);
+        if (item.time) metaParts.push(item.time);
+        if (item.typography) metaParts.push(item.typography.split(`(`)[0].trim());
+
+        const actionBtn = item.hasFullPrompt
+          ? `<button type="button" class="btn-primary" onclick="copyStylePrompt(event, '` + item.num + `', this)">` +
+            `<i data-lucide="copy" width="15" height="15" aria-hidden="true"></i>` +
+            `<span>Copiar prompt</span></button>`
+          : `<button type="button" class="btn-secondary" onclick="selectStyle('` + item.num + `', true)">Ver referencia</button>`;
+
+        return `<article class="style-card` + (isSelected ? ` is-selected` : ``) + `" onclick="selectStyle('` + item.num + `', false)" tabindex="0" onkeydown="handleCardKeydown(event, '` + item.num + `')">` +
+          `<div class="style-card-top">` +
+            `<div class="style-meta-left">` +
+              `<span class="style-num">#` + item.num + `</span>` +
+              `<span class="family-badge">` + item.family + `</span>` +
+              statusHtml +
+            `</div>` +
+            `<button type="button" class="fav-btn" aria-pressed="` + (isFav ? `true` : `false`) + `" aria-label="Guardar estilo ` + item.name + `" onclick="toggleFavorite(event, '` + item.num + `')">` +
+              `<i data-lucide="bookmark" width="18" height="18" aria-hidden="true"></i>` +
+            `</button>` +
+          `</div>` +
+          `<div>` +
+            `<h3>` + item.name + `</h3>` +
+            `<p class="style-use">` + (item.para ? `Para: ` + item.para : `Referencia de catálogo en ` + item.family) + `</p>` +
+          `</div>` +
+          paletteHtml +
+          (metaParts.length ? `<div class="card-specs-mini">` + metaParts.join(` · `) + `</div>` : ``) +
+          `<div class="card-actions">` +
+            actionBtn +
+            `<button type="button" class="btn-link" onclick="selectAndScroll(event, '` + item.num + `')">Ver ficha ›</button>` +
+          `</div>` +
+        `</article>`;
+      }).join(``);
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderInspector() {
+      const panel = document.getElementById(`inspector-panel`);
+      if (!panel) return;
+      const item = STYLES_DATA.find(function(s) { return s.num === state.selectedNum; }) || STYLES_DATA[0];
+      if (!item) return;
+
+      const metaLine = [
+        `Estilo #` + item.num,
+        item.family,
+        item.difficulty ? `Dificultad ` + item.difficulty : ``,
+        item.time ? item.time : ``
+      ].filter(Boolean).join(` · `);
+
+      if (!item.hasFullPrompt) {
+        const partialTags = (item.tags || []).map(function(t) {
+          return `<span class="tag-chip">` + t + `</span>`;
+        }).join(``);
+        panel.innerHTML = `<div class="inspector-head">` +
+            `<div class="inspector-kicker">` +
+              `<span class="family-badge">` + metaLine + `</span>` +
+              `<span class="status-badge is-partial">Referencia en índice</span>` +
+            `</div>` +
+            `<h2 id="inspector-title">` + item.name + `</h2>` +
+            `<p class="inspector-sub">` + (item.para ? `Uso recomendado: ` + item.para : `Registrado en la familia ` + item.family) + `</p>` +
+          `</div>` +
+          `<div class="partial-callout">` +
+            `<p class="spec-label">Especificación completa no incluida en los extractos fuente</p>` +
+            `<p>Este estilo figura en el catálogo oficial de 37 estilos de NotebookLM, pero su bloque completo de colores, características y tipografía fue omitido en los extractos disponibles.</p>` +
+            (item.tone ? `<p><strong>Tono registrado:</strong> ` + item.tone + `</p>` : ``) +
+          `</div>` +
+          (partialTags ? `<div class="spec-box"><p class="spec-label">Etiquetas asociadas</p><div class="tone-chips">` + partialTags + `</div></div>` : ``) +
+          `<div class="prompt-actions">` +
+            `<button type="button" class="btn-secondary" onclick="toggleCompleteOnly()">Filtrar solo prompts completos</button>` +
+          `</div>`;
+        return;
+      }
+
+      const ratio = calcContrastRatio(item.colors.bg, item.colors.text);
+      const ratioText = ratio
+        ? `Contraste Fondo/Texto: ` + ratio.toFixed(1) + `:1` + (ratio >= 4.5 ? ` · AA` : ` · Contenedor`)
+        : ``;
+
+      const swatchList = [
+        { role: `Fondo`, hex: item.colors.bg },
+        { role: `Texto`, hex: item.colors.text },
+        { role: `Acento`, hex: item.colors.accent }
+      ];
+      (item.colors.secondary || []).forEach(function(hex, idx) {
+        swatchList.push({ role: `Secundario ` + (idx + 1), hex: hex });
+      });
+
+      const swatchesHtml = swatchList.map(function(sw) {
+        return `<button type="button" class="swatch-btn" onclick="copySwatchHex('` + sw.hex + `', '` + sw.role + `')" title="Copiar ` + sw.hex + `">` +
+          `<span class="swatch-chip" style="background-color:` + sw.hex + `;"></span>` +
+          `<span class="swatch-info">` +
+            `<span class="swatch-role">` + sw.role + `</span>` +
+            `<span class="swatch-hex">` + sw.hex + `</span>` +
+          `</span>` +
+        `</button>`;
+      }).join(``);
+
+      const tonesHtml = item.tone.split(`,`).map(function(t) {
+        return `<span class="tone-chip">` + t.trim() + `</span>`;
+      }).join(``);
+
+      const tagsHtml = (item.tags || []).map(function(t) {
+        return `<span class="tag-chip">` + t + `</span>`;
+      }).join(``);
+
+      const promptText = buildPromptString(item);
+      const specimenBg = item.colors.bg;
+      const specimenText = item.contrastNote ? `#F3EAD3` : item.colors.text;
+      const specimenAccent = item.colors.accent;
+      const specimenTagInk = pickContrastInk(specimenAccent);
+      const specimenSec = (item.colors.secondary && item.colors.secondary[0]) ? item.colors.secondary[0] : specimenAccent;
+
+      const palettePromptLine = `Colors: background ` + item.colors.bg + `, text ` + item.colors.text + `, accent ` + item.colors.accent;
+
+      panel.innerHTML = `<div class="inspector-head">` +
+          `<div class="inspector-kicker">` +
+            `<span class="family-badge">` + metaLine + `</span>` +
+            `<span class="status-badge">Prompt completo</span>` +
+          `</div>` +
+          `<h2 id="inspector-title">` + item.name + `</h2>` +
+          `<p class="inspector-sub">Para: ` + item.para + `</p>` +
+        `</div>` +
+
+        `<div class="specimen-box" style="background-color:` + specimenBg + `; color:` + specimenText + `;">` +
+          `<div class="specimen-top">` +
+            `<span class="specimen-tag" style="background-color:` + specimenAccent + `; color:` + specimenTagInk + `;">Vista previa cromática</span>` +
+            `<span style="font-family:var(--font-mono); font-size:0.75rem;">#` + item.num + `</span>` +
+          `</div>` +
+          `<p class="specimen-title">` + (state.topic.trim() ? state.topic.trim() : `Ejemplo: Hábitos atómicos y progreso del 1%`) + `</p>` +
+          `<p class="specimen-body">` + (item.contrastNote ? item.contrastNote : `Simulación directa con el fondo, texto y acento definidos en el prompt.`) + `</p>` +
+          `<div class="specimen-bars">` +
+            `<span class="specimen-bar" style="background-color:` + specimenAccent + `;"></span>` +
+            `<span class="specimen-bar" style="background-color:` + specimenSec + `;"></span>` +
+            `<span class="specimen-bar" style="background-color:` + specimenText + `; opacity:0.35;"></span>` +
+          `</div>` +
+        `</div>` +
+
+        `<div class="spec-block">` +
+          `<div class="spec-head-row">` +
+            `<h3 class="spec-label">Paleta de colores interactiva (clic para copiar HEX)</h3>` +
+            (ratioText ? `<span class="contrast-pill">` + ratioText + `</span>` : ``) +
+          `</div>` +
+          `<div class="palette-grid">` + swatchesHtml + `</div>` +
+          `<div>` +
+            `<button type="button" class="btn-link" onclick="copyPaletteLine('` + palettePromptLine + `')">Copiar línea Colors completa ›</button>` +
+          `</div>` +
+        `</div>` +
+
+        `<div class="spec-box">` +
+          `<div>` +
+            `<p class="spec-label" style="margin-bottom:6px;">Tono visual</p>` +
+            `<div class="tone-chips">` + tonesHtml + `</div>` +
+          `</div>` +
+          (item.typography ? `<div><p class="spec-label" style="margin-bottom:4px;">Tipografía</p><p class="spec-text">` + item.typography + `</p></div>` : ``) +
+          `<div>` +
+            `<p class="spec-label" style="margin-bottom:4px;">Características clave</p>` +
+            `<p class="spec-text">` + item.features + `</p>` +
+          `</div>` +
+          (tagsHtml ? `<div><p class="spec-label" style="margin-bottom:6px;">Etiquetas</p><div class="tone-chips">` + tagsHtml + `</div></div>` : ``) +
+        `</div>` +
+
+        `<div class="spec-block">` +
+          `<div class="spec-head-row">` +
+            `<h3 class="spec-label">Prompt completo listo para NotebookLM</h3>` +
+            `<span class="field-hint">` + (state.format === `infografía` ? `Modo infografía` : `Modo presentación`) + `</span>` +
+          `</div>` +
+          `<pre class="prompt-code-box" id="inspector-prompt-pre">` + escapeHtml(promptText) + `</pre>` +
+          `<div class="prompt-actions">` +
+            `<button type="button" class="btn-primary" onclick="copyStylePrompt(event, '` + item.num + `', this)">` +
+              `<i data-lucide="copy" width="16" height="16" aria-hidden="true"></i>` +
+              `<span>Copiar prompt</span>` +
+            `</button>` +
+            `<button type="button" class="btn-secondary" onclick="downloadStylePrompt('` + item.num + `')">` +
+              `<i data-lucide="download" width="16" height="16" aria-hidden="true"></i>` +
+              `<span>Descargar .txt</span>` +
+            `</button>` +
+          `</div>` +
+        `</div>`;
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`);
+    }
+
+    /* Hoisted event handlers */
+    function setFamilyFilter(familyId) {
+      state.family = familyId;
+      renderFamilyPills();
+      renderCards();
+      persistState();
+    }
+
+    function handleSearchInput(val) {
+      state.search = val;
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (clearBtn) clearBtn.hidden = val.trim() === ``;
+      renderCards();
+    }
+
+    function clearSearch() {
+      state.search = ``;
+      const input = document.getElementById(`search-input`);
+      const clearBtn = document.getElementById(`clear-search-btn`);
+      if (input) input.value = ``;
+      if (clearBtn) clearBtn.hidden = true;
+      renderCards();
+    }
+
+    function handleTopicInput(val) {
+      state.topic = val;
+      const clearBtn = document.getElementById(`clear-topic-btn`);
+      if (clearBtn) clearBtn.hidden = val.trim() === ``;
+      renderInspector();
+      persistState();
+    }
+
+    function clearTopic() {
+      state.topic = ``;
+      const input = document.getElementById(`topic-input`);
+      const clearBtn = document.getElementById(`clear-topic-btn`);
+      if (input) input.value = ``;
+      if (clearBtn) clearBtn.hidden = true;
+      renderInspector();
+      persistState();
+    }
+
+    function setOutputFormat(fmt) {
+      state.format = fmt;
+      const btnInfo = document.getElementById(`fmt-infografia`);
+      const btnPres = document.getElementById(`fmt-presentacion`);
+      if (btnInfo) btnInfo.setAttribute(`aria-pressed`, fmt === `infografía` ? `true` : `false`);
+      if (btnPres) btnPres.setAttribute(`aria-pressed`, fmt === `presentación` ? `true` : `false`);
+      renderInspector();
+      persistState();
+    }
+
+    function toggleCompleteOnly() {
+      state.completeOnly = !state.completeOnly;
+      const btn = document.getElementById(`toggle-complete-only`);
+      if (btn) btn.setAttribute(`aria-pressed`, state.completeOnly ? `true` : `false`);
+      renderCards();
+      persistState();
+    }
+
+    function toggleFavoritesOnly() {
+      state.favoritesOnly = !state.favoritesOnly;
+      const btn = document.getElementById(`toggle-favorites-only`);
+      if (btn) btn.setAttribute(`aria-pressed`, state.favoritesOnly ? `true` : `false`);
+      renderCards();
+    }
+
+    function resetAllFilters() {
+      state.family = `all`;
+      state.search = ``;
+      state.completeOnly = false;
+      state.favoritesOnly = false;
+      const sInput = document.getElementById(`search-input`);
+      const sClear = document.getElementById(`clear-search-btn`);
+      const cBtn = document.getElementById(`toggle-complete-only`);
+      const fBtn = document.getElementById(`toggle-favorites-only`);
+      if (sInput) sInput.value = ``;
+      if (sClear) sClear.hidden = true;
+      if (cBtn) cBtn.setAttribute(`aria-pressed`, `false`);
+      if (fBtn) fBtn.setAttribute(`aria-pressed`, `false`);
+      renderFamilyPills();
+      renderCards();
+      persistState();
+    }
+
+    function selectStyle(num, scrollToInspector) {
+      state.selectedNum = num;
+      renderCards();
+      renderInspector();
+      persistState();
+      if (scrollToInspector) {
+        const panel = document.getElementById(`inspector-panel`);
+        if (panel) panel.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      }
+    }
+
+    function selectAndScroll(event, num) {
+      if (event) event.stopPropagation();
+      selectStyle(num, true);
+    }
+
+    function handleCardKeydown(event, num) {
+      if (event.key === `Enter` || event.key === ` `) {
+        if (event.target && event.target.tagName === `BUTTON`) return;
+        event.preventDefault();
+        selectStyle(num, false);
+      }
+    }
+
+    function toggleFavorite(event, num) {
+      if (event) event.stopPropagation();
+      const idx = state.favorites.indexOf(num);
+      if (idx === -1) {
+        state.favorites.push(num);
+        showToast(`Estilo #` + num + ` guardado`);
+      } else {
+        state.favorites.splice(idx, 1);
+        showToast(`Estilo #` + num + ` quitado de guardados`);
+      }
+      renderCards();
+      persistState();
+    }
+
+    function copyStylePrompt(event, num, btn) {
+      if (event) event.stopPropagation();
+      const style = STYLES_DATA.find(function(s) { return s.num === num; });
+      if (!style || !style.hasFullPrompt) return;
+      const text = buildPromptString(style);
+      copyTextToClipboard(text, `Prompt #` + style.num + ` («` + style.name + `») copiado`, btn);
+    }
+
+    function copySwatchHex(hex, role) {
+      copyTextToClipboard(hex, `Color ` + role + ` (` + hex + `) copiado`);
+    }
+
+    function copyPaletteLine(line) {
+      copyTextToClipboard(line, `Paleta completa copiada`);
+    }
+
+    function downloadStylePrompt(num) {
+      const style = STYLES_DATA.find(function(s) { return s.num === num; });
+      if (!style || !style.hasFullPrompt) return;
+      const content = buildPromptString(style);
+      const filename = `prompt-notebooklm-` + style.num + `-` + style.name.toLowerCase().replace(/[^a-z0-9]+/g, `-`) + `.txt`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        showToast(`Descargando ` + filename);
+        return;
+      }
+      const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Descargado ` + filename);
+    }
+
+    async function initApp() {
+      const completeCount = STYLES_DATA.filter(function(s) { return s.hasFullPrompt; }).length;
+      const kpiEl = document.getElementById(`kpi-complete-count`);
+      if (kpiEl) kpiEl.textContent = String(completeCount);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) {
+            if (saved.family) state.family = saved.family;
+            if (typeof saved.topic === `string`) state.topic = saved.topic;
+            if (saved.format === `infografía` || saved.format === `presentación`) state.format = saved.format;
+            if (typeof saved.completeOnly === `boolean`) state.completeOnly = saved.completeOnly;
+            if (saved.selectedNum) state.selectedNum = saved.selectedNum;
+            if (Array.isArray(saved.favorites)) state.favorites = saved.favorites;
+          }
+        } catch (e) {
+          // Ignore load errors
+        }
+      }
+
+      const topicInput = document.getElementById(`topic-input`);
+      const topicClear = document.getElementById(`clear-topic-btn`);
+      if (topicInput && state.topic) {
+        topicInput.value = state.topic;
+        if (topicClear) topicClear.hidden = false;
+      }
+
+      const btnInfo = document.getElementById(`fmt-infografia`);
+      const btnPres = document.getElementById(`fmt-presentacion`);
+      if (btnInfo) btnInfo.setAttribute(`aria-pressed`, state.format === `infografía` ? `true` : `false`);
+      if (btnPres) btnPres.setAttribute(`aria-pressed`, state.format === `presentación` ? `true` : `false`);
+
+      const completeBtn = document.getElementById(`toggle-complete-only`);
+      if (completeBtn) completeBtn.setAttribute(`aria-pressed`, state.completeOnly ? `true` : `false`);
+
+      renderFamilyPills();
+      renderCards();
+      renderInspector();
+
+      if (window.lucide) window.lucide.createIcons();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

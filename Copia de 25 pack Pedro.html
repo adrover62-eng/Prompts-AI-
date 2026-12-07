@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pack 25 · PEDRO · Copia y pega prompts</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f4f9ff 0%, #e3ecf7 100%);
+            padding: 2rem 1.5rem 3rem;
+            min-height: 100vh;
+            color: #0e1e2c;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header vibrante */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #0b2a4f, #1b6b9c, #2b9c8c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+            padding-bottom: 0.2rem;
+            text-shadow: 0 2px 10px rgba(0, 120, 150, 0.1);
+        }
+
+        .header .badge {
+            background: #0b2a4f;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+            display: inline-block;
+            margin-left: 0.75rem;
+            vertical-align: middle;
+            box-shadow: 0 8px 14px -6px rgba(0, 50, 80, 0.3);
+        }
+
+        .subhead {
+            color: #2f5470;
+            font-size: 1.2rem;
+            font-weight: 400;
+            margin-top: 0.6rem;
+            letter-spacing: 0.2px;
+            opacity: 0.9;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 1.8rem;
+        }
+
+        /* Tarjeta base */
+        .card {
+            border-radius: 28px;
+            padding: 1.6rem 1.4rem 1.4rem;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 30px -10px rgba(0, 30, 50, 0.15), 0 6px 14px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            position: relative;
+            background: white;
+            color: #0e1e2c;
+            backdrop-filter: blur(2px);
+        }
+
+        .card:hover {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: 0 28px 40px -14px rgba(0, 70, 120, 0.3);
+            border-color: currentColor;
+        }
+
+        /* Colores llamativos para cada tarjeta (basados en el número) */
+        .card[data-color="1"] { background: linear-gradient(135deg, #fff0f5 0%, #ffe4ec 100%); border-left: 8px solid #e83e6c; }
+        .card[data-color="2"] { background: linear-gradient(135deg, #f0f7ff 0%, #dfebff 100%); border-left: 8px solid #2f7ed8; }
+        .card[data-color="3"] { background: linear-gradient(135deg, #f1fff0 0%, #e0f5de 100%); border-left: 8px solid #2e9b5c; }
+        .card[data-color="4"] { background: linear-gradient(135deg, #fff8e7 0%, #ffefcf 100%); border-left: 8px solid #d49b2b; }
+        .card[data-color="5"] { background: linear-gradient(135deg, #f9f0ff 0%, #eedcff 100%); border-left: 8px solid #9558c9; }
+        .card[data-color="6"] { background: linear-gradient(135deg, #ffefe5 0%, #ffdfcf 100%); border-left: 8px solid #d4682e; }
+        .card[data-color="7"] { background: linear-gradient(135deg, #e9f9ff 0%, #d4f0fc 100%); border-left: 8px solid #2188b0; }
+        .card[data-color="8"] { background: linear-gradient(135deg, #fff0f9 0%, #ffdff2 100%); border-left: 8px solid #c4407e; }
+        .card[data-color="9"] { background: linear-gradient(135deg, #f6ffe0 0%, #e6ffc7 100%); border-left: 8px solid #729e1f; }
+        .card[data-color="10"] { background: linear-gradient(135deg, #ffeef0 0%, #ffd9df 100%); border-left: 8px solid #b3404f; }
+        .card[data-color="11"] { background: linear-gradient(135deg, #e8f7ff 0%, #cceeff 100%); border-left: 8px solid #0f7a9e; }
+        .card[data-color="12"] { background: linear-gradient(135deg, #f2ffe6 0%, #dbffc2 100%); border-left: 8px solid #2b7e3a; }
+        .card[data-color="13"] { background: linear-gradient(135deg, #fff3e0 0%, #ffe6cc 100%); border-left: 8px solid #b86b1f; }
+        .card[data-color="14"] { background: linear-gradient(135deg, #f3eaff 0%, #e4d4ff 100%); border-left: 8px solid #6f3c9e; }
+        .card[data-color="15"] { background: linear-gradient(135deg, #ffecf0 0%, #ffd6e0 100%); border-left: 8px solid #b6324e; }
+        .card[data-color="16"] { background: linear-gradient(135deg, #e5f6ff 0%, #c9e9ff 100%); border-left: 8px solid #266b9e; }
+        .card[data-color="17"] { background: linear-gradient(135deg, #f1ffe8 0%, #daffc5 100%); border-left: 8px solid #3b8e4b; }
+        .card[data-color="18"] { background: linear-gradient(135deg, #fff5e0 0%, #ffe7c2 100%); border-left: 8px solid #b87c1b; }
+        .card[data-color="19"] { background: linear-gradient(135deg, #edeaff 0%, #dcd6ff 100%); border-left: 8px solid #594bc4; }
+        .card[data-color="20"] { background: linear-gradient(135deg, #ffeaf5 0%, #ffd4ea 100%); border-left: 8px solid #b0336b; }
+        .card[data-color="21"] { background: linear-gradient(135deg, #e6fef8 0%, #c1f7ea 100%); border-left: 8px solid #0e8975; }
+        .card[data-color="22"] { background: linear-gradient(135deg, #fff1e6 0%, #ffdcc7 100%); border-left: 8px solid #c7631e; }
+        .card[data-color="23"] { background: linear-gradient(135deg, #e4f0ff 0%, #c2dbff 100%); border-left: 8px solid #1c5eb3; }
+        .card[data-color="24"] { background: linear-gradient(135deg, #f0ffe4 0%, #d6ffb5 100%); border-left: 8px solid #4f8f23; }
+        .card[data-color="25"] { background: linear-gradient(135deg, #ffe6f0 0%, #ffcce0 100%); border-left: 8px solid #b02d6a; }
+
+        /* Cabecera de tarjeta */
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-number {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(3px);
+            color: #0e1e2c;
+            font-weight: 800;
+            font-size: 1rem;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+            color: #0b1b28;
+        }
+
+        .when-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(3px);
+            border-radius: 30px;
+            padding: 0.35rem 1rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #1e405b;
+            margin-bottom: 1.2rem;
+            align-self: flex-start;
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            letter-spacing: 0.2px;
+        }
+
+        /* Caja del prompt */
+        .prompt-box {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(4px);
+            border-radius: 18px;
+            padding: 1.1rem 1rem 1.1rem 1.2rem;
+            font-size: 0.95rem;
+            color: #0a1e2e;
+            font-family: 'SF Mono', 'Menlo', 'Cascadia Code', 'Courier New', monospace;
+            line-height: 1.6;
+            white-space: pre-line;
+            word-break: break-word;
+            flex: 1;
+            margin-bottom: 1.2rem;
+            border: 1px solid rgba(255,255,255,0.9);
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.02);
+            transition: background 0.1s;
+        }
+
+        .prompt-box .bracket {
+            background: rgba(0, 80, 120, 0.08);
+            border-radius: 5px;
+            padding: 0 3px;
+            font-weight: 600;
+            color: #005c8a;
+            border-bottom: 1px dashed rgba(0, 90, 140, 0.3);
+        }
+
+        /* Botón de copiar */
+        .copy-btn {
+            background: #0b1e2f;
+            color: white;
+            border: none;
+            padding: 0.85rem 1.4rem;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 12px 18px -8px rgba(0, 20, 40, 0.4);
+            letter-spacing: 0.3px;
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-top: auto;
+            width: 100%;
+        }
+
+        .copy-btn:hover {
+            background: #1f3f5c;
+            transform: scale(1.01);
+            box-shadow: 0 16px 24px -8px #0b2b44;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.98);
+            background: #04121e;
+        }
+
+        .copy-btn.copied {
+            background: #1b7e4b;
+            box-shadow: 0 10px 16px -6px #0f5a33;
+        }
+
+        .copy-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Toast / feedback */
+        .toast-message {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #0a2b3f;
+            color: white;
+            padding: 0.9rem 2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            box-shadow: 0 20px 30px -10px black;
+            z-index: 999;
+            letter-spacing: 0.3px;
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(6px);
+        }
+
+        .toast-message.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .footer {
+            margin-top: 3.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #2f5a7a;
+            font-weight: 500;
+            border-top: 1px solid rgba(0, 70, 120, 0.15);
+            padding-top: 2rem;
+            letter-spacing: 0.4px;
+        }
+
+        @media (max-width: 650px) {
+            body { padding: 1.5rem 1rem; }
+            .header h1 { font-size: 2rem; }
+            .header .badge { font-size: 0.9rem; padding: 0.2rem 0.9rem; }
+            .card { padding: 1.3rem 1rem; }
+            .card-title { font-size: 1.15rem; }
+            .prompt-box { font-size: 0.87rem; }
+            .copy-btn { padding: 0.75rem 1rem; font-size: 0.9rem; }
+        }
+
+        /* Animación de pulso al copiar */
+        @keyframes pulseCopied {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+            100% { transform: scale(1); }
+        }
+
+        .copy-btn.copied {
+            animation: pulseCopied 0.35s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Pack 25 · PEDRO <span class="badge">Copia y pega</span></h1>
+        <div class="subhead">25 prompts con colores llamativos · clic en “Copiar” para llevártelos</div>
+    </div>
+
+    <!-- Grid de tarjetas generadas dinámicamente con JS (para no repetir HTML) 
+         Pero como es un artefacto estático, usaremos JS para construir el contenido 
+         con los colores y los prompts. Aseguramos que todo funcione. -->
+    <div class="grid" id="cards-grid"></div>
+
+    <div class="footer">
+        ✦ 25 prompts listos para copiar y pegar · Diseño vibrante · Artefacto HTML ✦
+    </div>
+</div>
+
+<!-- Toast para feedback -->
+<div class="toast-message" id="toast">✅ Prompt copiado</div>
+
+<script>
+    // Datos de los 25 prompts
+    const promptsData = [
+        { num: 1, title: "El profesor paciente", when: "Cuando algo te suena complicado y quieres entenderlo de verdad", prompt: "Explícame [tema] como si tuviera 12 años, con un ejemplo de la vida diaria. Después hazme 3 preguntas para ver si de verdad lo entendí, y corrígeme si me equivoco." },
+        { num: 2, title: "Resume esto por mí", when: "Cuando te llega un texto largo y no tienes tiempo de leerlo todo", prompt: "Te voy a pegar un texto largo. Dame: las 3 ideas más importantes, qué tengo que hacer con esta información, y qué me conviene ignorar. [pega el texto]" },
+        { num: 3, title: "Las 3 opciones", when: "Cuando no sabes por dónde empezar con algo nuevo", prompt: "Actúa como experto en [tema]. Explícame las 3 formas más comunes de [lo que quieres lograr], con las ventajas y desventajas de cada una, en lenguaje simple." },
+        { num: 4, title: "Decodifica lo complicado", when: "Contratos, pólizas, términos y condiciones, cartas del banco", prompt: "Traduce este documento a español simple, sin palabras técnicas. Dime qué significa para mí en la práctica y si hay algo a lo que deba poner atención antes de firmar o aceptar. [pega el documento]" },
+        { num: 5, title: "Prioriza tu día", when: "Cuando tienes mil pendientes y no sabes por dónde empezar", prompt: "Estos son todos mis pendientes de hoy: [lista]. Ayúdame a ordenarlos: qué hacer primero, qué puede esperar, y qué puedo eliminar o pedirle a alguien más. Explícame por qué." },
+        { num: 6, title: "Resume tu junta", when: "Al salir de una reunión, para que nada se te olvide", prompt: "Te voy a pegar mis notas de una reunión. Dame: los acuerdos, quién quedó responsable de qué, y las fechas límite. Todo en una lista clara. [pega tus notas]" },
+        { num: 7, title: "Prepara una conversación difícil", when: "Antes de hablar con alguien de un tema que te pone nervioso", prompt: "Tengo que hablar con [persona] sobre [tema] y me da nervios. Ayúdame a preparar qué decir para ser claro y firme sin sonar agresivo. Dame 2 formas distintas de empezar." },
+        { num: 8, title: "Correo en 30 segundos", when: "Cuando tienes que escribir un correo y no quieres darle vueltas", prompt: "Escríbeme un correo para [persona] sobre [tema]. Tono: profesional pero cercano. Máximo 5 líneas. Que quede claro qué necesito y para cuándo." },
+        { num: 9, title: "Convierte una idea en un plan", when: "Cuando tienes algo grande enfrente y te abruma", prompt: "Tengo esta idea o tarea grande: [descríbela]. Divídemela en pasos pequeños y concretos, en orden, para que sepa exactamente por dónde empezar hoy." },
+        { num: 10, title: "Ordena tus gastos", when: "Cuando sientes que el dinero se te va y no sabes en qué", prompt: "Gano [cantidad] al mes y estos son mis gastos: [lista]. Ayúdame a ver en qué se me va el dinero, dónde puedo recortar sin sufrir, y cuánto podría ahorrar de forma realista." },
+        { num: 11, title: "Menú de la semana con presupuesto", when: "El domingo, para no improvisar la comida toda la semana", prompt: "Arma un menú para [número] personas para toda la semana con máximo [presupuesto]. Comida sencilla y rica. Al final dame la lista del súper organizada por pasillo." },
+        { num: 12, title: "Negocia mejor", when: "Antes de pedir un aumento, negociar renta, un precio o una deuda", prompt: "Voy a negociar [renta / sueldo / precio / deuda]. Dame los 3 argumentos más fuertes que puedo usar, qué NO debería decir, y una frase para abrir la conversación con seguridad." },
+        { num: 13, title: "Las preguntas antes de gastar", when: "Antes de una compra o decisión grande de dinero", prompt: "Estoy pensando en [comprar algo / pedir un préstamo / gastar en X]. Hazme las preguntas que un asesor honesto me haría antes de decidir, una por una, para ver si de verdad es buena idea. No decidas por mí, solo ayúdame a pensarlo bien." },
+        { num: 14, title: "Rompe la página en blanco", when: "Cuando tienes que escribir algo y no sabes cómo empezar", prompt: "Tengo que escribir [qué] pero no sé por dónde empezar. Dame un esquema de puntos y 3 formas distintas de arrancar el primer párrafo." },
+        { num: 15, title: "Mejora lo que escribiste", when: "Cuando ya escribiste algo pero no te termina de convencer", prompt: "Te pego un texto. Mejóralo para que suene más claro y natural, sin palabras rebuscadas, que se entienda a la primera. No cambies mi mensaje ni mi estilo. [pega tu texto]" },
+        { num: 16, title: "Tu presentación o bio", when: "Para LinkedIn, Instagram, o presentarte en una junta", prompt: "Escríbeme una presentación corta de mí para [dónde]. Esto es lo que hago: [descríbelo]. Que suene humano y seguro, no presumido. Dame 2 versiones." },
+        { num: 17, title: "Responde un mensaje incómodo", when: "Cuando te llega un mensaje que no sabes cómo contestar", prompt: "Me llegó este mensaje y no sé qué responder: [pégalo]. Ayúdame a contestar de forma amable pero firme, sin quedar mal ni ceder de más." },
+        { num: 18, title: "Sal de la indecisión", when: "Cuando llevas días atorado entre dos opciones", prompt: "Llevo días sin poder decidir entre [opción A] y [opción B]. Hazme preguntas una por una para entender qué es lo que de verdad me importa, y ayúdame a ver con claridad. No decidas por mí." },
+        { num: 19, title: "Un plan para tu meta", when: "Cuando tienes una meta pero no un camino", prompt: "Mi meta es [meta] y quiero lograrla en [tiempo]. Créame un plan realista por semanas, con qué hacer cada una, asumiendo que soy principiante total." },
+        { num: 20, title: "Desahógate y ordena tus ideas", when: "Cuando traes muchas cosas en la cabeza y todo se siente pesado", prompt: "Te voy a escribir todo lo que traigo en la cabeza, sin orden. Ayúdame a organizarlo: qué es urgente, qué es un pendiente, qué es solo una preocupación, y qué puedo soltar. [escribe todo]" },
+        { num: 21, title: "El regalo perfecto", when: "Cuando no sabes qué regalar y no quieres batallar", prompt: "Necesito un regalo para [persona], que le gusta [gustos], con presupuesto de [cantidad]. Dame 5 ideas concretas y dónde puedo conseguirlas." },
+        { num: 22, title: "Que la IA te pregunte primero", when: "Cuando quieres la mejor respuesta posible, no una genérica", prompt: "Antes de responder, hazme todas las preguntas que necesites para darme la mejor respuesta posible." },
+        { num: 23, title: "Pídele que se explique", when: "Cuando una respuesta te suena rara o quieres estar seguro", prompt: "¿Por qué me diste esa respuesta? ¿Qué información usaste y qué podría estar faltando?" },
+        { num: 24, title: "El formato que tú quieras", when: "Para recibir la información como más te sirve", prompt: "Dame esta información como [tabla / lista de pasos / mensaje de WhatsApp / resumen de 3 líneas]." },
+        { num: 25, title: "Que recuerde tu situación", when: "Al inicio de una conversación, para que todo lo demás salga a tu medida", prompt: "Recuerda esto durante toda nuestra conversación: [tu situación]. Toma esto en cuenta en todo lo que me respondas de aquí en adelante." }
+    ];
+
+    // Función para resaltar los corchetes en el prompt (texto entre [ ])
+    function highlightBrackets(text) {
+        // Escapamos HTML para evitar inyecciones, pero mantenemos los corchetes
+        const escaped = text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        // Reemplazamos los corchetes con un span
+        return escaped.replace(/\[([^\]]*)\]/g, '<span class="bracket">[$1]</span>');
+    }
+
+    // Renderizar las tarjetas
+    const grid = document.getElementById('cards-grid');
+
+    promptsData.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.setAttribute('data-color', item.num);
+
+        // Cabecera
+        const header = document.createElement('div');
+        header.className = 'card-header';
+        header.innerHTML = `
+            <div class="card-number">${String(item.num).padStart(2, '0')}</div>
+            <div class="card-title">${item.title}</div>
+        `;
+
+        // Badge
+        const whenBadge = document.createElement('div');
+        whenBadge.className = 'when-badge';
+        whenBadge.textContent = '⏱️ ' + item.when;
+
+        // Prompt box
+        const promptBox = document.createElement('div');
+        promptBox.className = 'prompt-box';
+        promptBox.innerHTML = highlightBrackets(item.prompt);
+
+        // Botón copiar
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'copy-btn';
+        copyBtn.setAttribute('data-prompt', item.prompt);
+        copyBtn.innerHTML = `
+            <svg viewBox="0 0 24 24" width="18" height="18">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Copiar prompt
+        `;
+
+        // Evento copiar
+        copyBtn.addEventListener('click', async (e) => {
+            const promptText = copyBtn.getAttribute('data-prompt');
+            try {
+                await navigator.clipboard.writeText(promptText);
+                // Feedback visual en el botón
+                copyBtn.classList.add('copied');
+                copyBtn.innerHTML = `
+                    <svg viewBox="0 0 24 24" width="18" height="18">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    ¡Copiado!
+                `;
+                showToast('✅ Prompt copiado al portapapeles');
+
+                // Restaurar después de 2 segundos
+                setTimeout(() => {
+                    copyBtn.classList.remove('copied');
+                    copyBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24" width="18" height="18">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copiar prompt
+                    `;
+                }, 2000);
+            } catch (err) {
+                // Fallback para navegadores sin permiso
+                const textArea = document.createElement('textarea');
+                textArea.value = promptText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast('📋 Copiado (método alternativo)');
+                copyBtn.classList.add('copied');
+                copyBtn.innerHTML = `✅ ¡Copiado!`;
+                setTimeout(() => {
+                    copyBtn.classList.remove('copied');
+                    copyBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24" width="18" height="18">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copiar prompt
+                    `;
+                }, 2000);
+            }
+        });
+
+        card.appendChild(header);
+        card.appendChild(whenBadge);
+        card.appendChild(promptBox);
+        card.appendChild(copyBtn);
+
+        grid.appendChild(card);
+    });
+
+    // Toast feedback
+    const toast = document.getElementById('toast');
+    let toastTimeout;
+
+    function showToast(message) {
+        toast.textContent = message || '✅ Prompt copiado';
+        toast.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2000);
+    }
+
+    // Mejorar la accesibilidad de los botones con aria-label
+    document.querySelectorAll('.copy-btn').forEach((btn, idx) => {
+        const cardTitle = btn.closest('.card').querySelector('.card-title')?.innerText || `Prompt ${idx+1}`;
+        btn.setAttribute('aria-label', `Copiar prompt: ${cardTitle}`);
+    });
+</script>
+
+</body>
+</html>

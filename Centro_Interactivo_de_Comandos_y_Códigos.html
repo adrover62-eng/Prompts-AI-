@@ -1,0 +1,3777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>Panel de Referencia y Explorador de Comandos e Ingeniería de Prompts</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Carbon Light Tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --on-tertiary: #ffffff;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --on-error: #ffffff;
+      --error-container: #fff1f1;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --indicator-bar-subtle: 3px solid var(--primary);
+
+      /* Shared Tokens */
+      --positive: #198038;
+      --warning: #b28600;
+      --focus: #0f62fe;
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+
+      --background: #161616;
+      --surface-container-low: #262626;
+      --surface-container: #262626;
+      --surface-container-high: #393939;
+
+      --on-surface: #f4f4f4;
+      --on-surface-variant: #c6c6c6;
+
+      --outline: #8d8d8d;
+      --outline-variant: #393939;
+
+      --primary: #78a9ff;
+      --on-primary: #161616;
+      --primary-container: #002d9c;
+      --on-primary-container: #edf5ff;
+      --secondary: #a8a8a8;
+      --tertiary: #42be65;
+      --on-tertiary: #161616;
+      --tertiary-container: #044317;
+      --error: #ff8389;
+      --on-error: #161616;
+      --error-container: #520408;
+
+      --shadow-1: 0 2px 8px rgb(0 0 0 / 0.45);
+      --shadow-2: 0 6px 16px rgb(0 0 0 / 0.55);
+
+      --positive: #42be65;
+      --warning: #f1c21b;
+      --focus: #78a9ff;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography Helpers */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .headline strong {
+      font-weight: 600;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: var(--space-xs) 0 0 0;
+    }
+    .section-title strong { font-weight: 600; }
+
+    .section-subtitle {
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--body-size);
+    }
+
+    /* Header & Top Navigation */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .masthead-title-block {
+      max-width: 72ch;
+    }
+
+    .masthead-title {
+      font-size: var(--display-size);
+      margin-top: var(--space-xs);
+    }
+
+    .masthead-lede {
+      margin: var(--space-sm) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    .masthead-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+    }
+
+    .jump-link {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-decoration: none;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .jump-link:hover {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .jump-link.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      min-height: 40px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-weight: 400;
+      line-height: 1.25;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      padding-right: var(--space-lg);
+    }
+    .btn-primary:hover {
+      background-color: color-mix(in srgb, var(--primary), var(--on-surface) 18%);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-subtle {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-subtle:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--primary);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 36px;
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container);
+    }
+
+    .btn-danger {
+      background-color: transparent;
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger:hover {
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+
+    .btn.is-copied {
+      background-color: var(--tertiary);
+      color: var(--on-tertiary);
+      border-color: var(--tertiary);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: 2px solid transparent;
+    }
+
+    .kpi-tile.is-primary-tile {
+      border-bottom: var(--indicator);
+    }
+
+    .kpi-tile.is-clickable {
+      cursor: pointer;
+      text-align: left;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .kpi-tile.is-clickable:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Inputs & Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .carbon-input,
+    .carbon-select,
+    .carbon-textarea {
+      width: 100%;
+      background-color: var(--surface-container);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded) var(--rounded) 0 0;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .carbon-input,
+    .carbon-select {
+      min-height: 44px;
+    }
+
+    .carbon-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+
+    .carbon-textarea {
+      min-height: 88px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .carbon-input:hover,
+    .carbon-select:hover,
+    .carbon-textarea:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    /* Search & Filter Toolbar */
+    .explorer-controls {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: var(--space-md);
+      color: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    .search-input {
+      padding-left: var(--space-xl);
+      padding-right: var(--space-2xl);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: var(--space-xs);
+      background: transparent;
+      border: 0;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .search-clear-btn:hover {
+      color: var(--on-surface);
+    }
+
+    .view-toggle-group {
+      display: inline-flex;
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container);
+    }
+
+    .view-toggle-btn {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .view-toggle-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-high);
+    }
+    .view-toggle-btn.is-active {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Category Filter Strip */
+    .category-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .cat-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--surface-container);
+      border: 0;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .cat-btn:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .cat-btn.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    .cat-count {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .cat-btn.is-active .cat-count {
+      color: var(--on-primary-container);
+    }
+
+    .results-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+    }
+
+    /* Command Cards Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .cmd-card-wrap {
+      container-type: inline-size;
+      display: flex;
+    }
+
+    .cmd-card {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      width: 100%;
+      border-top: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .cmd-card.is-pinned {
+      border-top: var(--indicator);
+    }
+
+    .cmd-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .cmd-syntax-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .cmd-syntax {
+      font-family: var(--font-label);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      background-color: var(--background);
+      padding: var(--space-xs) var(--space-sm);
+      display: inline-block;
+      width: fit-content;
+      border-left: var(--indicator-bar-subtle);
+      word-break: break-word;
+    }
+
+    .cmd-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .tag-pill {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      font-size: 0.75rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .tag-pill-neutral {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .pin-btn {
+      background: transparent;
+      border: 1px solid var(--outline-variant);
+      min-width: 40px;
+      min-height: 40px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .pin-btn:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .pin-btn.is-pinned {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    .cmd-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .cmd-purpose {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    .cmd-example-layer {
+      background-color: var(--surface-container-high);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .cmd-example-text {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      line-height: 1.5;
+    }
+
+    .cmd-related-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .related-chip {
+      background: transparent;
+      border: 1px solid var(--outline-variant);
+      padding: 2px var(--space-sm);
+      min-height: 28px;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+    .related-chip:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .cmd-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+    }
+
+    .cmd-card-actions .btn {
+      flex: 1 1 auto;
+      min-height: 40px;
+      font-size: 0.875rem;
+    }
+
+    /* Reference Table View */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+
+    .carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .carbon-table th {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-sm) var(--space-md);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .carbon-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+      font-size: 0.875rem;
+    }
+
+    .carbon-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+
+    .carbon-table tbody tr:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .sort-btn {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Empty State */
+    .empty-state {
+      background-color: var(--surface-container);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-left: 3px solid var(--outline);
+    }
+
+    /* Prompt Builder (5 Pilares) */
+    .builder-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .builder-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .preset-strip {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+
+    .preset-chip,
+    .suggest-chip,
+    .mod-chip {
+      min-height: 32px;
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .preset-chip:hover,
+    .suggest-chip:hover,
+    .mod-chip:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .mod-chip {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+    }
+
+    .mod-chip.is-selected {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .level-segmented {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .level-btn {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      text-align: center;
+    }
+
+    .level-btn:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .level-btn.is-selected {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    .grounding-toggle-box {
+      background-color: var(--surface-container-high);
+      padding: var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-left: 3px solid var(--tertiary);
+    }
+
+    .grounding-checkbox {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Builder Preview Column */
+    .preview-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      border-top: var(--indicator);
+    }
+
+    .meter-bar-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--surface-container-high);
+      overflow: hidden;
+    }
+
+    .meter-bar-fill {
+      height: 100%;
+      background-color: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .prompt-output-box {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--on-surface);
+      min-height: 220px;
+    }
+
+    .builder-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .simulation-box {
+      background-color: var(--surface-container-high);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .saved-prompts-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    .saved-prompt-item {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .saved-prompt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Strategic Combos & Comparison Matrix */
+    .combos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .combo-card {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-left: 3px solid var(--primary);
+    }
+
+    .combo-card.is-warning {
+      border-left-color: var(--tertiary);
+    }
+
+    .inline-notification {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--tertiary);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .inline-notification.is-error {
+      border-left-color: var(--error);
+    }
+
+    .site-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    @container (max-width: 340px) {
+      .cmd-card-actions {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .builder-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .search-row {
+        grid-template-columns: 1fr;
+      }
+      .level-segmented {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .masthead-actions {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Masthead -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="masthead-title-block">
+          <span class="label">Arquitectura de Información · Claude, CLI &amp; Gemini Notebook</span>
+          <h1 class="headline masthead-title">Explorador Maestro de <strong>Comandos, Protocolos y Prompts</strong></h1>
+          <p class="masthead-lede">Panel operativo unificado para consultar sintaxis exacta, filtrar por disciplina, copiar comandos de alto impacto y ensamblar instrucciones verificables bajo la Fórmula de los 5 Pilares y la Regla del Grounding.</p>
+        </div>
+        <div class="masthead-actions">
+          <button type="button" class="btn btn-subtle" id="theme-toggle-btn" onclick="toggleTheme()">
+            <span id="theme-toggle-label">Modo Oscuro</span>
+          </button>
+          <a href="#sec-builder" class="btn btn-primary">
+            <span>Constructor 5 Pilares</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <nav class="jump-nav" aria-label="Navegación principal de secciones">
+        <a href="#sec-explorer" class="jump-link is-active">1. Explorador de Comandos</a>
+        <a href="#sec-builder" class="jump-link">2. Constructor de Prompts (5 Pilares)</a>
+        <a href="#sec-combos" class="jump-link">3. Combos y Dualidades Críticas</a>
+      </nav>
+    </header>
+
+    <!-- KPI Summary Strip -->
+    <section aria-label="Indicadores de referencia">
+      <div class="kpi-grid">
+        <div class="kpi-tile is-primary-tile">
+          <span class="label">Comandos y Prompts</span>
+          <span class="kpi-value" id="kpi-total">0</span>
+          <span class="kpi-helper">Indexados en 8 categorías operativas</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="label">Visibles en Filtro</span>
+          <span class="kpi-value" id="kpi-visible">0</span>
+          <span class="kpi-helper" id="kpi-filter-label">Mostrando catálogo completo</span>
+        </div>
+        <button type="button" class="kpi-tile is-clickable" id="kpi-fav-tile" onclick="toggleFavoritesOnly()">
+          <span class="label">Comandos Guardados</span>
+          <span class="kpi-value" id="kpi-favorites">0</span>
+          <span class="kpi-helper" id="kpi-fav-helper">Haz clic para filtrar favoritos</span>
+        </button>
+        <div class="kpi-tile">
+          <span class="label">Biblioteca Personal</span>
+          <span class="kpi-value" id="kpi-saved-prompts">0</span>
+          <span class="kpi-helper">Prompts armados en el Constructor</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Command Explorer -->
+    <section id="sec-explorer" aria-labelledby="heading-explorer">
+      <div class="section-head">
+        <div>
+          <span class="label">Sección 01 · Diccionario Operativo</span>
+          <h2 id="heading-explorer" class="section-title">Explorador de <strong>Comandos y Protocolos</strong></h2>
+          <p class="section-subtitle">Busca en tiempo real por sintaxis, propósito o caso práctico. Filtra por categoría o guarda los comandos esenciales para tu flujo diario.</p>
+        </div>
+        <div class="view-toggle-group" role="group" aria-label="Modo de visualización">
+          <button type="button" class="view-toggle-btn is-active" id="view-cards-btn" onclick="setViewMode('cards')">Tarjetas</button>
+          <button type="button" class="view-toggle-btn" id="view-table-btn" onclick="setViewMode('table')">Tabla</button>
+        </div>
+      </div>
+
+      <div class="explorer-controls">
+        <div class="search-row">
+          <div class="field-group">
+            <label for="search-input" class="field-label">
+              <span>Buscador en tiempo real (sintaxis, propósito o ejemplo)</span>
+            </label>
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="search-input" class="carbon-input search-input" placeholder="Ej. /ghost, OODA, grounding, blueprint, quiz…" oninput="handleSearchInput(this.value)">
+              <button type="button" id="search-clear-btn" class="search-clear-btn" onclick="clearSearch()" hidden>Limpiar</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="tag-filter" class="field-label">Tipo de protocolo</label>
+            <select id="tag-filter" class="carbon-select" onchange="setTagFilter(this.value)">
+              <option value="all">Todos los tipos</option>
+              <option value="Comando">Comandos (/slash y clave)</option>
+              <option value="Perfil">Perfiles y Roles Expertos</option>
+              <option value="Prompt">Prompts Gemini Notebook</option>
+              <option value="Combo">Combos y Protocolos</option>
+              <option value="CLI">Terminal Claude Code</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn-subtle" id="fav-filter-btn" onclick="toggleFavoritesOnly()">
+            <span>Solo guardados</span>
+            <span class="cat-count" id="fav-btn-count">0</span>
+          </button>
+        </div>
+
+        <div class="category-bar" id="category-bar" role="tablist" aria-label="Filtros por categoría">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="results-meta">
+          <span class="label" id="results-count-text">Mostrando 0 comandos</span>
+          <button type="button" class="btn btn-ghost" id="reset-filters-btn" onclick="resetAllFilters()" hidden>Restablecer filtros</button>
+        </div>
+      </div>
+
+      <div id="explorer-output">
+        <!-- Cards or Table rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Section 2: 5-Pillar Prompt Builder -->
+    <section id="sec-builder" aria-labelledby="heading-builder">
+      <div class="section-head">
+        <div>
+          <span class="label">Sección 02 · Ingeniería de Prompts</span>
+          <h2 id="heading-builder" class="section-title">Constructor de Prompts: <strong>Fórmula de los 5 Pilares</strong></h2>
+          <p class="section-subtitle">Estructura instrucciones de alta precisión combinando Rol, Tarea, Formato, Nivel y Acción Final, blindadas con la Regla del Grounding y modificadores avanzados.</p>
+        </div>
+      </div>
+
+      <div class="builder-layout">
+        <!-- Left Column: Inputs -->
+        <div class="builder-panel">
+          <div class="preset-strip">
+            <span class="label">Escenarios preconfigurados del notebook</span>
+            <div class="chip-row">
+              <button type="button" class="preset-chip" onclick="loadBuilderPreset('auditoria')">Auditoría de Informes</button>
+              <button type="button" class="preset-chip" onclick="loadBuilderPreset('estudio')">Plan de Estudio 7 Días</button>
+              <button type="button" class="preset-chip" onclick="loadBuilderPreset('redteam')">Red Team Estratégico</button>
+              <button type="button" class="preset-chip" onclick="loadBuilderPreset('comunicacion')">Comunicado Ejecutivo</button>
+              <button type="button" class="preset-chip" onclick="loadBuilderPreset('quiz')">Quiz Progresivo</button>
+            </div>
+          </div>
+
+          <!-- Pilar 1: Rol -->
+          <div class="field-group">
+            <label for="pillar-rol" class="field-label">
+              <span>1. Rol — Quién quieres que sea el sistema</span>
+              <span class="label">Pilar 01</span>
+            </label>
+            <input type="text" id="pillar-rol" class="carbon-input" placeholder="Ej. Actúa como un auditor crítico de ciberseguridad" oninput="updateBuilderField('rol', this.value)">
+            <div class="chip-row">
+              <button type="button" class="suggest-chip" onclick="setBuilderField('rol', 'Actúa como un profesor de marketing digital')">Profesor de marketing digital</button>
+              <button type="button" class="suggest-chip" onclick="setBuilderField('rol', 'Actúa como un auditor crítico y analista experto')">Auditor crítico</button>
+              <button type="button" class="suggest-chip" onclick="setBuilderField('rol', 'Actúa como el abogado del diablo')">Abogado del diablo</button>
+              <button type="button" class="suggest-chip" onclick="setBuilderField('rol', 'Actúa como un gestor de proyectos orientado a ejecución')">Gestor de proyectos</button>
+              <button type="button" class="suggest-chip" onclick="setBuilderField('rol', 'Actúa como un consultor técnico con gran capacidad pedagógica')">Consultor técnico pedagógico</button>
+            </div>
+          </div>
+
+          <!-- Pilar 2: Tarea -->
+          <div class="field-group">
+            <label for="pillar-tarea" class="field-label">
+              <span>2. Tarea — Qué quieres lograr exactamente</span>
+              <span class="label">Pilar 02</span>
+            </label>
+            <textarea id="pillar-tarea" class="carbon-textarea" placeholder="Ej. Encuentra contradicciones entre las fuentes cargadas y sintetiza las conclusiones principales." oninput="updateBuilderField('tarea', this.value)"></textarea>
+            <div class="chip-row">
+              <button type="button" class="suggest-chip" onclick="setBuilderField('tarea', 'Compara todas las fuentes del notebook, muestra dónde coinciden, dónde entran en conflicto y qué idea única aporta cada una.')">Comparar fuentes y conflictos</button>
+              <button type="button" class="suggest-chip" onclick="setBuilderField('tarea', 'Divide el material en ideas centrales, supuestos ocultos y lo que la mayoría no nota a primera lectura.')">Análisis en capas</button>
+              <button type="button" class="suggest-chip" onclick="setBuilderField('tarea', 'Identifica preguntas sin respuesta, argumentos débiles y vacíos de información críticos.')">Detectar huecos y debilidades</button>
+            </div>
+          </div>
+
+          <!-- Pilar 3: Formato -->
+          <div class="field-group">
+            <label for="pillar-formato" class="field-label">
+              <span>3. Formato — Cómo quieres la respuesta</span>
+              <span class="label">Pilar 03</span>
+            </label>
+            <select id="pillar-formato" class="carbon-select" onchange="updateBuilderField('formato', this.value)">
+              <option value="">Selecciona un formato de salida…</option>
+              <option value="Tabla comparativa estructurada">Tabla comparativa estructurada</option>
+              <option value="Resumen ejecutivo de 5 minutos con viñetas claras">Resumen ejecutivo de 5 minutos</option>
+              <option value="Apuntes estructurados con títulos, conceptos clave y definiciones">Apuntes estructurados / Guía rápida</option>
+              <option value="Quiz progresivo de fácil a difícil (espera mis respuestas)">Quiz progresivo de fácil a difícil</option>
+              <option value="Plan de acción secuencial por pasos lógicos">Plan de acción secuencial</option>
+              <option value="Framework práctico o checklist accionable desde hoy">Framework práctico / Checklist</option>
+              <option value="Guion simple para explicar en 5 minutos">Guion para explicar en 5 minutos</option>
+              <option value="Glosario ordenado con términos técnicos y siglas">Glosario ordenado de términos</option>
+              <option value="Blueprint técnico con arquitectura de sistema y jerarquía de archivos">Blueprint de ingeniería</option>
+              <option value="Pack multiformato: post de Instagram, artículo, hilo para X y newsletter">Contenido multiformato</option>
+            </select>
+          </div>
+
+          <!-- Pilar 4: Nivel -->
+          <div class="field-group">
+            <span class="field-label">
+              <span>4. Nivel — A quién va dirigido</span>
+              <span class="label">Pilar 04</span>
+            </span>
+            <div class="level-segmented" role="group" aria-label="Nivel de audiencia">
+              <button type="button" class="level-btn" data-level="Principiante (analogías simples)" onclick="setBuilderLevelFromBtn(this)">Principiante</button>
+              <button type="button" class="level-btn" data-level="Intermedio (operativo)" onclick="setBuilderLevelFromBtn(this)">Intermedio</button>
+              <button type="button" class="level-btn" data-level="Avanzado (rigor técnico)" onclick="setBuilderLevelFromBtn(this)">Avanzado</button>
+              <button type="button" class="level-btn" data-level="Ejecutivo (C-Suite)" onclick="setBuilderLevelFromBtn(this)">Ejecutivo</button>
+            </div>
+          </div>
+
+          <!-- Pilar 5: Acción Final -->
+          <div class="field-group">
+            <label for="pillar-accion" class="field-label">
+              <span>5. Acción Final — Qué paso o validación incluir al cierre</span>
+              <span class="label">Pilar 05</span>
+            </label>
+            <input type="text" id="pillar-accion" class="carbon-input" placeholder="Ej. Incluye ejemplos concretos y un plan de primeros pasos con fechas." oninput="updateBuilderField('accion', this.value)">
+            <div class="chip-row">
+              <button type="button" class="suggest-chip" onclick="setBuilderField('accion', 'Incluye ejemplos memorables y un plan de primeros pasos con prioridades y fechas.')">Ejemplos + Primeros pasos</button>
+              <button type="button" class="suggest-chip" onclick="setBuilderField('accion', 'Incluye citas exactas y evidencias verificables de las fuentes para cada hallazgo.')">Citas exactas de fuentes</button>
+              <button type="button" class="suggest-chip" onclick="setBuilderField('accion', 'Espera mis respuestas antes de revelar las soluciones y evalúa mi desempeño al final.')">Evaluación interactiva</button>
+            </div>
+          </div>
+
+          <!-- Grounding Toggle -->
+          <div class="grounding-toggle-box">
+            <input type="checkbox" id="pillar-grounding" class="grounding-checkbox" onchange="toggleBuilderGrounding(this.checked)">
+            <div>
+              <label for="pillar-grounding" style="font-weight: 600; cursor: pointer; display: block;">Activar Regla del Grounding (Cero Alucinaciones)</label>
+              <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Exige explícitamente responder única y estrictamente con base en las fuentes cargadas en el notebook, prohibiendo datos externos inventados.</span>
+            </div>
+          </div>
+
+          <!-- Protocol Modifiers -->
+          <div class="field-group">
+            <span class="field-label">
+              <span>Modificadores de Protocolo (Opcionales)</span>
+              <span class="label">Combos</span>
+            </span>
+            <div class="chip-row" id="builder-modifiers-row">
+              <button type="button" class="mod-chip" data-mod="/ghost" onclick="toggleBuilderModifier('/ghost')">/ghost</button>
+              <button type="button" class="mod-chip" data-mod="/flow" onclick="toggleBuilderModifier('/flow')">/flow</button>
+              <button type="button" class="mod-chip" data-mod="/punch" onclick="toggleBuilderModifier('/punch')">/punch</button>
+              <button type="button" class="mod-chip" data-mod="/noyap" onclick="toggleBuilderModifier('/noyap')">/noyap</button>
+              <button type="button" class="mod-chip" data-mod="L99" onclick="toggleBuilderModifier('L99')">L99</button>
+              <button type="button" class="mod-chip" data-mod="HARDMODE" onclick="toggleBuilderModifier('HARDMODE')">HARDMODE</button>
+              <button type="button" class="mod-chip" data-mod="CHAINLOGIC" onclick="toggleBuilderModifier('CHAINLOGIC')">CHAINLOGIC</button>
+              <button type="button" class="mod-chip" data-mod="/blindspots" onclick="toggleBuilderModifier('/blindspots')">/blindspots</button>
+              <button type="button" class="mod-chip" data-mod="/premortem" onclick="toggleBuilderModifier('/premortem')">/premortem</button>
+              <button type="button" class="mod-chip" data-mod="/audit" onclick="toggleBuilderModifier('/audit')">/audit</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Output & Saved Library -->
+        <div class="preview-panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span class="label">Prompt Ensamblado en Vivo</span>
+            <span class="label" id="builder-completeness-text">0 / 5 Pilares</span>
+          </div>
+          <div class="meter-bar-track" aria-hidden="true">
+            <div class="meter-bar-fill" id="builder-meter-fill" style="width: 0%;"></div>
+          </div>
+
+          <div class="prompt-output-box" id="builder-preview-output" aria-live="polite"></div>
+
+          <div id="builder-feedback" class="inline-notification" hidden>
+            <span id="builder-feedback-text"></span>
+          </div>
+
+          <div class="builder-actions">
+            <button type="button" class="btn btn-primary" id="builder-copy-btn" onclick="copyBuiltPrompt()">
+              <span>Copiar Prompt</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="togglePromptSimulation()">
+              <span>Simular Estructura</span>
+            </button>
+            <button type="button" class="btn btn-subtle" onclick="saveBuiltPrompt()">
+              <span>Guardar en Biblioteca</span>
+            </button>
+            <button type="button" class="btn btn-danger" id="builder-reset-btn" onclick="resetBuilderFields(this)">
+              <span>Reiniciar</span>
+            </button>
+          </div>
+
+          <div id="builder-simulation-box" class="simulation-box" hidden>
+            <span class="label">Vista Previa de Estructura Esperada</span>
+            <div id="builder-simulation-content" style="font-size: 0.875rem; line-height: 1.55;"></div>
+          </div>
+
+          <div style="border-top: var(--rule); padding-top: var(--space-md); margin-top: var(--space-xs);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span class="label">Prompts Guardados (<span id="saved-prompts-count">0</span>)</span>
+              <button type="button" class="btn btn-ghost" id="export-prompts-btn" onclick="exportSavedPrompts()" hidden>Exportar .txt</button>
+            </div>
+            <div class="saved-prompts-list" id="saved-prompts-list">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Combos & Key Distinctions -->
+    <section id="sec-combos" aria-labelledby="heading-combos">
+      <div class="section-head">
+        <div>
+          <span class="label">Sección 03 · Orquestación Avanzada</span>
+          <h2 id="heading-combos" class="section-title">Combos Estratégicos y <strong>Dualidades Críticas</strong></h2>
+          <p class="section-subtitle">La ventaja operativa surge al encadenar comandos complementarios y respetar las distinciones técnicas entre diseño visual, ingeniería y ejecución segura.</p>
+        </div>
+      </div>
+
+      <div class="combos-grid">
+        <article class="combo-card">
+          <span class="label">Comunicación Directiva</span>
+          <h3 class="cmd-title">Ghost-Flow: /ghost + /flow</h3>
+          <p class="cmd-purpose">Elimina marcadores sintácticos de IA con <code>/ghost</code> y encadena transiciones orgánicas con <code>/flow</code>. Transforma informes técnicos en propuestas persuasivas de lectura natural ante comités de dirección.</p>
+          <div class="cmd-related-row">
+            <button type="button" class="related-chip" onclick="jumpToCommand('/ghost')">Ver /ghost</button>
+            <button type="button" class="related-chip" onclick="jumpToCommand('/flow')">Ver /flow</button>
+          </div>
+        </article>
+
+        <article class="combo-card">
+          <span class="label">Mensajería Rápida (Slack / Teams)</span>
+          <h3 class="cmd-title">Punch-Raw: /punch + /trim + /raw</h3>
+          <p class="cmd-purpose">Erradica la voz pasiva (<code>/punch</code>), poda redundancias (<code>/trim</code>) y suprime el Markdown (<code>/raw</code>) para entregar directrices concisas y de alto impacto libres de ruido visual.</p>
+          <div class="cmd-related-row">
+            <button type="button" class="related-chip" onclick="jumpToCommand('/punch')">Ver /punch</button>
+            <button type="button" class="related-chip" onclick="jumpToCommand('/trim')">Ver /trim</button>
+            <button type="button" class="related-chip" onclick="jumpToCommand('/raw')">Ver /raw</button>
+          </div>
+        </article>
+
+        <article class="combo-card">
+          <span class="label">Autoridad Arquitectónica</span>
+          <h3 class="cmd-title">PERSONA + L99 + HARDMODE</h3>
+          <p class="cmd-purpose">Ancla un rol hiper-específico (ej. DBA Senior) y prohíbe respuestas tibias como "depende", obligando a emitir una única recomendación técnica firme y ejecutable.</p>
+          <div class="cmd-related-row">
+            <button type="button" class="related-chip" onclick="jumpToCommand('PERSONA')">Ver PERSONA</button>
+            <button type="button" class="related-chip" onclick="jumpToCommand('L99')">Ver L99</button>
+            <button type="button" class="related-chip" onclick="jumpToCommand('HARDMODE')">Ver HARDMODE</button>
+          </div>
+        </article>
+
+        <article class="combo-card is-warning">
+          <span class="label">Distinción Operativa Clave</span>
+          <h3 class="cmd-title">BLUEPRINT vs. WIREFRAME</h3>
+          <p class="cmd-purpose">Mientras el <strong>WIREFRAME</strong> se limita al bosquejo visual de pantallas y disposición estética, el <strong>BLUEPRINT</strong> actúa como plano de ingeniería con jerarquía de archivos y lógica backend real.</p>
+          <div class="cmd-related-row">
+            <button type="button" class="related-chip" onclick="jumpToCommand('BLUEPRINT')">Ver BLUEPRINT</button>
+            <button type="button" class="related-chip" onclick="jumpToCommand('WIREFRAME')">Ver WIREFRAME</button>
+          </div>
+        </article>
+
+        <article class="combo-card is-warning">
+          <span class="label">Soberanía en Terminal CLI</span>
+          <h3 class="cmd-title">/plan vs. /execute</h3>
+          <p class="cmd-purpose">Estándar de seguridad obligatorio en Claude Code: <code>/plan</code> opera en modo solo lectura para auditoría humana; solo tras validar se invoca <code>/execute</code> para modificar archivos locales.</p>
+          <div class="cmd-related-row">
+            <button type="button" class="related-chip" onclick="jumpToCommand('/plan vs. /execute')">Ver protocolo</button>
+            <button type="button" class="related-chip" onclick="jumpToCommand('/rewind')">Ver /rewind</button>
+          </div>
+        </article>
+
+        <article class="combo-card is-warning">
+          <span class="label">Blindaje de Decisiones</span>
+          <h3 class="cmd-title">/premortem + /redteam + /audit</h3>
+          <p class="cmd-purpose">Asume el fracaso futuro para aislar causas raíz (<code>/premortem</code>), simula un ataque metódico (<code>/redteam</code>) y aplica control final de integridad técnica (<code>/audit</code>).</p>
+          <div class="cmd-related-row">
+            <button type="button" class="related-chip" onclick="jumpToCommand('/premortem')">Ver /premortem</button>
+            <button type="button" class="related-chip" onclick="jumpToCommand('/redteam')">Ver /redteam</button>
+            <button type="button" class="related-chip" onclick="jumpToCommand('/audit')">Ver /audit</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <strong>Fuentes consolidadas del Notebook:</strong> Diccionario de Comandos Avanzados y Protocolos Operativos para Claude · Guía Maestra de Comandos (Claude &amp; Gemini) · Ingeniería de Contenidos: Manual Estratégico · Manual Maestro de Ingeniería de Prompts y Control de IA · Biblioteca de Prompts Notebook y Roles NotebookLM · Comandos de Diseño Visual.
+      </div>
+      <div class="label">Referencia Operativa · 100% Grounded</div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const CATEGORIES = [
+      { id: `all`, label: `Todas` },
+      { id: `escritura`, label: `Escritura y Edición Invisible` },
+      { id: `logica`, label: `Marcos Lógicos y Toma de Decisiones` },
+      { id: `arquitectura`, label: `Arquitectura y Prototipado` },
+      { id: `auditoria`, label: `Auditoría y Riesgos` },
+      { id: `cli`, label: `Terminal Claude Code CLI` },
+      { id: `modos`, label: `Modos Ocultos y Personas` },
+      { id: `notebook`, label: `Gemini Notebook y Regla del Grounding` },
+      { id: `visuales`, label: `Disparadores Visuales` }
+    ];
+
+    const COMMANDS = [
+      /* 1. Escritura y Edición Invisible */
+      {
+        id: `cmd-ghost`,
+        cmd: `/ghost`,
+        copyText: `/ghost`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Reescritura Invisible`,
+        title: `Eliminador de huella algorítmica`,
+        purpose: `Erradica patrones sintácticos predecibles, guiones excesivos y frases de cortesía típicas de IA para optimizar el texto ante detectores y preservar autoría humana genuina.`,
+        example: `Pegas un informe técnico generado por IA antes de enviarlo al comité de dirección y aplicas /ghost para suprimir muletillas como "En el vertiginoso mundo actual…" y devolverle cadencia humana natural.`,
+        related: [`/flow`, `/polish`, `/stealth`]
+      },
+      {
+        id: `cmd-mirror`,
+        cmd: `/mirror`,
+        copyText: `/mirror`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Identidad Verbal`,
+        title: `Clonación exacta de estilo`,
+        purpose: `Imita con precisión milimétrica la estructura sintáctica, el vocabulario y el tono de marca basándose en una muestra de escritura previa proporcionada por el usuario.`,
+        example: `Adjuntas dos correos históricos de tu CEO y ejecutas /mirror para redactar la carta anual a accionistas manteniendo exactamente su voz sobria y directa.`,
+        related: [`/voice`, `/ghost`]
+      },
+      {
+        id: `cmd-punch`,
+        cmd: `/punch`,
+        copyText: `/punch`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Alto Impacto`,
+        title: `Reingeniería de frases directas`,
+        purpose: `Elimina la voz pasiva y reconstruye oraciones débiles para entregar mensajes concisos y de alto octanaje, maximizando la retención en lectores sin tiempo.`,
+        example: `Conviertes "Se está evaluando la posibilidad de optimizar los tiempos de entrega" en "Reduciremos los tiempos de entrega un 30% en el Q2".`,
+        related: [`/trim`, `/raw`, `/hook`]
+      },
+      {
+        id: `cmd-flow`,
+        cmd: `/flow`,
+        copyText: `/flow`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Ritmo y Cohesión`,
+        title: `Transiciones orgánicas sin fricción`,
+        purpose: `Reestructura párrafos y conectores lógicos para suavizar transiciones, mejorar el ritmo de lectura y eliminar fricción cognitiva en documentos densos.`,
+        example: `Combinado con /ghost en una propuesta estratégica de 4 páginas, logra que cada apartado técnico desemboque naturalmente en la recomendación financiera.`,
+        related: [`/ghost`, `/polish`]
+      },
+      {
+        id: `cmd-trim`,
+        cmd: `/trim`,
+        copyText: `/trim`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Densidad de Valor`,
+        title: `Poda quirúrgica de relleno`,
+        purpose: `Elimina redundancias, rodeos y palabras vacías sin sacrificar el núcleo semántico del mensaje, entregando valor puro por cada palabra escrita.`,
+        example: `Reduces un resumen de reunión de 900 palabras a 220 palabras accionables conservando el 100% de las decisiones, responsables y fechas.`,
+        related: [`/punch`, `/raw`, `/noyap`]
+      },
+      {
+        id: `cmd-polish`,
+        cmd: `/polish`,
+        copyText: `/polish`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Rigor Editorial`,
+        title: `Acabado ejecutivo profesional`,
+        purpose: `Refina borradores rápidos o notas desordenadas dotándolos de pulcritud gramatical, rigor profesional y credibilidad formal.`,
+        example: `Tomas notas rápidas escritas en el móvil tras una visita a cliente y con /polish las conviertes en un memorando listo para dirección.`,
+        related: [`/ghost`, `/flow`]
+      },
+      {
+        id: `cmd-raw`,
+        cmd: `/raw`,
+        copyText: `/raw`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Texto Plano`,
+        title: `Supresión total de Markdown`,
+        purpose: `Elimina negritas, viñetas complejas, encabezados y cualquier formato Markdown para obtener una respuesta exclusivamente en texto plano.`,
+        example: `Ideal dentro del combo Punch-Raw (/punch + /trim + /raw) para pegar una directriz limpia directamente en Slack, Teams o SMS sin caracteres asterisco.`,
+        related: [`/punch`, `/trim`]
+      },
+      {
+        id: `cmd-voice`,
+        cmd: `/voice`,
+        copyText: `/voice`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Control de Tono`,
+        title: `Anclaje de registro comunicativo`,
+        purpose: `Fija y sostiene un tono específico (corporativo, técnico, diplomático o pedagógico) durante toda la sesión operativa.`,
+        example: `Ejecutas "/voice diplomático pero firme" al redactar una respuesta a un proveedor que incumplió un SLA sin romper la relación comercial.`,
+        related: [`/mirror`, `PERSONA`]
+      },
+      {
+        id: `cmd-hook`,
+        cmd: `/hook`,
+        copyText: `/hook`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Economía de Atención`,
+        title: `Gancho magnético de apertura`,
+        purpose: `Interviene exclusivamente la primera línea o apertura del texto para capturar atención inmediata en la economía del scroll sin alterar el cuerpo.`,
+        example: `Transformas un inicio genérico ("Hoy hablaremos de retención") en una apertura que detiene el scroll: "El 68% de tu churn ocurre antes del minuto 4".`,
+        related: [`HOOKS10`, `/banger`]
+      },
+      {
+        id: `cmd-rephrase`,
+        cmd: `/rephrase`,
+        copyText: `/rephrase`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Divergencia Léxica`,
+        title: `Reexpresión semántica divergente`,
+        purpose: `Expresa exactamente la misma idea central mediante una arquitectura lingüística y vocabulario completamente distintos.`,
+        example: `Reescribes un argumento técnico que no convenció al área financiera usando vocabulario de flujo de caja y retorno sin cambiar el fondo del mensaje.`,
+        related: [`/angles`, `/mirror`]
+      },
+      {
+        id: `cmd-hooks10`,
+        cmd: `HOOKS10`,
+        copyText: `HOOKS10`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Testeo A/B`,
+        title: `Generador de 10 ganchos de apertura`,
+        purpose: `Produce 10 variantes distintas de apertura para un mismo contenido, permitiendo evaluar y seleccionar el ángulo que mejor conecte con la audiencia.`,
+        example: `Antes de publicar un informe clave en LinkedIn o newsletter, generas 10 titulares de distinto perfil (dato duro, contrarian, pregunta) y eliges el ganador.`,
+        related: [`/hook`, `/angles`, `/banger`]
+      },
+      {
+        id: `cmd-banger`,
+        cmd: `/banger`,
+        copyText: `/banger`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Alta Memorabilidad`,
+        title: `Declaraciones de alto impacto`,
+        purpose: `Condensa la tesis en frases memorables de alta fidelidad diseñadas para adherirse a la memoria del lector y facilitar citas o capturas.`,
+        example: `Resumes una charla de 20 minutos en una frase central imborrable: "No te falta velocidad de ejecución; te sobran prioridades sin descartar".`,
+        related: [`/punch`, `/hook`]
+      },
+      {
+        id: `cmd-viral`,
+        cmd: `/viral`,
+        copyText: `/viral`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Difusión Orgánica`,
+        title: `Calibración de alcance social`,
+        purpose: `Calibra la estructura del mensaje para potenciar su difusión orgánica en redes sociales sustentada en valor real y evitando el clickbait vacío.`,
+        example: `Reestructuras un hallazgo de tu notebook en un hilo escaneable con gancho inicial, evidencia concreta y cierre compartible.`,
+        related: [`/storysell`, `/polarize`, `CLIFFHANGER`]
+      },
+      {
+        id: `cmd-storysell`,
+        cmd: `/storysell`,
+        copyText: `/storysell`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Narrativa Persuasiva`,
+        title: `Datos técnicos en narrativa humana`,
+        purpose: `Traduce métricas frías y especificaciones técnicas en historias centradas en la experiencia humana para acelerar comprensión y persuasión.`,
+        example: `En lugar de listar "latencia reducida en 400ms", cuentas cómo un médico en guardia recupera el historial del paciente antes de que termine su pregunta.`,
+        related: [`/viral`, `/angles`]
+      },
+      {
+        id: `cmd-angles`,
+        cmd: `/angles`,
+        copyText: `/angles`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Multi-Audiencia`,
+        title: `Desdoblamiento en 10 enfoques`,
+        purpose: `Divide un único núcleo temático en 10 ángulos divergentes para interpelar simultáneamente a distintos segmentos o stakeholders.`,
+        example: `Con un mismo estudio de automatización generas 10 enfoques: uno para CFO (ahorro), otro para CTO (arquitectura), otro para RRHH (capacitación).`,
+        related: [`HOOKS10`, `/rephrase`]
+      },
+      {
+        id: `cmd-polarize`,
+        cmd: `/polarize`,
+        copyText: `/polarize`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Tensión Constructiva`,
+        title: `Postura firme generadora de debate`,
+        purpose: `Abandona la tibieza para adoptar una postura argumentada y firme que estimule el debate profesional y el engagement.`,
+        example: `Conviertes "Las reuniones tienen pros y contras" en "Toda reunión recurrente sin entregable escrito en 24h debería cancelarse por defecto".`,
+        related: [`L99`, `HARDMODE`, `/viral`]
+      },
+      {
+        id: `cmd-cliffhanger`,
+        cmd: `CLIFFHANGER`,
+        copyText: `CLIFFHANGER`,
+        category: `escritura`,
+        type: `Comando`,
+        tag: `Retención Serial`,
+        title: `Tensión narrativa de continuidad`,
+        purpose: `Introduce un punto de tensión abierta al final de una pieza para incentivar el consumo inmediato de la siguiente entrega o sección.`,
+        example: `Cierras la parte 1 de una newsletter técnica planteando la falla oculta que descubriste en producción y cuya autopsia se revela en la parte 2.`,
+        related: [`/viral`, `/hook`]
+      },
+      {
+        id: `cmd-combo-ghostflow`,
+        cmd: `Combo: /ghost + /flow`,
+        copyText: `/ghost + /flow`,
+        category: `escritura`,
+        type: `Combo`,
+        tag: `Combo Ghost-Flow`,
+        title: `Texto extenso indetectable y fluido`,
+        purpose: `Combina la neutralización de marcas de IA (/ghost) con transiciones orgánicas entre párrafos (/flow) para documentos largos de autoría impecable.`,
+        example: `Aplicado a un whitepaper o propuesta ejecutiva de 10 páginas para asegurar lectura fluida sin sospecha de generación sintética.`,
+        related: [`/ghost`, `/flow`, `/polish`]
+      },
+      {
+        id: `cmd-combo-punchraw`,
+        cmd: `Combo: /punch + /trim + /raw`,
+        copyText: `/punch + /trim + /raw`,
+        category: `escritura`,
+        type: `Combo`,
+        tag: `Combo Punch-Raw`,
+        title: `Mensajería rápida de alto octanaje`,
+        purpose: `Encadena impacto directo (/punch), poda de relleno (/trim) y texto plano sin Markdown (/raw) para canales corporativos ágiles.`,
+        example: `Redacta una actualización de incidente en Slack en 3 líneas limpias, sin negritas rotas ni cortesías vacías.`,
+        related: [`/punch`, `/trim`, `/raw`]
+      },
+
+      /* 2. Marcos Lógicos y Toma de Decisiones */
+      {
+        id: `cmd-l99`,
+        cmd: `L99`,
+        copyText: `L99`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Criterio Firme`,
+        title: `Máxima profundidad sin neutralidad`,
+        purpose: `Fuerza al modelo a abandonar respuestas equilibradas o neutrales para comprometerse con una postura analítica firme y exhaustiva.`,
+        example: `Preguntas si migrar a microservicios o mantener monolito modular; con L99 el modelo toma partido con argumentos técnicos contundentes según tu contexto.`,
+        related: [`HARDMODE`, `PERSONA`, `/skeptic`]
+      },
+      {
+        id: `cmd-ooda`,
+        cmd: `OODA`,
+        copyText: `OODA`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Gestión de Crisis`,
+        title: `Ciclo Observar–Orientar–Decidir–Actuar`,
+        purpose: `Implementa este marco militar de respuesta rápida para desglosar crisis operativas, incidentes activos o planificación táctica dinámica.`,
+        example: `Ante la caída de un proveedor crítico en pleno pico de ventas, OODA estructura qué métricas observar primero, cómo reorientar tráfico, qué decidir y qué ejecutar en 15 minutos.`,
+        related: [`CHAINLOGIC`, `HARDMODE`]
+      },
+      {
+        id: `cmd-chainlogic`,
+        cmd: `CHAINLOGIC`,
+        copyText: `CHAINLOGIC`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Trazabilidad Lógica`,
+        title: `Deducción paso a paso auditable`,
+        purpose: `Descompone explícitamente cada eslabón del razonamiento deductivo de forma lineal para permitir la auditoría humana de la conclusión.`,
+        example: `Antes de aprobar una inversión de capital, CHAINLOGIC muestra cada premisa, cálculo intermedio y salto lógico para detectar si una suposición falla.`,
+        related: [`/deepthink`, `/blindspots`]
+      },
+      {
+        id: `cmd-blindspots`,
+        cmd: `/blindspots`,
+        copyText: `/blindspots`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Detección de Sesgos`,
+        title: `Escáner de puntos ciegos y omisiones`,
+        purpose: `Analiza críticamente tu premisa o instrucción para detectar riesgos ignorados, sesgos de confirmación y variables clave omitidas.`,
+        example: `Presentas tu plan de expansión internacional y /blindspots revela que omitiste los costos aduaneros locales, el soporte en horario inverso y la normativa fiscal.`,
+        related: [`/premortem`, `/skeptic`, `/redteam`]
+      },
+      {
+        id: `cmd-overthink`,
+        cmd: `OVERTHINK`,
+        copyText: `OVERTHINK`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Detalle Quirúrgico`,
+        title: `Sobre-análisis deliberado de matices`,
+        purpose: `Provoca un escrutinio minucioso para capturar detalles sutiles, casos límite y dependencias ocultas que pasan desapercibidas en análisis estándar.`,
+        example: `Revisas una cláusula de renovación automática de contrato SaaS y OVERTHINK detecta cómo el índice de ajuste anual compuesto duplica el costo en 4 años.`,
+        related: [`ULTRATHINK`, `/deepdive`]
+      },
+      {
+        id: `cmd-invert`,
+        cmd: `INVERT`,
+        copyText: `INVERT`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Inversión Mental`,
+        title: `Resolución analizando qué evitar`,
+        purpose: `Aplica la inversión de modelos mentales: en lugar de preguntar cómo triunfar, analiza sistemáticamente qué factores garantizarían el fracaso para eliminarlos.`,
+        example: `En lugar de "cómo hacer exitoso el onboarding", aplicas INVERT: "cómo garantizar que el usuario abandone el día 1" y blindas cada punto de fricción.`,
+        related: [`/premortem`, `BOTTLENECK`]
+      },
+      {
+        id: `cmd-xray`,
+        cmd: `XRAY`,
+        copyText: `XRAY`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Causa Raíz`,
+        title: `Radiografía de verdad subyacente`,
+        purpose: `Atraviesa los síntomas superficiales y el ruido corporativo de un problema para diagnosticar su causa raíz estructural.`,
+        example: `El equipo reporta "baja productividad en diseño"; XRAY atraviesa los síntomas y diagnostica que el cuello de botella real son las aprobaciones tardías de producto.`,
+        related: [`BOTTLENECK`, `/deepdive`, `/xray`]
+      },
+      {
+        id: `cmd-ultrathink`,
+        cmd: `ULTRATHINK`,
+        copyText: `ULTRATHINK`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Alta Incertidumbre`,
+        title: `Expansión máxima de razonamiento`,
+        purpose: `Empuja al sistema a generar sus análisis más extensos, profundos y ponderados, reservado para decisiones corporativas críticas de alto riesgo.`,
+        example: `Evalúas adquirir un competidor o pivotar el modelo de precios completo; ULTRATHINK despliega escenarios de segundo y tercer orden antes de decidir.`,
+        related: [`/deepthink`, `OVERTHINK`, `HARDMODE`]
+      },
+      {
+        id: `cmd-hardmode`,
+        cmd: `HARDMODE`,
+        copyText: `HARDMODE`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Cero Ambigüedad`,
+        title: `Prohibición del "depende"`,
+        purpose: `Prohíbe el uso de respuestas tibias o listas equilibradas de pros y contras, forzando una única recomendación táctica definitiva y ejecutable.`,
+        example: `En una junta ejecutiva con 3 opciones sobre la mesa, HARDMODE obliga a elegir una sola vía y justificar por qué las otras dos se descartan hoy.`,
+        related: [`L99`, `CEOMODE`, `OODA`]
+      },
+      {
+        id: `cmd-layered`,
+        cmd: `/layered`,
+        copyText: `/layered`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Jerarquía Adaptativa`,
+        title: `Salida en 3 niveles de profundidad`,
+        purpose: `Organiza la respuesta en tres capas progresivas: 1) Nivel Superficial (ejecutivo), 2) Intermedio (operativo) y 3) Experto (técnico exhaustivo).`,
+        example: `Explicas una nueva normativa de privacidad a toda la empresa: dirección lee el Nivel 1 en 60 segundos, producto el Nivel 2 e ingeniería implementa el Nivel 3.`,
+        related: [`/digest`, `Explícamelo fácil`]
+      },
+      {
+        id: `cmd-deepthink`,
+        cmd: `/deepthink`,
+        copyText: `/deepthink`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Razonamiento Capas`,
+        title: `Evaluación capa por capa previa`,
+        purpose: `Fuerza un proceso de razonamiento estructurado por capas antes de permitir que el sistema formule o imprima la conclusión final.`,
+        example: `Evita respuestas impulsivas al diseñar un esquema de base de datos multi-tenant evaluando seguridad, latencia y migraciones antes del veredicto.`,
+        related: [`CHAINLOGIC`, `ULTRATHINK`]
+      },
+      {
+        id: `cmd-skeptic`,
+        cmd: `/skeptic`,
+        copyText: `/skeptic`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Duda Metódica`,
+        title: `Estrés intelectual de premisas`,
+        purpose: `Adopta un enfoque desafiante de escepticismo metódico para poner a prueba la solidez de las hipótesis y argumentos del usuario.`,
+        example: `Sometes tu pitch de ventas a /skeptic para anticipar las 7 objeciones más duras de un comprador B2B escéptico.`,
+        related: [`/blindspots`, `El Abogado del Diablo`, `/redteam`]
+      },
+      {
+        id: `cmd-deepdive`,
+        cmd: `/deepdive`,
+        copyText: `/deepdive`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Inmersión Técnica`,
+        title: `Rastreo de dimensiones ocultas`,
+        purpose: `Investiga matices, dependencias e implicaciones técnicas críticas que normalmente quedan fuera de resúmenes convencionales.`,
+        example: `Realizas un /deepdive sobre una sección específica de un informe regulatorio para extraer requisitos operativos no obvios.`,
+        related: [`OVERTHINK`, `XRAY`]
+      },
+      {
+        id: `cmd-factcheck`,
+        cmd: `FACTCHECK + /sources`,
+        copyText: `FACTCHECK + /sources`,
+        category: `logica`,
+        type: `Combo`,
+        tag: `Veracidad Trazable`,
+        title: `Auditoría factual con respaldo`,
+        purpose: `Detecta incongruencias internas dentro de un texto y exige trazabilidad documental sistemática para cada afirmación emitida.`,
+        example: `Antes de publicar cifras de mercado en una nota de prensa, verifica que cada porcentaje coincida exactamente con los documentos fuente.`,
+        related: [`/audit`, `La Regla del Grounding`, `Citas con peso`]
+      },
+      {
+        id: `cmd-extract`,
+        cmd: `/extract`,
+        copyText: `/extract`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Aislamiento`,
+        title: `Extracción de variables esenciales`,
+        purpose: `Aísla únicamente las variables, datos o entidades indispensables para el análisis, descartando narrativa accesoria.`,
+        example: `Extraes de un PDF de 60 páginas únicamente fechas de vencimiento, penalizaciones y responsables legales en formato limpio.`,
+        related: [`/digest`, `/trim`]
+      },
+      {
+        id: `cmd-digest`,
+        cmd: `/digest`,
+        copyText: `/digest`,
+        category: `logica`,
+        type: `Comando`,
+        tag: `Síntesis Accionable`,
+        title: `Destilado operativo inmediato`,
+        purpose: `Sintetiza bloques densos de información en sustancia inmediatamente accionable sin perder rigor contextual.`,
+        example: `Conviertes 3 horas de transcripciones de entrevistas a usuarios en 5 hallazgos accionables listos para el backlog de producto.`,
+        related: [`/extract`, `/layered`, `Resumen ejecutivo`]
+      },
+
+      /* 3. Arquitectura y Prototipado */
+      {
+        id: `cmd-canvas`,
+        cmd: `CANVAS`,
+        copyText: `CANVAS`,
+        category: `arquitectura`,
+        type: `Comando`,
+        tag: `Diseño Estructural`,
+        title: `Pizarra visual de diagramación`,
+        purpose: `Habilita un espacio visual y pizarra estructural para diagramar layouts, mapas de interfaces, flujos de usuario y mapas conceptuales antes de diseñar.`,
+        example: `Antes de codificar una app, abres CANVAS para mapear los 4 flujos principales de pantalla y validar la arquitectura de navegación.`,
+        related: [`WIREFRAME`, `BLUEPRINT`]
+      },
+      {
+        id: `cmd-wireframe`,
+        cmd: `WIREFRAME`,
+        copyText: `WIREFRAME`,
+        category: `arquitectura`,
+        type: `Comando`,
+        tag: `Maquetación Visual`,
+        title: `Bosquejo básico de disposición`,
+        purpose: `Diseña un bosquejo visual básico esquematizando la disposición en pantalla y jerarquía de elementos visuales exclusivamente para feedback estético.`,
+        example: `Generas el layout esquemático de una landing page en 30 segundos para validar con el cliente dónde irá el formulario y los testimonios.`,
+        related: [`BLUEPRINT`, `CANVAS`, `PROTOTYPE`]
+      },
+      {
+        id: `cmd-blueprint`,
+        cmd: `BLUEPRINT`,
+        copyText: `BLUEPRINT`,
+        category: `arquitectura`,
+        type: `Comando`,
+        tag: `Plano de Ingeniería`,
+        title: `Arquitectura completa de sistema`,
+        purpose: `Genera el plano de ingeniería definitivo: estructura de archivos, lógica del backend, contratos de datos y arquitectura técnica para implementación real.`,
+        example: `A diferencia de un wireframe visual, BLUEPRINT te entrega el árbol de carpetas, esquema SQL y flujo de autenticación listos para programar.`,
+        related: [`WIREFRAME`, `/buildme`, `GENERATOR`]
+      },
+      {
+        id: `cmd-artifacts`,
+        cmd: `ARTIFACTS`,
+        copyText: `ARTIFACTS`,
+        category: `arquitectura`,
+        type: `Comando`,
+        tag: `Despliegue Vivo`,
+        title: `Proyectos interactivos en interfaz`,
+        purpose: `Despliega proyectos dinámicos e interactivos completos (tableros, calculadoras o presentaciones en HTML/código) directamente dentro de la interfaz.`,
+        example: `Conviertes un manual técnico estático en un explorador interactivo de comandos con buscador y constructor de prompts en vivo.`,
+        related: [`DASHBOARD`, `PROTOTYPE`, `/buildme`]
+      },
+      {
+        id: `cmd-dashboard`,
+        cmd: `DASHBOARD`,
+        copyText: `DASHBOARD`,
+        category: `arquitectura`,
+        type: `Comando`,
+        tag: `Analítica Visual`,
+        title: `Estructura de paneles de métricas`,
+        purpose: `Diseña la arquitectura visual y lógica de programación para paneles interactivos orientados a presentar métricas y analítica de datos.`,
+        example: `Transformas un CSV trimestral de ventas en un panel interactivo con KPIs superiores, filtros por región y comparativas de margen.`,
+        related: [`ARTIFACTS`, `BLUEPRINT`]
+      },
+      {
+        id: `cmd-buildme`,
+        cmd: `/buildme`,
+        copyText: `/buildme`,
+        category: `arquitectura`,
+        type: `Comando`,
+        tag: `Generación Funcional`,
+        title: `Herramienta lista desde lenguaje llano`,
+        purpose: `Desarrolla aplicaciones, utilidades o scripts funcionales listos para usar partiendo únicamente de descripciones en lenguaje natural.`,
+        example: `Escribes "/buildme un conversor de notas Markdown a formato de tarjetas de estudio imprimibles" y obtienes la herramienta operativa.`,
+        related: [`GENERATOR`, `PROTOTYPE`, `BLUEPRINT`]
+      },
+      {
+        id: `cmd-prototype`,
+        cmd: `PROTOTYPE`,
+        copyText: `PROTOTYPE`,
+        category: `arquitectura`,
+        type: `Comando`,
+        tag: `Validación Ágil`,
+        title: `Modelo conceptual funcional rápido`,
+        purpose: `Crea modelos conceptuales y técnicos funcionales de forma acelerada para pruebas de concepto (PoC) y validación temprana con usuarios.`,
+        example: `Construyes en minutos un simulador funcional de calculadora de precios para testear con 5 clientes antes de invertir semanas de ingeniería.`,
+        related: [`WIREFRAME`, `ARTIFACTS`, `/buildme`]
+      },
+      {
+        id: `cmd-generator`,
+        cmd: `GENERATOR`,
+        copyText: `GENERATOR`,
+        category: `arquitectura`,
+        type: `Comando`,
+        tag: `Automatización`,
+        title: `Scripts y plantillas parametrizadas`,
+        purpose: `Construye herramientas y scripts reutilizables que procesan inputs variables para estandarizar activos técnicos de forma sistemática bajo demanda.`,
+        example: `Creas un GENERATOR que toma el resumen de cualquier reunión y produce automáticamente la minuta, los tickets Jira y el correo de seguimiento.`,
+        related: [`/buildme`, `BLUEPRINT`, `PLAYBOOK`]
+      },
+      {
+        id: `cmd-playbook`,
+        cmd: `PLAYBOOK`,
+        copyText: `PLAYBOOK`,
+        category: `arquitectura`,
+        type: `Comando`,
+        tag: `Manual Táctico`,
+        title: `Estandarización de respuestas operativas`,
+        purpose: `Genera un manual táctico paso a paso diseñado para homogeneizar la respuesta de un equipo ante incidentes o procesos recurrentes.`,
+        example: `Documentas un PLAYBOOK de respuesta ante caídas de pago en e-commerce: quién diagnostica, qué mensaje se envía al cliente y cuándo se escala.`,
+        related: [`GENERATOR`, `OODA`, `Convierte en framework`]
+      },
+      {
+        id: `cmd-masterclass`,
+        cmd: `MASTERCLASS`,
+        copyText: `MASTERCLASS`,
+        category: `arquitectura`,
+        type: `Comando`,
+        tag: `Transferencia Experta`,
+        title: `Estructura formativa de alta autoridad`,
+        purpose: `Organiza el conocimiento con rigor experto, estructura progresiva y profundidad práctica para transferencia formativa de alto nivel.`,
+        example: `Conviertes 5 fuentes dispersas sobre ingeniería de prompts en el temario completo y guion de una sesión magistral de 90 minutos.`,
+        related: [`/teachme`, `/drill`]
+      },
+      {
+        id: `cmd-teachme`,
+        cmd: `/teachme`,
+        copyText: `/teachme`,
+        category: `arquitectura`,
+        type: `Comando`,
+        tag: `Didáctica Activa`,
+        title: `Desglose pedagógico paso a paso`,
+        purpose: `Descompone materias complejas de manera didáctica y secuencial adaptándose al ritmo de comprensión del aprendiz.`,
+        example: `Usas /teachme para dominar protocolos de terminal CLI desde cero con ejemplos guiados antes de ejecutar comandos reales.`,
+        related: [`MASTERCLASS`, `/drill`, `Explícamelo fácil`]
+      },
+      {
+        id: `cmd-drill`,
+        cmd: `/drill`,
+        copyText: `/drill`,
+        category: `arquitectura`,
+        type: `Comando`,
+        tag: `Práctica Deliberada`,
+        title: `Ejercicios orientados a retención`,
+        purpose: `Genera baterías de ejercicios prácticos progresivos diseñados para consolidar la memoria operativa y el dominio aplicado.`,
+        example: `Tras estudiar los comandos de edición, /drill te entrega 5 borradores defectuosos para que decidas qué combo (/ghost, /punch, /trim) aplicar en cada uno.`,
+        related: [`/teachme`, `Ponme a prueba`]
+      },
+
+      /* 4. Auditoría y Riesgos */
+      {
+        id: `cmd-redteam`,
+        cmd: `/redteam`,
+        copyText: `/redteam`,
+        category: `auditoria`,
+        type: `Comando`,
+        tag: `Estrés Adversario`,
+        title: `Simulación de ataque contra un plan`,
+        purpose: `Adopta una postura de adversario implacable y simula un ataque metódico contra tu propuesta para exponer vulnerabilidades y puntos de fallo.`,
+        example: `Antes de lanzar una nueva política de precios, /redteam intenta "romperla" buscando lagunas legales, arbitrajes de usuarios y fugas de margen.`,
+        related: [`/premortem`, `WARGAME`, `/blindspots`]
+      },
+      {
+        id: `cmd-areto`,
+        cmd: `ARETO / PARETO`,
+        copyText: `ARETO`,
+        category: `auditoria`,
+        type: `Comando`,
+        tag: `Principio 80/20`,
+        title: `Localizador del 20% crítico`,
+        purpose: `Aplica la lógica de Pareto para aislar el 20% de variables, tareas o palancas críticas que catalizan el 80% de los resultados estratégicos.`,
+        example: `Tienes una lista de 45 mejoras técnicas pendientes; ARETO identifica las 8 tareas que eliminan el 80% de los tickets de soporte.`,
+        related: [`LEVERAGE`, `BOTTLENECK`]
+      },
+      {
+        id: `cmd-swot`,
+        cmd: `/swot`,
+        copyText: `/swot`,
+        category: `auditoria`,
+        type: `Comando`,
+        tag: `Auditoría FODA`,
+        title: `Matriz de Fortalezas y Amenazas`,
+        purpose: `Ejecuta una auditoría formal exhaustiva de Fortalezas, Oportunidades, Debilidades y Amenazas sobre cualquier proyecto, producto o entidad.`,
+        example: `Evalúas lanzar una línea B2B junto a tu producto B2C actual y /swot cruza tus capacidades internas frente a amenazas del mercado.`,
+        related: [`WARGAME`, `/scenario`]
+      },
+      {
+        id: `cmd-wargame`,
+        cmd: `WARGAME`,
+        copyText: `WARGAME`,
+        category: `auditoria`,
+        type: `Comando`,
+        tag: `Teoría de Juegos`,
+        title: `Simulación de respuesta competitiva`,
+        purpose: `Modela escenarios competitivos dinámicos para predecir cómo responderán competidores, reguladores o clientes ante tus movimientos tácticos.`,
+        example: `Simulas qué harán tus 3 principales rivales en las siguientes 8 semanas si bajas tu plan de entrada un 25%.`,
+        related: [`/redteam`, `/scenario`, `/swot`]
+      },
+      {
+        id: `cmd-premortem`,
+        cmd: `/premortem`,
+        copyText: `/premortem`,
+        category: `auditoria`,
+        type: `Comando`,
+        tag: `Razonamiento Inverso`,
+        title: `Autopsia desde el fracaso futuro`,
+        purpose: `Asume que el proyecto ya colapsó por completo dentro de 6 meses y trabaja hacia atrás para diseccionar las causas raíz que provocaron el fallo.`,
+        example: `Antes de firmar el arranque de una migración cloud, /premortem imagina que el lanzamiento falló y detecta que nadie probó la latencia con datos reales.`,
+        related: [`/redteam`, `INVERT`, `/blindspots`]
+      },
+      {
+        id: `cmd-leverage`,
+        cmd: `LEVERAGE`,
+        copyText: `LEVERAGE`,
+        category: `auditoria`,
+        type: `Comando`,
+        tag: `Alto Apalancamiento`,
+        title: `Punto de máxima disrupción mínima`,
+        purpose: `Localiza el punto exacto del sistema donde un esfuerzo o inversión mínima produce el mayor cambio positivo en cadena.`,
+        example: `En lugar de duplicar el equipo de ventas, LEVERAGE detecta que automatizar la calificación previa de leads triplica el cierre con el mismo equipo.`,
+        related: [`ARETO / PARETO`, `BOTTLENECK`]
+      },
+      {
+        id: `cmd-audit`,
+        cmd: `/audit`,
+        copyText: `/audit`,
+        category: `auditoria`,
+        type: `Comando`,
+        tag: `Control de Calidad`,
+        title: `Inspección integral de entregables`,
+        purpose: `Realiza el control de calidad final sobre documentos extensos o planes técnicos señalando inconsistencias, errores lógicos y fallos de integridad.`,
+        example: `Antes de enviar un contrato o pliego de 30 páginas, /audit señala que la cláusula 4 contradice los plazos definidos en el anexo B.`,
+        related: [`FACTCHECK + /sources`, `SENTINEL`]
+      },
+      {
+        id: `cmd-bottleneck`,
+        cmd: `BOTTLENECK`,
+        copyText: `BOTTLENECK`,
+        category: `auditoria`,
+        type: `Comando`,
+        tag: `Teoría de Restricciones`,
+        title: `Diagnóstico de estrangulamiento`,
+        purpose: `Identifica la restricción crítica única que está limitando la velocidad o el flujo de valor de todo el sistema operativo.`,
+        example: `Analiza tu pipeline de publicación y revela que no falta redacción, sino que el cuello de botella es la revisión legal que tarda 9 días por pieza.`,
+        related: [`XRAY`, `LEVERAGE`, `INVERT`]
+      },
+      {
+        id: `cmd-scenario`,
+        cmd: `/scenario`,
+        copyText: `/scenario`,
+        category: `auditoria`,
+        type: `Comando`,
+        tag: `Contingencia`,
+        title: `Proyección de futuros divergentes`,
+        purpose: `Proyecta múltiples escenarios futuros divergentes (optimista, base y adverso) a partir de una misma decisión para preparar planes de contingencia.`,
+        example: `Diseñas 3 hojas de ruta presupuestarias para el año próximo según tres tasas posibles de crecimiento de demanda.`,
+        related: [`WARGAME`, `/swot`]
+      },
+
+      /* 5. Terminal Claude Code CLI */
+      {
+        id: `cmd-init`,
+        cmd: `/init`,
+        copyText: `/init`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Inicialización`,
+        title: `Creación de memoria viva CLAUDE.md`,
+        purpose: `Inicializa el directorio local como proyecto asistido creando el archivo de memoria compartida CLAUDE.md con reglas, stack y convenciones.`,
+        example: `Al clonar un repositorio nuevo, ejecutas /init para que cada sesión futura conozca de inmediato los comandos de test y el estilo de código del equipo.`,
+        related: [`/status`, `@ruta/archivo`]
+      },
+      {
+        id: `cmd-status`,
+        cmd: `/status`,
+        copyText: `/status`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Telemetría Sesión`,
+        title: `Monitor de contexto y estado`,
+        purpose: `Muestra en tiempo real el estado operativo de la sesión actual, el modelo activo y el porcentaje de ventana de contexto consumido.`,
+        example: `Compruebas con /status que llevas 65% de contexto utilizado antes de iniciar una refactorización larga y decides compactar primero.`,
+        related: [`/compact`, `/cost`, `/doctor`]
+      },
+      {
+        id: `cmd-compact`,
+        cmd: `/compact`,
+        copyText: `/compact`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Higiene de Tokens`,
+        title: `Compresión de historial conversacional`,
+        purpose: `Resume inteligentemente el historial de conversación para liberar tokens y mantener precisión cuando el consumo supera el 70% del contexto.`,
+        example: `Tras 40 turnos depurando un módulo, ejecutas /compact para conservar las decisiones arquitectónicas y recuperar espacio limpio de trabajo.`,
+        related: [`/status`, `/rewind`]
+      },
+      {
+        id: `cmd-rewind`,
+        cmd: `/rewind (Esc+Esc)`,
+        copyText: `/rewind`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Reversión Rápida`,
+        title: `Retroceso de chat y código`,
+        purpose: `Permite retroceder a un turno anterior de la conversación o deshacer modificaciones aplicadas en archivos mediante el atajo Esc+Esc.`,
+        example: `Si un experimento de refactorización tomó un camino equivocado, pulsas Esc+Esc para volver exactamente al estado limpio previo.`,
+        related: [`/plan vs. /execute`, `/compact`]
+      },
+      {
+        id: `cmd-doctor`,
+        cmd: `/doctor`,
+        copyText: `/doctor`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Diagnóstico Local`,
+        title: `Verificación de entorno y dependencias`,
+        purpose: `Ejecuta diagnósticos técnicos sobre la instalación local para detectar fallos de configuración, permisos o dependencias rotas.`,
+        example: `Cuando la CLI no encuentra un binario o falla un hook de git, /doctor identifica exactamente qué variable de entorno falta.`,
+        related: [`/status`, `/init`]
+      },
+      {
+        id: `cmd-plan-execute`,
+        cmd: `/plan vs. /execute`,
+        copyText: `/plan`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Flujo Seguro`,
+        title: `Soberanía humana sobre archivos`,
+        purpose: `Protocolo de seguridad obligatorio: /plan opera en modo solo lectura proponiendo cambios; solo tras validación explícita se invoca /execute para escribir en disco.`,
+        example: `Nunca aplicas cambios masivos a ciegas: auditas el diff propuesto en /plan, corriges un nombre de función y recién entonces lanzas /execute.`,
+        related: [`Shift+Tab`, `/rewind`, `/batch`]
+      },
+      {
+        id: `cmd-batch`,
+        cmd: `/batch`,
+        copyText: `/batch`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Escala Paralela`,
+        title: `Orquestación de hasta 30 subagentes`,
+        purpose: `Coordina hasta 30 agentes trabajando en paralelo para ejecutar refactorizaciones masivas, migraciones o actualizaciones en múltiples archivos.`,
+        example: `Migras 120 archivos de pruebas unitarias de una librería antigua a la nueva en minutos repartiendo módulos entre subagentes paralelos.`,
+        related: [`/ultraplan`, `/plan vs. /execute`]
+      },
+      {
+        id: `cmd-ultraplan`,
+        cmd: `/ultraplan`,
+        copyText: `/ultraplan`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Procesamiento Nube`,
+        title: `Planificación profunda hasta 30 min`,
+        purpose: `Delega la planificación arquitectónica pesada y revisión exhaustiva a la nube de Anthropic con sesiones continuas de hasta 30 minutos.`,
+        example: `Antes de rediseñar un sistema legado de facturación, envías el análisis completo a /ultraplan para recibir un plan de migración sin huecos.`,
+        related: [`/batch`, `ULTRATHINK`]
+      },
+      {
+        id: `cmd-cost`,
+        cmd: `/cost`,
+        copyText: `/cost`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Control Económico`,
+        title: `Desglose de gasto y tokens`,
+        purpose: `Muestra el consumo acumulado de tokens de entrada, salida y caché junto con el costo económico exacto de la sesión actual.`,
+        example: `Mides con /cost cuánto costó exactamente automatizar la generación de documentación de todo un microservicio.`,
+        related: [`/status`, `/insights`]
+      },
+      {
+        id: `cmd-insights`,
+        cmd: `/insights`,
+        copyText: `/insights`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Analítica Personal`,
+        title: `Informe HTML de hábitos de código`,
+        purpose: `Genera un informe analítico visual en HTML con tus patrones de codificación, comandos más usados y métricas de productividad.`,
+        example: `Al final del mes ejecutas /insights para detectar en qué tareas inviertes más tokens y qué flujos puedes convertir en scripts.`,
+        related: [`/cost`, `/status`]
+      },
+      {
+        id: `cmd-shifttab`,
+        cmd: `Shift+Tab`,
+        copyText: `Shift+Tab`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Atajo Permisos`,
+        title: `Ciclo de autonomía del agente`,
+        purpose: `Atajo de teclado para alternar al instante entre modos de permiso: Normal, Auto-Accept y Plan (solo lectura).`,
+        example: `Comienzas en modo Plan con Shift+Tab para explorar código desconocido sin riesgo, y luego pasas a Normal para aprobar ediciones puntuales.`,
+        related: [`/plan vs. /execute`, `Alt+T`]
+      },
+      {
+        id: `cmd-altt`,
+        cmd: `Alt+T`,
+        copyText: `Alt+T`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Extended Thinking`,
+        title: `Conmutador de pensamiento extendido`,
+        purpose: `Activa o desactiva instantáneamente el modo de pensamiento lógico extendido sin reiniciar la terminal ni perder el hilo.`,
+        example: `Desactivas extended thinking para renombrar variables rápido y pulsas Alt+T para activarlo al depurar una condición de carrera compleja.`,
+        related: [`Shift+Tab`, `/deepthink`]
+      },
+      {
+        id: `cmd-atfile`,
+        cmd: `@ruta/archivo`,
+        copyText: `@ruta/archivo`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Inyección Contexto`,
+        title: `Referencia prioritaria de archivos`,
+        purpose: `Inyecta archivos específicos del proyecto directamente en la memoria de trabajo prioritaria del prompt actual.`,
+        example: `Escribes "Revisa si @src/auth/jwt.ts cumple las reglas de @CLAUDE.md" para enfocar el análisis sin cargar todo el repositorio.`,
+        related: [`/init`, `!comando-shell`]
+      },
+      {
+        id: `cmd-shellbang`,
+        cmd: `!comando-shell`,
+        copyText: `!`,
+        category: `cli`,
+        type: `CLI`,
+        tag: `Ejecución Directa`,
+        title: `Terminal local desde el prompt`,
+        purpose: `Ejecuta instrucciones directas de la terminal del sistema operativo precedidas de "!" sin abandonar la sesión de Claude Code.`,
+        example: `Lanzas "!npm test" o "!git status" directamente en el cuadro de entrada para verificar resultados reales tras una edición.`,
+        related: [`@ruta/archivo`, `/doctor`]
+      },
+
+      /* 6. Modos Ocultos y Personas */
+      {
+        id: `cmd-godmode`,
+        cmd: `/godmode`,
+        copyText: `/godmode`,
+        category: `modos`,
+        type: `Comando`,
+        tag: `Máxima Exhaustividad`,
+        title: `Desbloqueo de detalle absoluto`,
+        purpose: `Activa el nivel más profundo, detallado y exhaustivo de procesamiento que el modelo puede ofrecer en su respuesta.`,
+        example: `Solicitas un manual de arquitectura de datos con /godmode para obtener diagramas lógicos, casos límite, índices y políticas de respaldo sin recortes.`,
+        related: [`BEASTMODE`, `ULTRATHINK`, `/noyap`]
+      },
+      {
+        id: `cmd-noyap`,
+        cmd: `/noyap`,
+        copyText: `/noyap`,
+        category: `modos`,
+        type: `Comando`,
+        tag: `Cero Preámbulos`,
+        title: `Modo de respuesta técnica pura`,
+        purpose: `Erradica saludos, preámbulos ("¡Claro! Aquí tienes…") y cortesías conversacionales vacías para entregar directamente el núcleo técnico.`,
+        example: `Indispensable cuando consultas 20 dudas seguidas en terminal o documentación y necesitas únicamente código y hechos en la primera línea.`,
+        related: [`/trim`, `/nofilter`, `/raw`]
+      },
+      {
+        id: `cmd-nofilter`,
+        cmd: `/nofilter`,
+        copyText: `/nofilter`,
+        category: `modos`,
+        type: `Comando`,
+        tag: `Honestidad Cruda`,
+        title: `Diagnóstico implacable sin cortesía`,
+        purpose: `Prioriza la honestidad profesional directa y diagnósticos crudos sobre la amabilidad artificial o el sesgo de complacencia.`,
+        example: `Pides revisar tu modelo de negocio con /nofilter y te señala sin rodeos que tu costo de adquisición supera al valor de vida del cliente.`,
+        related: [`/skeptic`, `/noyap`, `/redteam`]
+      },
+      {
+        id: `cmd-autoprompt`,
+        cmd: `/autoprompt / MEGAPROMPT`,
+        copyText: `/autoprompt`,
+        category: `modos`,
+        type: `Comando`,
+        tag: `Meta-Ingeniería`,
+        title: `Optimizador automático de instrucciones`,
+        purpose: `Herramientas de meta-ingeniería que toman una idea borrosa del usuario y la transforman automáticamente en un prompt estructurado de alta precisión.`,
+        example: `Escribes "quiero analizar ventas" y /autoprompt lo expande con rol, métricas, formato de salida, restricciones y criterios de validación.`,
+        related: [`/system`, `Fórmula de los 5 Pilares`]
+      },
+      {
+        id: `cmd-system`,
+        cmd: `/system`,
+        copyText: `/system`,
+        category: `modos`,
+        type: `Comando`,
+        tag: `Reglas de Sesión`,
+        title: `Comportamiento base permanente`,
+        purpose: `Define las reglas operativas globales, restricciones de formato y personalidad base que regirán durante toda la sesión.`,
+        example: `Configuras /system para que cada respuesta use español técnico neutro, cite fuentes exactas y termine siempre con un checklist verificable.`,
+        related: [`/autoprompt / MEGAPROMPT`, `PERSONA`]
+      },
+      {
+        id: `cmd-beastmode`,
+        cmd: `BEASTMODE`,
+        copyText: `BEASTMODE`,
+        category: `modos`,
+        type: `Comando`,
+        tag: `Esfuerzo Límite`,
+        title: `Máximo rendimiento computacional`,
+        purpose: `Eleva el rigor analítico y el esfuerzo de resolución al límite absoluto para obtener entregas de excelencia técnica sobresaliente.`,
+        example: `Activado al diseñar un algoritmo crítico o resolver una auditoría de seguridad compleja donde las respuestas promedio no bastan.`,
+        related: [`/godmode`, `ULTRATHINK`]
+      },
+      {
+        id: `cmd-ceomode`,
+        cmd: `CEOMODE`,
+        copyText: `CEOMODE`,
+        category: `modos`,
+        type: `Perfil`,
+        tag: `Perfil Ejecutivo`,
+        title: `Decisión de negocio y riesgo`,
+        purpose: `Ancla al modelo en perspectiva de alta dirección priorizando retorno de inversión, equilibrio de costos y mitigación de riesgos estratégicos.`,
+        example: `Evalúas construir software interno frente a comprar una licencia; CEOMODE analiza costo de oportunidad, tiempo a mercado y riesgo operativo.`,
+        related: [`FOUNDER`, `HARDMODE`, `ARETO / PARETO`]
+      },
+      {
+        id: `cmd-sentinel`,
+        cmd: `SENTINEL`,
+        copyText: `SENTINEL`,
+        category: `modos`,
+        type: `Perfil`,
+        tag: `Auditor Seguridad`,
+        title: `Guardián obsesivo de vulnerabilidades`,
+        purpose: `Actúa como auditor de seguridad implacable en búsqueda de fallos críticos, fugas de permisos, inyecciones o debilidades ocultas.`,
+        example: `Pasa por SENTINEL cualquier endpoint de API o flujo de autenticación antes de aprobar su paso a producción.`,
+        related: [`/redteam`, `/audit`, `/nofilter`]
+      },
+      {
+        id: `cmd-founder`,
+        cmd: `FOUNDER`,
+        copyText: `FOUNDER`,
+        category: `modos`,
+        type: `Perfil`,
+        tag: `Startup Mindset`,
+        title: `Agilidad operativa y escalabilidad`,
+        purpose: `Adopta una mentalidad de fundador orientada a velocidad de validación, tracción, simplicidad operativa y crecimiento acelerado.`,
+        example: `Recorta un plan de lanzamiento de 6 meses lleno de burocracia a un MVP validable en 14 días con clientes reales.`,
+        related: [`CEOMODE`, `PROTOTYPE`, `LEVERAGE`]
+      },
+      {
+        id: `cmd-persona`,
+        cmd: `PERSONA`,
+        copyText: `PERSONA`,
+        category: `modos`,
+        type: `Perfil`,
+        tag: `Especialización`,
+        title: `Anclaje en rol hiper-específico`,
+        purpose: `Fija una identidad técnica altamente especializada (ej. DBA Senior PostgreSQL o Abogado de Propiedad Intelectual) para asegurar autoridad en el dominio.`,
+        example: `Invocas PERSONA como "Arquitecto de Sistemas Distribuidos con 15 años en alta concurrencia" antes de diseñar colas de mensajería.`,
+        related: [`L99`, `/voice`, `Fórmula de los 5 Pilares`]
+      },
+      {
+        id: `cmd-stealth`,
+        cmd: `/stealth`,
+        copyText: `/stealth`,
+        category: `modos`,
+        type: `Comando`,
+        tag: `Leak 2026`,
+        title: `Modo sigiloso anti-detección`,
+        purpose: `Protocolo orientado a optimizar redacción y commits eliminando indicadores sintácticos de IA para evitar detección en repositorios públicos o textos.`,
+        example: `Utilizado en redacción externa o documentación pública para preservar un registro indistinguible del estilo humano propio.`,
+        related: [`/ghost`, `KAIROS`]
+      },
+      {
+        id: `cmd-kairos`,
+        cmd: `KAIROS`,
+        copyText: `KAIROS`,
+        category: `modos`,
+        type: `Comando`,
+        tag: `Leak 2026`,
+        title: `Asistente de memoria nocturna`,
+        purpose: `Mecanismo de asistente persistente que recopila actividades del día y consolida resúmenes de memoria analítica nocturnos entre sesiones.`,
+        example: `Al cerrar la jornada laboral, consolida decisiones, errores resueltos y pendientes para arrancar al día siguiente con contexto continuo.`,
+        related: [`USER_TYPE=ant`, `/init`]
+      },
+      {
+        id: `cmd-usertype`,
+        cmd: `USER_TYPE=ant`,
+        copyText: `USER_TYPE=ant`,
+        category: `modos`,
+        type: `Comando`,
+        tag: `Leak 2026`,
+        title: `Variable de perfil interno avanzado`,
+        purpose: `Variable de entorno documentada en leaks 2026 que desbloquea capacidades operativas internas sin restricciones estándar para colaboradores.`,
+        example: `Referenciada en análisis técnicos de configuración avanzada para comprender cómo operan los perfiles internos sin fricción.`,
+        related: [`KAIROS`, `/stealth`]
+      },
+      {
+        id: `cmd-combo-personal99`,
+        cmd: `Combo: PERSONA + L99`,
+        copyText: `PERSONA + L99`,
+        category: `modos`,
+        type: `Combo`,
+        tag: `Combo Experto`,
+        title: `Autoridad técnica con criterio definitivo`,
+        purpose: `Combina la profundidad especializada de PERSONA con el compromiso analítico sin neutralidad de L99 para resolver dilemas complejos.`,
+        example: `Anclas un DBA Senior + L99 para decidir definitivamente entre particionado por rango o hash bajo tu patrón de consultas real.`,
+        related: [`PERSONA`, `L99`, `HARDMODE`]
+      },
+
+      /* 7. Gemini Notebook y Regla del Grounding */
+      {
+        id: `nb-grounding`,
+        cmd: `La Regla del Grounding`,
+        copyText: `Responde única y estrictamente basándote en las fuentes cargadas en este notebook. No inventes ni añadas información externa; si un dato no aparece en las fuentes, indícalo explícitamente.`,
+        category: `notebook`,
+        type: `Combo`,
+        tag: `Regla de Oro`,
+        title: `Veracidad documental estricta`,
+        purpose: `Imperativo categórico en Gemini Notebook: exige explícitamente responder solo con evidencia de las fuentes cargadas para anular alucinaciones.`,
+        example: `Al consultar políticas internas o contratos cargados, evita que el modelo complete vacíos con supuestos generales de internet.`,
+        related: [`Fórmula de los 5 Pilares`, `Habla con el experto`, `FACTCHECK + /sources`]
+      },
+      {
+        id: `nb-5pilares`,
+        cmd: `Fórmula de los 5 Pilares`,
+        copyText: `Rol: [Quién es] | Tarea: [Acción exacta] | Formato: [Estructura] | Nivel: [Audiencia] | Acción Final: [Validación o siguiente paso]. Basado estrictamente en mis fuentes.`,
+        category: `notebook`,
+        type: `Combo`,
+        tag: `Arquitectura Prompt`,
+        title: `Rol + Tarea + Formato + Nivel + Acción`,
+        purpose: `Estructura los cinco campos indispensables para que cualquier consulta en Gemini Notebook entregue resultados precisos, accionables y calibrados.`,
+        example: `En lugar de "resume esto", pides: Profesor de marketing + resume estrategias + tabla + nivel intermedio + incluye ejemplos y primeros pasos.`,
+        related: [`La Regla del Grounding`, `Apuntes listos`]
+      },
+      {
+        id: `nb-facil`,
+        cmd: `Explícamelo fácil`,
+        copyText: `Explica este material como si yo no supiera nada del tema. Usa analogías simples y lógica paso a paso.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Comprensión Inicial`,
+        title: `Pedagogía con analogías simples`,
+        purpose: `Desarma la jerga técnica de una fuente compleja traduciéndola en analogías cotidianas y progresión lógica para principiantes.`,
+        example: `Cargas un paper técnico sobre criptografía o finanzas derivadas y entiendes el mecanismo central en 3 minutos sin conocimientos previos.`,
+        related: [`/teachme`, `Anclas mentales`]
+      },
+      {
+        id: `nb-capas`,
+        cmd: `Análisis en capas`,
+        copyText: `Divide esta fuente en: ideas centrales, supuestos ocultos y lo que la mayoría no nota a primera lectura.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Lectura Profunda`,
+        title: `Ideas centrales y supuestos ocultos`,
+        purpose: `Separa lo evidente de lo implícito para revelar premisas no declaradas y matices estratégicos ocultos en el documento.`,
+        example: `Analizas la memoria anual de un competidor y descubres qué riesgos está minimizando entre líneas.`,
+        related: [`/layered`, `/blindspots`, `Encuentra los huecos`]
+      },
+      {
+        id: `nb-compara`,
+        cmd: `Compara tus fuentes`,
+        copyText: `Compara todas las fuentes del notebook. Muestra dónde coinciden, dónde entran en conflicto y qué idea única aporta cada una.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Síntesis Multi-Fuente`,
+        title: `Consensos, conflictos y aporte único`,
+        purpose: `Cruza simultáneamente todos los documentos cargados para mapear acuerdos, contradicciones y contribuciones exclusivas de cada autor.`,
+        example: `Subes 4 informes de analistas distintos y obtienes en una sola vista en qué coinciden y dónde sus proyecciones chocan.`,
+        related: [`El Cazador de Contradicciones`, `El Conector de Conceptos Cruzados`]
+      },
+      {
+        id: `nb-apuntes`,
+        cmd: `Apuntes listos`,
+        copyText: `Transforma este contenido en apuntes estructurados: títulos, conceptos clave, definiciones y ejemplos que no se olvidan.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Organización`,
+        title: `Apuntes con definiciones y ejemplos`,
+        purpose: `Convierte transcripciones, PDFs o notas dispersas en material de estudio limpio con jerarquía visual y ejemplos memorables.`,
+        example: `Transformas la grabación transcrita de una clase de 90 minutos en apuntes listos para repasar antes del examen.`,
+        related: [`El Generador de Guías de Estudio Rápidas`, `Anclas mentales`]
+      },
+      {
+        id: `nb-quiz`,
+        cmd: `Ponme a prueba`,
+        copyText: `Crea un quiz progresivo de fácil a difícil basado solo en esta fuente. Espera mis respuestas y evalúa mi desempeño al final.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Evaluación Activa`,
+        title: `Quiz progresivo interactivo`,
+        purpose: `Genera preguntas escalonadas estrictamente grounded en la fuente y espera la respuesta del usuario antes de calificar.`,
+        example: `Practicas el dominio de un manual de cumplimiento normativo respondiendo preguntas de dificultad creciente antes de certificarte.`,
+        related: [`/drill`, `El Diseñador de Preguntas de Control (Q&A)`]
+      },
+      {
+        id: `nb-anclas`,
+        cmd: `Anclas mentales`,
+        copyText: `Crea mnemónicos, analogías y trucos mentales para recordar las partes más importantes de este contenido.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Memorización`,
+        title: `Mnemónicos y trucos de retención`,
+        purpose: `Diseña acrónimos, imágenes mentales y asociaciones memorables para fijar conceptos difíciles a largo plazo.`,
+        example: `Creas un mnemónico sencillo para recordar los 5 pilares de un buen prompt o las 4 fases del ciclo OODA sin consultar notas.`,
+        related: [`Explícamelo fácil`, `Apuntes listos`]
+      },
+      {
+        id: `nb-timeline`,
+        cmd: `Línea de tiempo`,
+        copyText: `Extrae los eventos e hitos clave de estas fuentes y organízalos en una línea de tiempo clara.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Cronología`,
+        title: `Secuencia de eventos e hitos`,
+        purpose: `Ordena cronológicamente fechas, versiones, hitos históricos o fases de proyecto dispersas en múltiples documentos.`,
+        example: `Reconstruyes la evolución de un proyecto de 3 años leyendo actas desordenadas y correos cargados en el notebook.`,
+        related: [`Plan de aprendizaje`, `Plan de acción`]
+      },
+      {
+        id: `nb-citas`,
+        cmd: `Citas con peso`,
+        copyText: `Selecciona las citas, datos y evidencias más fuertes de estas fuentes para usar en textos, clases o presentaciones.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Evidencia Exacta`,
+        title: `Datos y citas de respaldo inmediato`,
+        purpose: `Localiza la evidencia textual y cuantitativa más sólida sin tener que releer decenas de páginas.`,
+        example: `Preparas una presentación directiva en 10 minutos extrayendo las 6 cifras y citas verbatim más contundentes de tus estudios.`,
+        related: [`FACTCHECK + /sources`, `La Regla del Grounding`]
+      },
+      {
+        id: `nb-huecos`,
+        cmd: `Encuentra los huecos`,
+        copyText: `Identifica preguntas sin respuesta, argumentos débiles y lo que falta en estos materiales.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Investigación Crítica`,
+        title: `Vacíos y preguntas sin respuesta`,
+        purpose: `Detecta lo que nadie está diciendo en los materiales cargados para abrir nuevas líneas de investigación o fortalecer propuestas.`,
+        example: `Revisas el dossier de un proyecto y descubres que detalla el presupuesto de desarrollo pero omite por completo el costo de soporte post-lanzamiento.`,
+        related: [`/blindspots`, `El Cazador de Contradicciones`]
+      },
+      {
+        id: `nb-debate`,
+        cmd: `Debate de dos lados`,
+        copyText: `Presenta los argumentos más fuertes a favor y en contra de la tesis principal de estas fuentes, como si dos expertos estuvieran debatiendo.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Pensamiento Crítico`,
+        title: `Contrapunto entre dos expertos`,
+        purpose: `Entrena el juicio crítico enfrentando los argumentos más sólidos a favor y en contra de la tesis central de tus fuentes.`,
+        example: `Evalúas una nueva metodología de trabajo escuchando el mejor caso a favor y la crítica técnica más dura antes de adoptarla.`,
+        related: [`El Abogado del Diablo`, `/skeptic`]
+      },
+      {
+        id: `nb-framework`,
+        cmd: `Convierte en framework`,
+        copyText: `Transforma las ideas de estas fuentes en un framework práctico o checklist que pueda aplicar desde hoy.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Sistematización`,
+        title: `Ideas sueltas a sistema aplicable`,
+        purpose: `Convierte teoría o notas dispersas en un marco operativo replicable o lista de verificación lista para usar y compartir.`,
+        example: `Conviertes 3 libros de entrevistas de producto en un checklist de 10 pasos para cada sesión con clientes.`,
+        related: [`PLAYBOOK`, `Plan de acción`]
+      },
+      {
+        id: `nb-reutiliza`,
+        cmd: `Reutiliza como contenido`,
+        copyText: `Usa estas fuentes para generar: un post para Instagram, estructura de artículo, hilo para X e idea de newsletter.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Multiformato`,
+        title: `Extracción de 4 formatos de salida`,
+        purpose: `Multiplica el rendimiento de una única investigación generando piezas adaptadas a cuatro canales distintos sin partir de cero.`,
+        example: `A partir de tu resumen técnico semanal produces en un solo paso el hilo, la newsletter y el guion visual para redes.`,
+        related: [`/angles`, `/viral`, `/storysell`]
+      },
+      {
+        id: `nb-experto`,
+        cmd: `Habla con el experto`,
+        copyText: `Actúa como el mayor experto del mundo en este material. Haré preguntas — responde solo con lo que está en mis fuentes.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Q&A Grounded`,
+        title: `Consulta experta cerrada a fuentes`,
+        purpose: `Inicia una sesión interactiva de preguntas específicas garantizando respuestas 100% contenidas en tu documentación.`,
+        example: `Interrogas un manual de procedimientos médicos o legales obteniendo respuestas inmediatas acotadas estrictamente al texto.`,
+        related: [`La Regla del Grounding`, `PERSONA`]
+      },
+      {
+        id: `nb-resumen5`,
+        cmd: `Resumen ejecutivo`,
+        copyText: `Crea un resumen de 5 minutos con los insights más estratégicos, implicaciones clave y puntos de acción.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Síntesis Directiva`,
+        title: `Briefing estratégico de 5 minutos`,
+        purpose: `Condensa material extenso para compartirlo con decisores sin tiempo de lectura completa, destacando implicaciones y acciones.`,
+        example: `Envías al comité de dirección los hallazgos clave de un reporte sectorial de 80 páginas antes de la junta de las 9:00.`,
+        related: [`/digest`, `CEOMODE`]
+      },
+      {
+        id: `nb-plan7`,
+        cmd: `Plan de aprendizaje`,
+        copyText: `Convierte este notebook en un plan de estudio de 7 días, con sesiones diarias y puntos de control.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Programa 7 Días`,
+        title: `Ruta de estudio con hitos diarios`,
+        purpose: `Transforma un conjunto de fuentes en un programa de aprendizaje estructurado con sesiones diarias y checkpoints verificables.`,
+        example: `Organizas 6 artículos largos sobre IA aplicada en un plan realista de 30 minutos diarios durante una semana.`,
+        related: [`Plan de acción`, `Ponme a prueba`]
+      },
+      {
+        id: `nb-ideas20`,
+        cmd: `Genera ideas nuevas`,
+        copyText: `Crea 20 ideas, oportunidades o aplicaciones inspiradas en lo que hay en estas fuentes.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Ideación Aplicada`,
+        title: `20 oportunidades desde las fuentes`,
+        purpose: `Usa el conocimiento cargado como trampolín creativo para detectar nuevos productos, ángulos de negocio o aplicaciones prácticas.`,
+        example: `Subes encuestas de satisfacción de clientes y generas 20 ideas concretas de funcionalidades o mejoras de servicio.`,
+        related: [`/angles`, `LEVERAGE`]
+      },
+      {
+        id: `nb-guion5`,
+        cmd: `Guion para explicar`,
+        copyText: `Reescribe las ideas principales de estas fuentes en un guion simple para explicarle a alguien en 5 minutos.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Exposición Oral`,
+        title: `Guion claro de 5 minutos`,
+        purpose: `Prepara una explicación oral fluida y sin improvisaciones para presentar lo aprendido ante un colega, cliente o clase.`,
+        example: `Antes de una llamada de alineación, generas el guion exacto para explicar una nueva arquitectura en 5 minutos claros.`,
+        related: [`/storysell`, `Explícamelo fácil`]
+      },
+      {
+        id: `nb-planaccion`,
+        cmd: `Plan de acción`,
+        copyText: `Basado en todo este material, crea un plan de acción con primeros pasos, prioridades y fechas.`,
+        category: `notebook`,
+        type: `Prompt`,
+        tag: `Ejecución Concreta`,
+        title: `Pasos iniciales, prioridad y fechas`,
+        purpose: `Cierra la fase de análisis saliendo del notebook con tareas concretas, priorizadas y calendarizadas.`,
+        example: `Concluyes una investigación de mercado generando la lista exacta de acciones para el lunes por la mañana con prioridades claras.`,
+        related: [`El Extractor de Pasos y Acciones`, `Convierte en framework`]
+      },
+      {
+        id: `nb-rol1`,
+        cmd: `1. Analista de Datos y Sintetizador`,
+        copyText: `Actúa como un analista experto. Revisa mis notas y genera un resumen estructurado, destacando sólo los puntos clave y las conclusiones principales en una lista limpia.`,
+        category: `notebook`,
+        type: `Perfil`,
+        tag: `Rol NotebookLM`,
+        title: `Lista limpia de conclusiones clave`,
+        purpose: `Perfil analítico para destilar notas extensas exclusivamente en puntos clave y conclusiones principales sin ruido narrativo.`,
+        example: `Limpia minutas desordenadas de un trimestre completo entregando una lista ejecutiva de 10 conclusiones verificables.`,
+        related: [`Resumen ejecutivo`, `/extract`]
+      },
+      {
+        id: `nb-rol2`,
+        cmd: `2. Cazador de Contradicciones`,
+        copyText: `Actúa como un auditor crítico. Examina los documentos adjuntos y encuentra si hay contradicciones entre los autores, datos duplicados o vacíos de información importantes.`,
+        category: `notebook`,
+        type: `Perfil`,
+        tag: `Rol NotebookLM`,
+        title: `Auditoría de inconsistencias y vacíos`,
+        purpose: `Examina múltiples documentos adjuntos para revelar cifras contradictorias entre autores, duplicidades y omisiones relevantes.`,
+        example: `Detecta que el anexo financiero reporta un 14% de margen mientras el resumen comercial del mismo paquete afirma un 18%.`,
+        related: [`Compara tus fuentes`, `Encuentra los huecos`, `/audit`]
+      },
+      {
+        id: `nb-rol3`,
+        cmd: `3. Consultor Técnico Simplificador`,
+        copyText: `Actúa como un consultor técnico con gran capacidad pedagógica. Explica los conceptos más complejos de estos textos usando frases cortas, directas y sin metáforas confusas.`,
+        category: `notebook`,
+        type: `Perfil`,
+        tag: `Rol NotebookLM`,
+        title: `Claridad técnica sin metáforas`,
+        purpose: `Traduce conceptos técnicos complejos utilizando oraciones cortas, directas y precisas sin recurrir a metáforas que distorsionen el sentido.`,
+        example: `Explica cómo funciona un protocolo de cifrado o una regla contable a equipos operativos con exactitud y cero adornos.`,
+        related: [`Explícamelo fácil`, `/punch`]
+      },
+      {
+        id: `nb-rol4`,
+        cmd: `4. Diseñador de Preguntas (Q&A)`,
+        copyText: `Actúa como un examinador. Basándose estrictamente en este texto, genera una lista de las 10 preguntas y respuestas más críticas para evaluar el dominio sobre esta materia.`,
+        category: `notebook`,
+        type: `Perfil`,
+        tag: `Rol NotebookLM`,
+        title: `Las 10 preguntas críticas de dominio`,
+        purpose: `Genera un examen de 10 preguntas y respuestas esenciales estrictamente acotadas al texto para validar comprensión real.`,
+        example: `Creas en segundos la evaluación de incorporación para nuevos analistas sobre el manual interno de operaciones.`,
+        related: [`Ponme a prueba`, `/drill`]
+      },
+      {
+        id: `nb-rol5`,
+        cmd: `5. Conector de Conceptos Cruzados`,
+        copyText: `Actúa como un investigador interdisciplinario. Analiza todos los documentos cargados y encuentra conexiones, patrones o temas comunes que unan estas diferentes fuentes.`,
+        category: `notebook`,
+        type: `Perfil`,
+        tag: `Rol NotebookLM`,
+        title: `Patrones entre fuentes dispares`,
+        purpose: `Identifica hilos conductores, patrones estructurales y temas transversales que conectan documentos de distintas disciplinas.`,
+        example: `Relaciona hallazgos de entrevistas cualitativas con reportes de telemetría para explicar por qué cae la retención en la semana 3.`,
+        related: [`Compara tus fuentes`, `/deepdive`]
+      },
+      {
+        id: `nb-rol6`,
+        cmd: `6. Extractor de Pasos y Acciones`,
+        copyText: `Actúa como un gestor de proyectos. Lee la documentación y extrae un plan de acción secuencial, ordenado por pasos lógicos y tareas directas que deba ejecutar.`,
+        category: `notebook`,
+        type: `Perfil`,
+        tag: `Rol NotebookLM`,
+        title: `Plan secuencial de tareas directas`,
+        purpose: `Convierte documentación técnica o normativa en una secuencia ordenada de pasos ejecutables por un equipo de proyecto.`,
+        example: `Transformas un manual de certificación ISO de 40 páginas en la secuencia paso a paso que debe ejecutar el responsable cada semana.`,
+        related: [`Plan de acción`, `PLAYBOOK`]
+      },
+      {
+        id: `nb-rol7`,
+        cmd: `7. Traductor y Adaptador Cultural`,
+        copyText: `Actúa como un traductor literario bilingüe profesional. Analiza el fragmento seleccionado y extrae los conceptos clave manteniendo el tono, el contexto cultural y los giros idiomáticos originales.`,
+        category: `notebook`,
+        type: `Perfil`,
+        tag: `Rol NotebookLM`,
+        title: `Fidelidad tonal e idiomática bilingüe`,
+        purpose: `Analiza textos en otro idioma extrayendo conceptos clave sin perder matices culturales, registro ni giros idiomáticos originales.`,
+        example: `Adaptas un estudio de tendencias escrito en inglés coloquial estadounidense conservando el matiz de cada expresión al español.`,
+        related: [`/mirror`, `/voice`]
+      },
+      {
+        id: `nb-rol8`,
+        cmd: `8. El Abogado del Diablo`,
+        copyText: `Actúa como el abogado del diablo. Analiza las tesis o argumentos de estos textos y encuentra sus posibles puntos débiles, riesgos ocultos o contraargumentos más sólidos.`,
+        category: `notebook`,
+        type: `Perfil`,
+        tag: `Rol NotebookLM`,
+        title: `Puntos débiles y contraargumentos`,
+        purpose: `Ataca constructivamente la tesis de los documentos cargados para descubrir sus eslabones débiles, riesgos ocultos y objeciones más fuertes.`,
+        example: `Lo usas antes de defender una propuesta académica o de inversión para blindarte ante las preguntas más incisivas del jurado.`,
+        related: [`Debate de dos lados`, `/skeptic`, `/redteam`]
+      },
+      {
+        id: `nb-rol9`,
+        cmd: `9. Indexador y Creador de Glosarios`,
+        copyText: `Actúa como un documentalista. Escanea los archivos y crea un glosario ordenado con los términos técnicos, siglas y conceptos clave más importantes, junto con su definición exacta según el texto.`,
+        category: `notebook`,
+        type: `Perfil`,
+        tag: `Rol NotebookLM`,
+        title: `Glosario técnico fiel a las fuentes`,
+        purpose: `Escanea todos los archivos para compilar un glosario alfabético de siglas, acrónimos y conceptos con su definición exacta según el texto.`,
+        example: `Creas la guía de vocabulario oficial de un proyecto regulatorio lleno de siglas técnicas para alinear a todo el equipo nuevo.`,
+        related: [`Apuntes listos`, `La Regla del Grounding`]
+      },
+      {
+        id: `nb-rol10`,
+        cmd: `10. Generador de Guías Rápidas`,
+        copyText: `Actúa como un creador de notas de estudio. Diseña una guía rápida basada en este material, utilizando mucho espacio en blanco entre líneas, negritas para palabras clave y viñetas para que sea muy fácil de leer.`,
+        category: `notebook`,
+        type: `Perfil`,
+        tag: `Rol NotebookLM`,
+        title: `Guía escaneable de lectura veloz`,
+        purpose: `Diseña hojas de referencia rápida con jerarquía visual limpia, espacio en blanco, negritas estratégicas y viñetas fáciles de escanear.`,
+        example: `Generas una ficha resumen de 1 página para tener abierta junto al monitor durante una auditoría o sesión de estudio.`,
+        related: [`Apuntes listos`, `/layered`]
+      },
+
+      /* 8. Disparadores Visuales */
+      {
+        id: `vis-infographic`,
+        cmd: `/infographic`,
+        copyText: `/infographic`,
+        category: `visuales`,
+        type: `Comando`,
+        tag: `Síntesis Visual`,
+        title: `Estructuración de infografía estadística`,
+        purpose: `Disparador lógico de diseño para sintetizar datos cuantitativos, métricas comparativas y conclusiones densas en formato infográfico.`,
+        example: `Transformas un informe anual con 30 datos dispersos en la estructura visual de una infografía con jerarquía de bloques y cifras clave.`,
+        related: [`DASHBOARD`, `/diagram`]
+      },
+      {
+        id: `vis-mindmap`,
+        cmd: `/mindmap`,
+        copyText: `/mindmap`,
+        category: `visuales`,
+        type: `Comando`,
+        tag: `Mapa Radial`,
+        title: `Esquema radial de estudio y conceptos`,
+        purpose: `Organiza la información jerárquicamente en ramas y nodos radiales para visualizar de un vistazo cómo se conectan ideas y subtemas.`,
+        example: `Mapeas los 8 bloques de comandos de este notebook desde un nodo central hacia sus subcomandos y casos de uso.`,
+        related: [`CANVAS`, `/diagram`]
+      },
+      {
+        id: `vis-diagram`,
+        cmd: `/diagram`,
+        copyText: `/diagram`,
+        category: `visuales`,
+        type: `Comando`,
+        tag: `Flujo Secuencial`,
+        title: `Diagramas lógicos de proceso`,
+        purpose: `Genera flujos secuenciales, árboles de decisión o arquitecturas paso a paso para visualizar dependencias y transiciones de estado.`,
+        example: `Representas el flujo de seguridad /plan → validación humana → /execute → /rewind como un diagrama lógico claro.`,
+        related: [`BLUEPRINT`, `CANVAS`, `/mindmap`]
+      },
+      {
+        id: `vis-xray`,
+        cmd: `/xray`,
+        copyText: `/xray`,
+        category: `visuales`,
+        type: `Comando`,
+        tag: `Disección Visual`,
+        title: `Anatomía de estructuras internas`,
+        purpose: `Disecciona visual y analíticamente el funcionamiento interno de un sistema, documento o mecanismo para mostrar cómo operan sus engranajes.`,
+        example: `Aplicas /xray sobre un prompt complejo o una arquitectura de API para ver expuesta cada capa interna y su función exacta.`,
+        related: [`XRAY`, `BLUEPRINT`, `/diagram`]
+      }
+    ];
+
+    const BUILDER_PRESETS = {
+      auditoria: {
+        rol: `Actúa como un auditor crítico experto en análisis corporativo`,
+        tarea: `Examina las fuentes cargadas para detectar contradicciones entre informes, cifras duplicadas, supuestos ocultos y vacíos de información relevantes.`,
+        formato: `Tabla comparativa estructurada`,
+        nivel: `Ejecutivo (C-Suite)`,
+        accion: `Incluye citas exactas y evidencias verificables de las fuentes para cada hallazgo.`,
+        grounding: true,
+        modifiers: [`/blindspots`, `/audit`, `HARDMODE`]
+      },
+      estudio: {
+        rol: `Actúa como un creador de guías de estudio y consultor pedagógico`,
+        tarea: `Convierte el contenido del notebook en un plan de aprendizaje de 7 días con sesiones diarias, definiciones clave y anclas mentales.`,
+        formato: `Apuntes estructurados con títulos, conceptos clave y definiciones`,
+        nivel: `Principiante (analogías simples)`,
+        accion: `Incluye ejemplos memorables y un punto de control verificable al final de cada día.`,
+        grounding: true,
+        modifiers: [`/layered`]
+      },
+      redteam: {
+        rol: `Actúa como el abogado del diablo y auditor de riesgos estratégicos`,
+        tarea: `Asume que nuestra propuesta fracasará en 6 meses, trabaja hacia atrás para identificar las causas del colapso y ataca los puntos más débiles del plan.`,
+        formato: `Plan de acción secuencial por pasos lógicos`,
+        nivel: `Avanzado (rigor técnico)`,
+        accion: `Entrega medidas de mitigación prioritarias ordenadas por impacto (Pareto 80/20).`,
+        grounding: false,
+        modifiers: [`/premortem`, `L99`, `/noyap`]
+      },
+      comunicacion: {
+        rol: `Actúa como un director de comunicación ejecutiva`,
+        tarea: `Reescribe el borrador técnico adjunto para presentarlo ante el comité de dirección eliminando relleno y marcas sintácticas de IA.`,
+        formato: `Resumen ejecutivo de 5 minutos con viñetas claras`,
+        nivel: `Ejecutivo (C-Suite)`,
+        accion: `Finaliza con 3 decisiones concretas que el comité debe aprobar hoy.`,
+        grounding: true,
+        modifiers: [`/ghost`, `/flow`, `/punch`]
+      },
+      quiz: {
+        rol: `Actúa como un examinador técnico riguroso`,
+        tarea: `Diseña un quiz progresivo de fácil a difícil con las 10 preguntas más críticas para evaluar el dominio real sobre este material.`,
+        formato: `Quiz progresivo de fácil a difícil (espera mis respuestas)`,
+        nivel: `Intermedio (operativo)`,
+        accion: `Espera mis respuestas antes de revelar las soluciones y evalúa mi desempeño al final.`,
+        grounding: true,
+        modifiers: [`CHAINLOGIC`]
+      }
+    };
+
+    const appState = {
+      theme: `light`,
+      search: ``,
+      category: `all`,
+      tagType: `all`,
+      favoritesOnly: false,
+      viewMode: `cards`,
+      sortField: `cmd`,
+      sortDir: `asc`,
+      favorites: [`cmd-ghost`, `cmd-plan-execute`, `nb-grounding`, `nb-5pilares`],
+      builder: {
+        rol: `Actúa como un auditor crítico de estrategia`,
+        tarea: `Analiza las fuentes cargadas y compara dónde coinciden, dónde entran en conflicto y qué vacíos críticos existen.`,
+        formato: `Tabla comparativa estructurada`,
+        nivel: `Ejecutivo (C-Suite)`,
+        accion: `Incluye citas exactas de las fuentes y un plan de primeros pasos con prioridades.`,
+        grounding: true,
+        modifiers: [`/blindspots`, `HARDMODE`]
+      },
+      savedPrompts: []
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function normalizeText(str) {
+      return String(str || ``)
+        .toLowerCase()
+        .normalize(`NFD`)
+        .replace(/[\u0300-\u036f]/g, ``);
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            theme: appState.theme,
+            favorites: appState.favorites,
+            builder: appState.builder,
+            savedPrompts: appState.savedPrompts
+          });
+        } catch (err) {
+          /* Ignore transient host persistence errors silently */
+        }
+      }
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      const labelEl = document.getElementById(`theme-toggle-label`);
+      if (appState.theme === `dark`) {
+        root.setAttribute(`data-theme`, `dark`);
+        if (labelEl) labelEl.textContent = `Modo Claro`;
+      } else {
+        root.removeAttribute(`data-theme`);
+        if (labelEl) labelEl.textContent = `Modo Oscuro`;
+      }
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === `dark` ? `light` : `dark`;
+      applyTheme();
+      persistState();
+    }
+
+    function getCategoryLabel(catId) {
+      const found = CATEGORIES.find(function (c) { return c.id === catId; });
+      return found ? found.label : catId;
+    }
+
+    function getFilteredCommands() {
+      const q = normalizeText(appState.search.trim());
+      return COMMANDS.filter(function (item) {
+        if (appState.category !== `all` && item.category !== appState.category) return false;
+        if (appState.tagType !== `all` && item.type !== appState.tagType) return false;
+        if (appState.favoritesOnly && appState.favorites.indexOf(item.id) === -1) return false;
+        if (!q) return true;
+        const haystack = normalizeText(
+          item.cmd + ` ` + item.title + ` ` + item.purpose + ` ` + item.example + ` ` + item.tag + ` ` + getCategoryLabel(item.category) + ` ` + (item.related || []).join(` `)
+        );
+        return haystack.indexOf(q) !== -1;
+      });
+    }
+
+    function renderCategoryBar() {
+      const bar = document.getElementById(`category-bar`);
+      if (!bar) return;
+
+      const counts = {};
+      CATEGORIES.forEach(function (c) { counts[c.id] = 0; });
+      COMMANDS.forEach(function (item) {
+        counts.all += 1;
+        if (typeof counts[item.category] === `number`) {
+          counts[item.category] += 1;
+        }
+      });
+
+      bar.innerHTML = CATEGORIES.map(function (c) {
+        const activeClass = appState.category === c.id ? ` is-active` : ``;
+        const selectedAttr = appState.category === c.id ? `true` : `false`;
+        return `<button type="button" role="tab" aria-selected="` + selectedAttr + `" class="cat-btn` + activeClass + `" onclick="setCategory('` + c.id + `')">
+          <span>` + escapeHtml(c.label) + `</span>
+          <span class="cat-count">` + counts[c.id] + `</span>
+        </button>`;
+      }).join(``);
+    }
+
+    function updateKpis(visibleCount) {
+      const kpiTotal = document.getElementById(`kpi-total`);
+      const kpiVisible = document.getElementById(`kpi-visible`);
+      const kpiFilterLabel = document.getElementById(`kpi-filter-label`);
+      const kpiFav = document.getElementById(`kpi-favorites`);
+      const favBtnCount = document.getElementById(`fav-btn-count`);
+      const kpiFavHelper = document.getElementById(`kpi-fav-helper`);
+      const kpiSavedPrompts = document.getElementById(`kpi-saved-prompts`);
+
+      if (kpiTotal) kpiTotal.textContent = String(COMMANDS.length);
+      if (kpiVisible) kpiVisible.textContent = String(visibleCount);
+      if (kpiFilterLabel) {
+        kpiFilterLabel.textContent = appState.category === `all` ? `Mostrando catálogo completo` : getCategoryLabel(appState.category);
+      }
+      if (kpiFav) kpiFav.textContent = String(appState.favorites.length);
+      if (favBtnCount) favBtnCount.textContent = String(appState.favorites.length);
+      if (kpiFavHelper) {
+        kpiFavHelper.textContent = appState.favoritesOnly ? `Filtro activo (clic para ver todos)` : `Haz clic para filtrar favoritos`;
+      }
+      if (kpiSavedPrompts) kpiSavedPrompts.textContent = String(appState.savedPrompts.length);
+    }
+
+    function renderExplorer() {
+      const container = document.getElementById(`explorer-output`);
+      const resultsText = document.getElementById(`results-count-text`);
+      const resetBtn = document.getElementById(`reset-filters-btn`);
+      const clearBtn = document.getElementById(`search-clear-btn`);
+      const favFilterBtn = document.getElementById(`fav-filter-btn`);
+      if (!container) return;
+
+      const filtered = getFilteredCommands();
+      updateKpis(filtered.length);
+
+      if (clearBtn) clearBtn.hidden = appState.search.trim().length === 0;
+      const hasAnyFilter = appState.category !== `all` || appState.tagType !== `all` || appState.favoritesOnly || appState.search.trim().length > 0;
+      if (resetBtn) resetBtn.hidden = !hasAnyFilter;
+
+      if (favFilterBtn) {
+        favFilterBtn.classList.toggle(`btn-primary`, appState.favoritesOnly);
+        favFilterBtn.classList.toggle(`btn-subtle`, !appState.favoritesOnly);
+      }
+
+      if (resultsText) {
+        resultsText.textContent = `Mostrando ` + filtered.length + ` de ` + COMMANDS.length + ` elementos`;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">
+          <span class="label">Sin coincidencias</span>
+          <h3 class="cmd-title">No hay comandos que coincidan con tu búsqueda o filtros actuales.</h3>
+          <p class="cmd-purpose">Prueba otro término (por ejemplo, /ghost, OODA, grounding o CLI) o restablece los filtros activos para explorar el catálogo completo.</p>
+          <button type="button" class="btn btn-primary" onclick="resetAllFilters()">Mostrar todos los comandos</button>
+        </div>`;
+        return;
+      }
+
+      if (appState.viewMode === `table`) {
+        const sorted = filtered.slice().sort(function (a, b) {
+          const field = appState.sortField;
+          const valA = normalizeText(field === `category` ? getCategoryLabel(a.category) : a[field]);
+          const valB = normalizeText(field === `category` ? getCategoryLabel(b.category) : b[field]);
+          if (valA < valB) return appState.sortDir === `asc` ? -1 : 1;
+          if (valA > valB) return appState.sortDir === `asc` ? 1 : -1;
+          return 0;
+        });
+
+        const rowsHtml = sorted.map(function (item) {
+          const isPinned = appState.favorites.indexOf(item.id) !== -1;
+          return `<tr>
+            <td>
+              <code class="cmd-syntax" style="font-size: 0.875rem;">` + escapeHtml(item.cmd) + `</code>
+            </td>
+            <td>
+              <span class="tag-pill tag-pill-neutral">` + escapeHtml(getCategoryLabel(item.category)) + `</span>
+            </td>
+            <td>
+              <strong>` + escapeHtml(item.title) + `</strong><br>
+              <span style="color: var(--on-surface-variant);">` + escapeHtml(item.purpose) + `</span>
+            </td>
+            <td>` + escapeHtml(item.example) + `</td>
+            <td style="white-space: nowrap;">
+              <div style="display: flex; gap: var(--space-xs);">
+                <button type="button" class="btn btn-subtle" style="min-height: 36px; padding: 0 var(--space-sm);" onclick="copyCommand('` + item.id + `', this)">Copiar</button>
+                <button type="button" class="pin-btn` + (isPinned ? ` is-pinned` : ``) + `" style="min-width: 36px; min-height: 36px;" aria-label="Guardar comando" onclick="toggleFavorite('` + item.id + `')">` + (isPinned ? `★` : `☆`) + `</button>
+              </div>
+            </td>
+          </tr>`;
+        }).join(``);
+
+        container.innerHTML = `<div class="table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th><button type="button" class="sort-btn" onclick="setSort('cmd')">Sintaxis ↕</button></th>
+                <th><button type="button" class="sort-btn" onclick="setSort('category')">Categoría ↕</button></th>
+                <th><button type="button" class="sort-btn" onclick="setSort('title')">Propósito operativo ↕</button></th>
+                <th>Ejemplo práctico</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>` + rowsHtml + `</tbody>
+          </table>
+        </div>`;
+        return;
+      }
+
+      const cardsHtml = filtered.map(function (item) {
+        const isPinned = appState.favorites.indexOf(item.id) !== -1;
+        const relatedHtml = (item.related && item.related.length > 0)
+          ? `<div class="cmd-related-row">
+              <span class="label" style="margin-right: var(--space-xs);">Relacionado:</span>` +
+              item.related.map(function (rel) {
+                return `<button type="button" class="related-chip" data-cmd="` + escapeHtml(rel) + `" onclick="jumpToCommandFromBtn(this)">` + escapeHtml(rel) + `</button>`;
+              }).join(``) +
+            `</div>`
+          : ``;
+
+        const copyBtnLabel = item.type === `Prompt` ? `Copiar prompt` : `Copiar comando`;
+
+        return `<div class="cmd-card-wrap">
+          <article class="cmd-card` + (isPinned ? ` is-pinned` : ``) + `" id="card-` + item.id + `">
+            <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+              <div class="cmd-card-header">
+                <div class="cmd-syntax-group">
+                  <code class="cmd-syntax">` + escapeHtml(item.cmd) + `</code>
+                  <div class="cmd-meta-row">
+                    <span class="tag-pill">` + escapeHtml(item.tag) + `</span>
+                    <span class="label">` + escapeHtml(getCategoryLabel(item.category)) + `</span>
+                  </div>
+                </div>
+                <button type="button" class="pin-btn` + (isPinned ? ` is-pinned` : ``) + `" aria-label="` + (isPinned ? `Quitar de guardados` : `Guardar comando`) + `" title="` + (isPinned ? `Guardado` : `Guardar favorito`) + `" onclick="toggleFavorite('` + item.id + `')">
+                  <span aria-hidden="true">` + (isPinned ? `★` : `☆`) + `</span>
+                </button>
+              </div>
+
+              <h3 class="cmd-title">` + escapeHtml(item.title) + `</h3>
+              <p class="cmd-purpose">` + escapeHtml(item.purpose) + `</p>
+
+              <div class="cmd-example-layer">
+                <span class="label">Ejemplo práctico memorable</span>
+                <p class="cmd-example-text">` + escapeHtml(item.example) + `</p>
+              </div>
+
+              ` + relatedHtml + `
+            </div>
+
+            <div class="cmd-card-actions">
+              <button type="button" class="btn btn-primary" onclick="copyCommand('` + item.id + `', this)">
+                <span>` + copyBtnLabel + `</span>
+              </button>
+              <button type="button" class="btn btn-subtle" onclick="sendToBuilder('` + item.id + `')">
+                <span>Llevar al Constructor</span>
+              </button>
+            </div>
+          </article>
+        </div>`;
+      }).join(``);
+
+      container.innerHTML = `<div class="card-grid">` + cardsHtml + `</div>`;
+    }
+
+    function setCategory(catId) {
+      appState.category = catId;
+      renderCategoryBar();
+      renderExplorer();
+    }
+
+    function handleSearchInput(val) {
+      appState.search = val;
+      renderExplorer();
+    }
+
+    function clearSearch() {
+      appState.search = ``;
+      const input = document.getElementById(`search-input`);
+      if (input) {
+        input.value = ``;
+        input.focus();
+      }
+      renderExplorer();
+    }
+
+    function setTagFilter(val) {
+      appState.tagType = val;
+      renderExplorer();
+    }
+
+    function toggleFavoritesOnly() {
+      appState.favoritesOnly = !appState.favoritesOnly;
+      renderExplorer();
+    }
+
+    function resetAllFilters() {
+      appState.search = ``;
+      appState.category = `all`;
+      appState.tagType = `all`;
+      appState.favoritesOnly = false;
+      const input = document.getElementById(`search-input`);
+      const tagSel = document.getElementById(`tag-filter`);
+      if (input) input.value = ``;
+      if (tagSel) tagSel.value = `all`;
+      renderCategoryBar();
+      renderExplorer();
+    }
+
+    function setViewMode(mode) {
+      appState.viewMode = mode;
+      const cardsBtn = document.getElementById(`view-cards-btn`);
+      const tableBtn = document.getElementById(`view-table-btn`);
+      if (cardsBtn) cardsBtn.classList.toggle(`is-active`, mode === `cards`);
+      if (tableBtn) tableBtn.classList.toggle(`is-active`, mode === `table`);
+      renderExplorer();
+    }
+
+    function setSort(field) {
+      if (appState.sortField === field) {
+        appState.sortDir = appState.sortDir === `asc` ? `desc` : `asc`;
+      } else {
+        appState.sortField = field;
+        appState.sortDir = `asc`;
+      }
+      renderExplorer();
+    }
+
+    function toggleFavorite(id) {
+      const idx = appState.favorites.indexOf(id);
+      if (idx === -1) {
+        appState.favorites.push(id);
+      } else {
+        appState.favorites.splice(idx, 1);
+      }
+      renderExplorer();
+      persistState();
+    }
+
+    function jumpToCommandFromBtn(btn) {
+      if (!btn) return;
+      const term = btn.getAttribute(`data-cmd`) || ``;
+      jumpToCommand(term);
+    }
+
+    function jumpToCommand(term) {
+      appState.category = `all`;
+      appState.tagType = `all`;
+      appState.favoritesOnly = false;
+      appState.search = term;
+
+      const input = document.getElementById(`search-input`);
+      const tagSel = document.getElementById(`tag-filter`);
+      if (input) input.value = term;
+      if (tagSel) tagSel.value = `all`;
+
+      renderCategoryBar();
+      renderExplorer();
+
+      const sec = document.getElementById(`sec-explorer`);
+      if (sec) sec.scrollIntoView({ behavior: `smooth` });
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        return navigator.clipboard.writeText(text).catch(function () {
+          return fallbackCopyText(text);
+        });
+      }
+      return Promise.resolve(fallbackCopyText(text));
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement(`textarea`);
+      ta.value = text;
+      ta.setAttribute(`readonly`, `true`);
+      ta.style.position = `fixed`;
+      ta.style.left = `-9999px`;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand(`copy`);
+      } catch (err) {
+        /* Copy unavailable */
+      }
+      document.body.removeChild(ta);
+    }
+
+    function flashCopyButton(btn, originalText, copiedText) {
+      if (!btn) return;
+      btn.classList.add(`is-copied`);
+      const span = btn.querySelector(`span`);
+      if (span) {
+        span.textContent = copiedText;
+      } else {
+        btn.textContent = copiedText;
+      }
+      setTimeout(function () {
+        btn.classList.remove(`is-copied`);
+        if (span) {
+          span.textContent = originalText;
+        } else {
+          btn.textContent = originalText;
+        }
+      }, 1500);
+    }
+
+    function copyCommand(id, btn) {
+      const item = COMMANDS.find(function (c) { return c.id === id; });
+      if (!item) return;
+      const orig = btn && btn.querySelector(`span`) ? btn.querySelector(`span`).textContent : (btn ? btn.textContent : `Copiar`);
+      copyTextToClipboard(item.copyText).then(function () {
+        flashCopyButton(btn, orig, `Copiado ✓`);
+      });
+    }
+
+    function sendToBuilder(id) {
+      const item = COMMANDS.find(function (c) { return c.id === id; });
+      if (!item) return;
+
+      if (item.type === `Prompt`) {
+        appState.builder.tarea = item.copyText;
+      } else if (item.type === `Perfil`) {
+        appState.builder.rol = `Actúa con el perfil ` + item.cmd + `: ` + item.title;
+      } else {
+        const mod = item.cmd;
+        if (appState.builder.modifiers.indexOf(mod) === -1) {
+          appState.builder.modifiers.push(mod);
+        }
+      }
+
+      syncBuilderInputsFromState();
+      renderBuilderPreview();
+      persistState();
+
+      const sec = document.getElementById(`sec-builder`);
+      if (sec) sec.scrollIntoView({ behavior: `smooth` });
+      showBuilderFeedback(`Se integró "` + item.cmd + `" al Constructor de Prompts.`);
+    }
+
+    /* Builder Functions */
+    function syncBuilderInputsFromState() {
+      const rolEl = document.getElementById(`pillar-rol`);
+      const tareaEl = document.getElementById(`pillar-tarea`);
+      const formatoEl = document.getElementById(`pillar-formato`);
+      const accionEl = document.getElementById(`pillar-accion`);
+      const groundingEl = document.getElementById(`pillar-grounding`);
+
+      if (rolEl) rolEl.value = appState.builder.rol || ``;
+      if (tareaEl) tareaEl.value = appState.builder.tarea || ``;
+      if (formatoEl) formatoEl.value = appState.builder.formato || ``;
+      if (accionEl) accionEl.value = appState.builder.accion || ``;
+      if (groundingEl) groundingEl.checked = Boolean(appState.builder.grounding);
+
+      const levelBtns = document.querySelectorAll(`.level-btn`);
+      levelBtns.forEach(function (btn) {
+        btn.classList.toggle(`is-selected`, btn.getAttribute(`data-level`) === appState.builder.nivel);
+      });
+
+      const modBtns = document.querySelectorAll(`.mod-chip`);
+      modBtns.forEach(function (btn) {
+        const modVal = btn.getAttribute(`data-mod`);
+        btn.classList.toggle(`is-selected`, appState.builder.modifiers.indexOf(modVal) !== -1);
+      });
+    }
+
+    function assemblePromptText() {
+      const b = appState.builder;
+      const lines = [];
+      if (b.rol.trim()) lines.push(`[ROL]: ` + b.rol.trim());
+      if (b.tarea.trim()) lines.push(`[TAREA]: ` + b.tarea.trim());
+      if (b.formato.trim()) lines.push(`[FORMATO]: ` + b.formato.trim());
+      if (b.nivel.trim()) lines.push(`[NIVEL DE AUDIENCIA]: ` + b.nivel.trim());
+      if (b.accion.trim()) lines.push(`[ACCIÓN FINAL]: ` + b.accion.trim());
+
+      if (b.grounding) {
+        lines.push(`[REGLA DEL GROUNDING]: Responde única y estrictamente basándote en las fuentes cargadas en este notebook. No incorpores datos externos ni supuestos no documentados; si algo no figura en las fuentes, indícalo explícitamente.`);
+      }
+
+      if (b.modifiers && b.modifiers.length > 0) {
+        lines.push(`[COMANDOS ACTIVOS]: ` + b.modifiers.join(` `));
+      }
+
+      return lines.join(`\n\n`);
+    }
+
+    function renderBuilderPreview() {
+      const b = appState.builder;
+      const outEl = document.getElementById(`builder-preview-output`);
+      const compEl = document.getElementById(`builder-completeness-text`);
+      const fillEl = document.getElementById(`builder-meter-fill`);
+
+      let filledCount = 0;
+      if (b.rol.trim()) filledCount += 1;
+      if (b.tarea.trim()) filledCount += 1;
+      if (b.formato.trim()) filledCount += 1;
+      if (b.nivel.trim()) filledCount += 1;
+      if (b.accion.trim()) filledCount += 1;
+
+      if (compEl) compEl.textContent = filledCount + ` / 5 Pilares`;
+      if (fillEl) fillEl.style.width = (filledCount * 20) + `%`;
+
+      const assembled = assemblePromptText();
+      if (outEl) {
+        outEl.textContent = assembled || `Completa al menos uno de los 5 pilares a la izquierda para generar tu instrucción en tiempo real.`;
+      }
+
+      const simBox = document.getElementById(`builder-simulation-box`);
+      if (simBox && !simBox.hidden) {
+        renderSimulationContent();
+      }
+    }
+
+    function updateBuilderField(field, val) {
+      appState.builder[field] = val;
+      renderBuilderPreview();
+      persistState();
+    }
+
+    function setBuilderField(field, val) {
+      appState.builder[field] = val;
+      syncBuilderInputsFromState();
+      renderBuilderPreview();
+      persistState();
+    }
+
+    function setBuilderLevel(level) {
+      appState.builder.nivel = level;
+      syncBuilderInputsFromState();
+      renderBuilderPreview();
+      persistState();
+    }
+
+    function setBuilderLevelFromBtn(btn) {
+      if (!btn) return;
+      const lvl = btn.getAttribute(`data-level`) || ``;
+      setBuilderLevel(lvl);
+    }
+
+    function toggleBuilderGrounding(checked) {
+      appState.builder.grounding = checked;
+      renderBuilderPreview();
+      persistState();
+    }
+
+    function toggleBuilderModifier(mod) {
+      const idx = appState.builder.modifiers.indexOf(mod);
+      if (idx === -1) {
+        appState.builder.modifiers.push(mod);
+      } else {
+        appState.builder.modifiers.splice(idx, 1);
+      }
+      syncBuilderInputsFromState();
+      renderBuilderPreview();
+      persistState();
+    }
+
+    function loadBuilderPreset(key) {
+      const preset = BUILDER_PRESETS[key];
+      if (!preset) return;
+      appState.builder = {
+        rol: preset.rol,
+        tarea: preset.tarea,
+        formato: preset.formato,
+        nivel: preset.nivel,
+        accion: preset.accion,
+        grounding: preset.grounding,
+        modifiers: preset.modifiers.slice()
+      };
+      syncBuilderInputsFromState();
+      renderBuilderPreview();
+      persistState();
+      showBuilderFeedback(`Escenario cargado en el Constructor.`);
+    }
+
+    function showBuilderFeedback(msg, isError) {
+      const box = document.getElementById(`builder-feedback`);
+      const text = document.getElementById(`builder-feedback-text`);
+      if (!box || !text) return;
+      box.classList.toggle(`is-error`, Boolean(isError));
+      text.textContent = msg;
+      box.hidden = false;
+      setTimeout(function () {
+        box.hidden = true;
+      }, 2800);
+    }
+
+    function copyBuiltPrompt() {
+      const assembled = assemblePromptText();
+      if (!assembled) {
+        showBuilderFeedback(`Escribe primero al menos un pilar antes de copiar el prompt.`, true);
+        return;
+      }
+      const btn = document.getElementById(`builder-copy-btn`);
+      copyTextToClipboard(assembled).then(function () {
+        flashCopyButton(btn, `Copiar Prompt`, `Copiado ✓`);
+        showBuilderFeedback(`Prompt ensamblado copiado al portapapeles.`);
+      });
+    }
+
+    function renderSimulationContent() {
+      const b = appState.builder;
+      const contentEl = document.getElementById(`builder-simulation-content`);
+      if (!contentEl) return;
+
+      const tonoNota = b.modifiers.indexOf(`/noyap`) !== -1
+        ? `Sin saludos ni preámbulos; apertura directa en la línea 1.`
+        : `Introducción breve alineada con el rol elegido.`;
+
+      const estiloNota = b.modifiers.indexOf(`/ghost`) !== -1
+        ? `Sintaxis humana natural libre de muletillas de IA.`
+        : `Redacción estándar clara.`;
+
+      const criterioNota = b.modifiers.indexOf(`HARDMODE`) !== -1 || b.modifiers.indexOf(`L99`) !== -1
+        ? `Postura definitiva obligatoria (se prohíbe responder "depende").`
+        : `Análisis ponderado con opciones.`;
+
+      const groundingNota = b.grounding
+        ? `Solo se citarán datos verificados dentro de tus fuentes cargadas.`
+        : `Puede complementar con conocimiento general externo.`;
+
+      contentEl.innerHTML = `<ul style="margin: 0; padding-left: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-xs);">
+        <li><strong>Identidad aplicada:</strong> ` + escapeHtml(b.rol || `Asistente general`) + `</li>
+        <li><strong>Estructura de entrega:</strong> ` + escapeHtml(b.formato || `Texto estructurado`) + ` calibrado para nivel <em>` + escapeHtml(b.nivel || `Estándar`) + `</em>.</li>
+        <li><strong>Blindaje Grounding:</strong> ` + escapeHtml(groundingNota) + `</li>
+        <li><strong>Reglas de estilo y criterio:</strong> ` + escapeHtml(tonoNota + ` ` + estiloNota + ` ` + criterioNota) + `</li>
+        <li><strong>Cierre obligatorio:</strong> ` + escapeHtml(b.accion || `Resumen final de puntos clave.`) + `</li>
+      </ul>`;
+    }
+
+    function togglePromptSimulation() {
+      const simBox = document.getElementById(`builder-simulation-box`);
+      if (!simBox) return;
+      simBox.hidden = !simBox.hidden;
+      if (!simBox.hidden) {
+        renderSimulationContent();
+      }
+    }
+
+    function saveBuiltPrompt() {
+      const assembled = assemblePromptText();
+      if (!assembled) {
+        showBuilderFeedback(`Completa los campos del Constructor antes de guardar.`, true);
+        return;
+      }
+      const titleSource = appState.builder.formato || appState.builder.rol || `Prompt personalizado`;
+      const newEntry = {
+        id: `sp-` + Date.now(),
+        title: titleSource.slice(0, 64),
+        level: appState.builder.nivel || `General`,
+        grounding: Boolean(appState.builder.grounding),
+        text: assembled
+      };
+      appState.savedPrompts.unshift(newEntry);
+      renderSavedPrompts();
+      updateKpis(getFilteredCommands().length);
+      persistState();
+      showBuilderFeedback(`Prompt guardado en tu biblioteca personal.`);
+    }
+
+    function renderSavedPrompts() {
+      const listEl = document.getElementById(`saved-prompts-list`);
+      const countEl = document.getElementById(`saved-prompts-count`);
+      const exportBtn = document.getElementById(`export-prompts-btn`);
+      if (countEl) countEl.textContent = String(appState.savedPrompts.length);
+      if (exportBtn) exportBtn.hidden = appState.savedPrompts.length === 0;
+      if (!listEl) return;
+
+      if (appState.savedPrompts.length === 0) {
+        listEl.innerHTML = `<p style="margin: var(--space-xs) 0 0 0; font-size: 0.875rem; color: var(--on-surface-variant);">Aún no guardaste prompts. Arma uno arriba y pulsa "Guardar en Biblioteca" para reutilizarlo entre sesiones.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = appState.savedPrompts.map(function (sp) {
+        return `<div class="saved-prompt-item">
+          <div class="saved-prompt-top">
+            <strong style="font-size: 0.875rem;">` + escapeHtml(sp.title) + `</strong>
+            <span class="tag-pill` + (sp.grounding ? `` : ` tag-pill-neutral`) + `">` + (sp.grounding ? `Grounded` : `Abierto`) + `</span>
+          </div>
+          <span class="label">` + escapeHtml(sp.level) + `</span>
+          <div style="display: flex; gap: var(--space-xs); margin-top: var(--space-xs);">
+            <button type="button" class="btn btn-subtle" style="min-height: 34px; padding: 0 var(--space-sm); font-size: 0.8125rem;" onclick="copySavedPrompt('` + sp.id + `', this)">Copiar</button>
+            <button type="button" class="btn btn-ghost" style="min-height: 34px; font-size: 0.8125rem;" onclick="deleteSavedPrompt('` + sp.id + `')">Eliminar</button>
+          </div>
+        </div>`;
+      }).join(``);
+    }
+
+    function copySavedPrompt(id, btn) {
+      const sp = appState.savedPrompts.find(function (item) { return item.id === id; });
+      if (!sp) return;
+      copyTextToClipboard(sp.text).then(function () {
+        flashCopyButton(btn, `Copiar`, `Copiado ✓`);
+      });
+    }
+
+    function deleteSavedPrompt(id) {
+      appState.savedPrompts = appState.savedPrompts.filter(function (item) { return item.id !== id; });
+      renderSavedPrompts();
+      updateKpis(getFilteredCommands().length);
+      persistState();
+    }
+
+    function exportSavedPrompts() {
+      if (appState.savedPrompts.length === 0) return;
+      const content = appState.savedPrompts.map(function (sp, idx) {
+        return `=== PROMPT #` + (idx + 1) + `: ` + sp.title + ` ===\n` + sp.text + `\n`;
+      }).join(`\n----------------------------------------\n\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `biblioteca_prompts_5_pilares.txt`
+        });
+      } else {
+        copyTextToClipboard(content).then(function () {
+          showBuilderFeedback(`Biblioteca completa copiada al portapapeles en formato texto.`);
+        });
+      }
+    }
+
+    function resetBuilderFields(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Confirmar reinicio`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            if (span) span.textContent = `Reiniciar`;
+          }
+        }, 3000);
+        return;
+      }
+
+      if (btn) {
+        btn.dataset.armed = `false`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Reiniciar`;
+      }
+
+      appState.builder = {
+        rol: ``,
+        tarea: ``,
+        formato: ``,
+        nivel: ``,
+        accion: ``,
+        grounding: true,
+        modifiers: []
+      };
+      syncBuilderInputsFromState();
+      renderBuilderPreview();
+      persistState();
+      showBuilderFeedback(`Campos del Constructor reiniciados.`);
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.theme === `dark` || saved.theme === `light`) {
+              appState.theme = saved.theme;
+            }
+            if (Array.isArray(saved.favorites)) {
+              appState.favorites = saved.favorites;
+            }
+            if (saved.builder && typeof saved.builder === `object`) {
+              appState.builder = {
+                rol: saved.builder.rol || ``,
+                tarea: saved.builder.tarea || ``,
+                formato: saved.builder.formato || ``,
+                nivel: saved.builder.nivel || ``,
+                accion: saved.builder.accion || ``,
+                grounding: Boolean(saved.builder.grounding),
+                modifiers: Array.isArray(saved.builder.modifiers) ? saved.builder.modifiers : []
+              };
+            }
+            if (Array.isArray(saved.savedPrompts)) {
+              appState.savedPrompts = saved.savedPrompts;
+            }
+          }
+        } catch (err) {
+          /* Start with default reference state */
+        }
+      }
+
+      applyTheme();
+      renderCategoryBar();
+      renderExplorer();
+      syncBuilderInputsFromState();
+      renderBuilderPreview();
+      renderSavedPrompts();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedro AI · Catálogo Interactivo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        :root {
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --surface-soft: #f0f3f9;
+            --border: #dbe1ed;
+            --text-primary: #1a1f2e;
+            --text-secondary: #5b6378;
+            --accent: #3a5bc7;
+            --accent-light: #e8edff;
+            --accent-hover: #2e49a0;
+            --shadow: 0 8px 24px rgba(0, 20, 50, 0.06);
+            --radius: 18px;
+            --radius-sm: 12px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text-primary);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 300px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 1.75rem 1rem 2rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: transform 0.2s;
+        }
+
+        .sidebar-header {
+            padding: 0 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-header h1 span {
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 100px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .search-box {
+            padding: 0 0.5rem 1.25rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border-radius: 100px;
+            border: 1px solid var(--border);
+            background: var(--surface-soft);
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-list a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.7rem 0.9rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.15s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-list a:hover {
+            background: var(--surface-soft);
+            color: var(--text-primary);
+        }
+
+        .nav-list a.active {
+            background: var(--accent-light);
+            color: var(--accent);
+            border-left-color: var(--accent);
+            font-weight: 600;
+        }
+
+        .nav-list .emoji {
+            font-size: 1.15rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 1.5rem 0.75rem 0;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            margin-top: 1rem;
+        }
+
+        /* ===== MAIN ===== */
+        .main {
+            flex: 1;
+            padding: 2rem 2.5rem 4rem;
+            max-width: calc(100% - 300px);
+            overflow-x: hidden;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .main-header h2 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.2;
+        }
+
+        .main-header .badge {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow);
+        }
+
+        .badge .dot {
+            width: 8px;
+            height: 8px;
+            background: #2ecc71;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .section {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.8rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            scroll-margin-top: 1.5rem;
+            transition: 0.15s;
+        }
+
+        .section:hover {
+            border-color: #c7d0e0;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.9rem;
+            border-bottom: 2px solid var(--surface-soft);
+        }
+
+        .section-title .num {
+            background: var(--accent-light);
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 700;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .subsection-title {
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--text-secondary);
+            margin: 1.5rem 0 0.9rem;
+        }
+
+        .subsection-title:first-of-type {
+            margin-top: 0;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1100px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface-soft);
+            border-radius: var(--radius-sm);
+            padding: 1.1rem 1.25rem;
+            border: 1px solid transparent;
+            transition: 0.15s;
+        }
+
+        .card:hover {
+            border-color: var(--border);
+            background: white;
+        }
+
+        .card strong {
+            display: block;
+            font-size: 0.88rem;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .card p {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .slash-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 6px 10px;
+            padding: 0.55rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .slash-item:last-child {
+            border-bottom: none;
+        }
+
+        .slash-item code {
+            background: white;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+            border: 1px solid var(--border);
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            white-space: nowrap;
+        }
+
+        .slash-item span {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .pill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 0.5rem;
+        }
+
+        .pill {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            padding: 0.3rem 0.85rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+
+        .pill.accent {
+            background: var(--accent-light);
+            border-color: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.85rem 1rem;
+            background: var(--surface-soft);
+            font-weight: 700;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        td a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        td a:hover {
+            text-decoration: underline;
+        }
+
+        .flow-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .flow-steps code {
+            background: white;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--accent);
+            border: 1px solid var(--border);
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+
+        .flow-steps .arrow {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            padding: 0 2px;
+        }
+
+        .prompt-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.25rem;
+            margin-bottom: 10px;
+            transition: 0.15s;
+        }
+
+        .prompt-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(58, 91, 199, 0.08);
+        }
+
+        .prompt-card .p-title {
+            font-weight: 700;
+            font-size: 0.88rem;
+            margin-bottom: 4px;
+            color: var(--text-primary);
+        }
+
+        .prompt-card .p-body {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .prompt-card .p-body em {
+            color: var(--accent);
+            font-style: normal;
+            font-weight: 500;
+        }
+
+        .copy-btn {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2px 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            float: right;
+            transition: 0.15s;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .copy-btn.copied {
+            background: #2ecc71;
+            color: white;
+            border-color: #2ecc71;
+        }
+
+        .note {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-top: 0.75rem;
+            padding: 0.6rem 1rem;
+            background: var(--surface-soft);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1a1f2e;
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            opacity: 0;
+            transition: 0.25s;
+            pointer-events: none;
+            z-index: 999;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* mobile */
+        .menu-toggle {
+            display: none;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.5rem 0.8rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                z-index: 50;
+                transform: translateX(-100%);
+                box-shadow: 0 0 40px rgba(0,0,0,0.1);
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main {
+                max-width: 100%;
+                padding: 1.25rem 1rem 5rem;
+            }
+            .main-header h2 {
+                font-size: 1.5rem;
+            }
+            .section {
+                padding: 1.25rem 1rem;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ccd4e3;
+            border-radius: 100px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1>Pedro AI <span>v2</span></h1>
+            <p>Catálogo unificado de prompts y comandos</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Buscar prompt o comando…" autocomplete="off">
+        </div>
+
+        <nav>
+            <ul class="nav-list" id="navList">
+                <li><a href="#sec1" class="active"><span class="emoji">📝</span> Texto y Redacción</a></li>
+                <li><a href="#sec2"><span class="emoji">🔍</span> Análisis Crítico</a></li>
+                <li><a href="#sec3"><span class="emoji">🎓</span> Aprendizaje</a></li>
+                <li><a href="#sec4"><span class="emoji">📄</span> Síntesis y Resumen</a></li>
+                <li><a href="#sec5"><span class="emoji">📊</span> Visualización</a></li>
+                <li><a href="#sec6"><span class="emoji">🖼️</span> Imágenes y Fotografía</a></li>
+                <li><a href="#sec7"><span class="emoji">🎬</span> Vídeo</a></li>
+                <li><a href="#sec8"><span class="emoji">🎨</span> Diseño UI/UX</a></li>
+                <li><a href="#sec9"><span class="emoji">🛠️</span> 15 Herramientas Google</a></li>
+                <li><a href="#sec10"><span class="emoji">⭐</span> 25 Prompts Diarios</a></li>
+                <li><a href="#sec11"><span class="emoji">🔗</span> Flujos y Combinaciones</a></li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            Basado en el Catálogo Unificado de Prompts HTML — Pedro AI
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+        <div class="main-header">
+            <h2>Catálogo Interactivo</h2>
+            <div class="badge"><span class="dot"></span> 11 secciones · 100+ prompts</div>
+        </div>
+
+        <!-- ============ SECCIÓN 1 ============ -->
+        <section class="section" id="sec1">
+            <h3 class="section-title"><span class="num">1</span> Texto y Redacción</h3>
+
+            <div class="subsection-title">Comandos Slash (/) de Redacción</div>
+            <div class="slash-item"><code>/simple</code> <span>Reescribe con palabras sencillas y frases cortas.</span></div>
+            <div class="slash-item"><code>/rewrite</code> <span>Mejora la redacción respetando el significado original.</span></div>
+            <div class="slash-item"><code>/mejora-esto</code> <span>Optimiza la claridad, orden y estilo sin alterar la idea principal.</span></div>
+            <div class="slash-item"><code>/polish</code> <span>Pule la versión final ajustando gramática, puntuación y ritmo.</span></div>
+            <div class="slash-item"><code>/whatsapp</code> <span>Aplica formato breve, cercano y optimizado para lectura en móviles.</span></div>
+
+            <div class="subsection-title" style="margin-top:1.8rem;">Prompts de Escritura y Optimización</div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Reescribe esto para que se entienda en 5 segundos.">Copiar</button>
+                <div class="p-title">Simplificación rápida</div>
+                <div class="p-body">"Reescribe esto para que se entienda en 5 segundos."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Dame tres versiones: una clara, una persuasiva y una más breve. Dime cuál recomiendas y por qué.">Copiar</button>
+                <div class="p-title">Comparativa de versiones</div>
+                <div class="p-body">"Dame tres versiones: una clara, una persuasiva y una más breve. Dime cuál recomiendas y por qué."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Reduce este texto un 50%. Quita el relleno y las redundancias.">Copiar</button>
+                <div class="p-title">Eliminación de redundancias</div>
+                <div class="p-body">"Reduce este texto un 50%. Quita el relleno y las redundancias."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Propón 10 ideas sobre [tema] que mi audiencia todavía no haya visto.">Copiar</button>
+                <div class="p-title">Ideación para audiencia</div>
+                <div class="p-body">"Propón 10 ideas sobre <em>[tema]</em> que mi audiencia todavía no haya visto."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Haz este mensaje más persuasivo. Responde directamente a esta objeción: [objeción].">Copiar</button>
+                <div class="p-title">Persuasión orientada a objeciones</div>
+                <div class="p-body">"Haz este mensaje más persuasivo. Responde directamente a esta objeción: <em>[objeción]</em>."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Extrae lo esencial sobre [tema] en 5 puntos claros.">Copiar</button>
+                <div class="p-title">Síntesis por puntos</div>
+                <div class="p-body">"Extrae lo esencial sobre <em>[tema]</em> en 5 puntos claros."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Reescribe este texto con tono [formal / cercano / profesional] para [destinatario].">Copiar</button>
+                <div class="p-title">Adaptación de tono</div>
+                <div class="p-body">"Reescribe este texto con tono <em>[formal / cercano / profesional]</em> para <em>[destinatario]</em>."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Convierte este texto en un mensaje de 3 frases como máximo, con tono cercano y una llamada a la acción al final.">Copiar</button>
+                <div class="p-title">Formato mensajería</div>
+                <div class="p-body">"Convierte este texto en un mensaje de 3 frases como máximo, con tono cercano y una llamada a la acción al final."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Escríbeme un correo para [persona] sobre [tema]. Tono: profesional pero cercano. Máximo 5 líneas. Que quede claro qué necesito y para cuándo.">Copiar</button>
+                <div class="p-title">Correo profesional rápido</div>
+                <div class="p-body">"Escríbeme un correo para <em>[persona]</em> sobre <em>[tema]</em>. Tono: profesional pero cercano. Máximo 5 líneas. Que quede claro qué necesito y para cuándo."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Escríbeme una presentación corta de mí para [dónde]. Esto es lo que hago: [descríbelo]. Que suene humano y seguro, no presumido. Dame 2 versiones.">Copiar</button>
+                <div class="p-title">Perfil o Bio personal</div>
+                <div class="p-body">"Escríbeme una presentación corta de mí para <em>[dónde]</em>. Esto es lo que hago: <em>[descríbelo]</em>. Que suene humano y seguro, no presumido. Dame 2 versiones."</div>
+            </div>
+        </section>
+
+        <!-- ============ SECCIÓN 2 ============ -->
+        <section class="section" id="sec2">
+            <h3 class="section-title"><span class="num">2</span> Análisis e Investigación Crítica</h3>
+
+            <div class="subsection-title">Comandos Slash (/) de Análisis</div>
+            <div class="slash-item"><code>/critic</code> <span>Revisa el contenido con espíritu crítico y propone mejoras.</span></div>
+            <div class="slash-item"><code>/devilsadvocate</code> <span>Asume la postura contraria para evaluar debilidades.</span></div>
+            <div class="slash-item"><code>/mythvsfact</code> <span>Separa creencias y mitos populares de hechos comprobados.</span></div>
+            <div class="slash-item"><code>/proscons</code> <span>Evalúa ventajas y desventajas exhaustivamente.</span></div>
+            <div class="slash-item"><code>/swot</code> <span>Elabora un análisis FODA (Fortalezas, Oportunidades, Debilidades, Amenazas).</span></div>
+            <div class="slash-item"><code>/rootcause</code> <span>Busca el origen real de un problema.</span></div>
+            <div class="slash-item"><code>/fivewhys</code> <span>Aplica la técnica de los 5 porqués para profundizar.</span></div>
+            <div class="slash-item"><code>/decisionmatrix</code> <span>Puntúa opciones utilizando criterios ponderados.</span></div>
+            <div class="slash-item"><code>/recommendations</code> <span>Emite recomendaciones priorizadas.</span></div>
+            <div class="slash-item"><code>/actionplan</code> <span>Estructura un plan con pasos, responsables y plazos concretos.</span></div>
+
+            <div class="subsection-title" style="margin-top:1.8rem;">Prompts de Evaluación Crítica</div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Critica esta versión, detecta 3 debilidades y redacta una propuesta mejorada.">Copiar</button>
+                <div class="p-title">Detección de debilidades</div>
+                <div class="p-body">"Critica esta versión, detecta 3 debilidades y redacta una propuesta mejorada."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Analiza este texto: claridad, capacidad de persuasión y estructura.">Copiar</button>
+                <div class="p-title">Análisis tripartito</div>
+                <div class="p-body">"Analiza este texto: claridad, capacidad de persuasión y estructura."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Identifica tres puntos débiles en esta respuesta, explica por qué importan y dame una versión corregida.">Copiar</button>
+                <div class="p-title">Diagnóstico y corrección</div>
+                <div class="p-body">"Identifica tres puntos débiles en esta respuesta, explica por qué importan y dame una versión corregida."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Divide el trabajo en 4 fases: investigar las ideas principales, resumir los hallazgos, organizar la información y redactar el resultado final.">Copiar</button>
+                <div class="p-title">Estructuración en fases</div>
+                <div class="p-body">"Divide el trabajo en 4 fases: investigar las ideas principales, resumir los hallazgos, organizar la información y redactar el resultado final."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Compara estas alternativas con una matriz de decisión usando los criterios [criterios]. Recomienda una y explica el motivo.">Copiar</button>
+                <div class="p-title">Matriz de decisión ponderada</div>
+                <div class="p-body">"Compara estas alternativas con una matriz de decisión usando los criterios <em>[criterios]</em>. Recomienda una y explica el motivo."</div>
+            </div>
+        </section>
+
+        <!-- ============ SECCIÓN 3 ============ -->
+        <section class="section" id="sec3">
+            <h3 class="section-title"><span class="num">3</span> Aprendizaje y Pedagogía</h3>
+
+            <div class="subsection-title">Comandos Tutores Slash (/)</div>
+            <div class="slash-item"><code>/5vo</code> o <code>/eli5</code> <span>Explica conceptos complejos como a un niño de 5 años.</span></div>
+            <div class="slash-item"><code>/enseñame</code> o <code>/teachme</code> <span>Actúa como un tutor guiado paso a paso.</span></div>
+            <div class="slash-item"><code>/ierga</code> <span>Define y desglosa el vocabulario técnico.</span></div>
+            <div class="slash-item"><code>/sin-jerga</code> <span>Explica cualquier tema omitiendo tecnicismos.</span></div>
+            <div class="slash-item"><code>/expert</code> <span>Proporciona un nivel de explicación avanzado con terminología especializada.</span></div>
+            <div class="slash-item"><code>/firstprinciples</code> <span>Razona el problema partiendo de las verdades fundamentales.</span></div>
+            <div class="slash-item"><code>/deepdive</code> <span>Realiza una explicación profunda e inmersiva.</span></div>
+            <div class="slash-item"><code>/analogia</code> <span>Construye analogías basadas en la vida cotidiana.</span></div>
+            <div class="slash-item"><code>/socratic</code> <span>Guía el aprendizaje mediante el método socrático con preguntas orientadoras.</span></div>
+            <div class="slash-item"><code>/quiz_me</code> o <code>/examiname</code> <span>Diseña un test interactivo para evaluar conocimientos.</span></div>
+            <div class="slash-item"><code>/te-lo-explico</code> <span>Mantiene una explicación conversacional adaptada al nivel del usuario.</span></div>
+            <div class="slash-item"><code>/preguntas-de-principiante</code> <span>Lista las dudas más habituales de un novato.</span></div>
+            <div class="slash-item"><code>/por-donde-empiezo</code> <span>Diseña una ruta de aprendizaje ordenada.</span></div>
+            <div class="slash-item"><code>/aplicalo</code> <span>Transforma la teoría en acciones aplicables a un caso real.</span></div>
+
+            <div class="subsection-title" style="margin-top:1.8rem;">Prompts Didácticos</div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Explícame [tema] como si tuviera 12 años, con un ejemplo de la vida diaria. Después hazme 3 preguntas para ver si de verdad lo entendí, y corrígeme si me equivoco.">Copiar</button>
+                <div class="p-title">El profesor paciente</div>
+                <div class="p-body">"Explícame <em>[tema]</em> como si tuviera 12 años, con un ejemplo de la vida diaria. Después hazme 3 preguntas para ver si de verdad lo entendí, y corrígeme si me equivoco."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Explícamelo desde cero, como a un principiante, con un caso real.">Copiar</button>
+                <div class="p-title">Iniciación desde cero</div>
+                <div class="p-body">"Explícamelo desde cero, como a un principiante, con un caso real."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Explícame qué es la inteligencia artificial para alguien que empieza. Usa un ejemplo cotidiano, distingue entre IA generativa y automatización, y termina con 3 aplicaciones prácticas.">Copiar</button>
+                <div class="p-title">Desglose conceptual sobre IA</div>
+                <div class="p-body">"Explícame qué es la inteligencia artificial para alguien que empieza. Usa un ejemplo cotidiano, distingue entre IA generativa y automatización, y termina con 3 aplicaciones prácticas."</div>
+            </div>
+        </section>
+
+        <!-- ============ SECCIÓN 4 ============ -->
+        <section class="section" id="sec4">
+            <h3 class="section-title"><span class="num">4</span> Síntesis y Resumen</h3>
+
+            <div class="subsection-title">Comandos Slash (/) de Síntesis</div>
+            <div class="slash-item"><code>/resume-este-documento</code> <span>Resume lo esencial de un texto o archivo.</span></div>
+            <div class="slash-item"><code>/ideas-clave</code> <span>Extrae una lista breve de los conceptos principales.</span></div>
+            <div class="slash-item"><code>/chuleta</code> <span>Genera una hoja de repaso condensada en una sola página.</span></div>
+            <div class="slash-item"><code>/apuntes-a-mano</code> <span>Organiza el contenido en formato de cuaderno de notas.</span></div>
+            <div class="slash-item"><code>/traduce-a-mi-mundo</code> <span>Adapta el contenido directamente al entorno cotidiano o profesional del usuario.</span></div>
+
+            <div class="subsection-title" style="margin-top:1.8rem;">Prompts de Filtrado y Extracción</div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Te voy a pegar un texto largo. Dame: las 3 ideas más importantes, qué tengo que hacer con esta información, y qué me conviene ignorar.">Copiar</button>
+                <div class="p-title">Filtro de información</div>
+                <div class="p-body">"Te voy a pegar un texto largo. Dame: las 3 ideas más importantes, qué tengo que hacer con esta información, y qué me conviene ignorar."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Traduce este documento a español simple, sin palabras técnicas. Dime qué significa para mí en la práctica y si hay algo a lo que deba poner atención antes de firmar o aceptar.">Copiar</button>
+                <div class="p-title">Decodificador de contratos y documentos</div>
+                <div class="p-body">"Traduce este documento a español simple, sin palabras técnicas. Dime qué significa para mí en la práctica y si hay algo a lo que deba poner atención antes de firmar o aceptar."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Te voy a pegar mis notas de una reunión. Dame: los acuerdos, quién quedó responsable de qué, y las fechas límite. Todo en una lista clara.">Copiar</button>
+                <div class="p-title">Resumen ejecutivo de reuniones</div>
+                <div class="p-body">"Te voy a pegar mis notas de una reunión. Dame: los acuerdos, quién quedó responsable de qué, y las fechas límite. Todo en una lista clara."</div>
+            </div>
+        </section>
+
+        <!-- ============ SECCIÓN 5 ============ -->
+        <section class="section" id="sec5">
+            <h3 class="section-title"><span class="num">5</span> Visualización y Estructura Visual</h3>
+
+            <div class="subsection-title">Comandos Slash (/) de Visualización</div>
+            <div class="slash-item"><code>/visualize</code> <span>Propone esquemas para representar visualmente el contenido.</span></div>
+            <div class="slash-item"><code>/visualize learning</code> <span>Genera una explicación visual e interactiva.</span></div>
+            <div class="slash-item"><code>/mindmap</code> <span>Estructura la información como un mapa mental.</span></div>
+            <div class="slash-item"><code>/diagrama</code> <span>Ordena los procesos en flujo paso a paso.</span></div>
+            <div class="slash-item"><code>/sketchnote</code> <span>Sugiere notas visuales y bocetos combinados con texto.</span></div>
+            <div class="slash-item"><code>/sticky-notes</code> <span>Agrupa ideas breves en formato de notas adhesivas.</span></div>
+            <div class="slash-item"><code>/infographic</code> <span>Diseña la estructura conceptual de una infografía.</span></div>
+            <div class="slash-item"><code>/timeline</code> <span>Ordena los hitos en una línea temporal cronológica.</span></div>
+            <div class="slash-item"><code>/beforeafter</code> <span>Diseña la comparativa visual antes/después.</span></div>
+            <div class="slash-item"><code>/storyboard</code> <span>Crea un guion gráfico escena por escena.</span></div>
+            <div class="slash-item"><code>/comicidactico</code> <span>Organiza la explicación en formato cómic educativo.</span></div>
+            <div class="slash-item"><code>/receta-visual</code> <span>Presenta un procedimiento siguiendo la lógica de una receta.</span></div>
+            <div class="slash-item"><code>/paso-a-paso-visual</code> <span>Guía ilustrada detallada por pasos.</span></div>
+        </section>
+
+        <!-- ============ SECCIÓN 6 ============ -->
+        <section class="section" id="sec6">
+            <h3 class="section-title"><span class="num">6</span> Generación, Retoque y Análisis de Imágenes</h3>
+
+            <div class="subsection-title">Prompts Principales de Retrato y Estilo de Vida</div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Transforma la foto que subí en un retrato profesional de cámara DSLR. Mantén mi rostro, estructura facial, tono de piel, peinado e identidad reconocibles y naturales. Ubícame en [ubicación] con iluminación realista, textura de piel natural, profundidad de campo reducida, separación sutil del fondo, perspectiva de lente realista, composición profesional y detalles fotográficos auténticos. Haz que parezca que un fotógrafo real tomó la foto, no una imagen generada por IA.">Copiar</button>
+                <div class="p-title">Retrato DSLR</div>
+                <div class="p-body">"Transforma la foto que subí en un retrato profesional de cámara DSLR. Mantén mi rostro, estructura facial, tono de piel, peinado e identidad reconocibles y naturales. Ubícame en <em>[ubicación]</em> con iluminación realista, textura de piel natural, profundidad de campo reducida, separación sutil del fondo, perspectiva de lente realista, composición profesional y detalles fotográficos auténticos. Haz que parezca que un fotógrafo real tomó la foto, no una imagen generada por IA."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Convierte la foto que subí en una sesión de fotos profesional y cinematográfica. Ubícame en [escena] con una iluminación dramática pero realista, sombras naturales, profundidad de campo reducida, desenfoque de fondo sutil, composición cinematográfica, textura de piel realista, ropa detallada y una gradación de color profesional. Mantén mi identidad y mis rasgos faciales consistentes. La imagen final debe parecer una fotografía real de una sesión cinematográfica de alto nivel.">Copiar</button>
+                <div class="p-title">Sesión cinematográfica</div>
+                <div class="p-body">"Convierte la foto que subí en una sesión de fotos profesional y cinematográfica. Ubícame en <em>[escena]</em> con una iluminación dramática pero realista, sombras naturales, profundidad de campo reducida, desenfoque de fondo sutil, composición cinematográfica, textura de piel realista, ropa detallada y una gradación de color profesional. Mantén mi identidad y mis rasgos faciales consistentes. La imagen final debe parecer una fotografía real de una sesión cinematográfica de alto nivel."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Transforma la foto que subí en una fotografía de estilo de vida premium, apta para un perfil de Instagram de alto nivel. Colócame en [ubicación de lujo], vistiendo [atuendo], con iluminación sofisticada, detalles ambientales realistas, una pose natural, composición profesional, profundidad de campo reducida y textura de piel auténtica. Haz que luzca costosa y editorial sin que parezca artificial o demasiado editada.">Copiar</button>
+                <div class="p-title">Estilo de vida premium (Instagram)</div>
+                <div class="p-body">"Transforma la foto que subí en una fotografía de estilo de vida premium, apta para un perfil de Instagram de alto nivel. Colócame en <em>[ubicación de lujo]</em>, vistiendo <em>[atuendo]</em>, con iluminación sofisticada, detalles ambientales realistas, una pose natural, composición profesional, profundidad de campo reducida y textura de piel auténtica. Haz que luzca costosa y editorial sin que parezca artificial o demasiado editada."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Convierte la foto que subí en una fotografía de viaje profesional y auténtica, tomada en [destino]. Mantén mi rostro e identidad consistentes mientras me integras de forma natural en el lugar. Adapta la iluminación, las sombras, la perspectiva, el clima, la ropa y el entorno de manera realista. Utiliza una composición profesional de fotografía de viajes, con profundidad realista, colores naturales, entorno detallado y una separación sutil del fondo.">Copiar</button>
+                <div class="p-title">Fotografía de viajes</div>
+                <div class="p-body">"Convierte la foto que subí en una fotografía de viaje profesional y auténtica, tomada en <em>[destino]</em>. Mantén mi rostro e identidad consistentes mientras me integras de forma natural en el lugar. Adapta la iluminación, las sombras, la perspectiva, el clima, la ropa y el entorno de manera realista. Utiliza una composición profesional de fotografía de viajes, con profundidad realista, colores naturales, entorno detallado y una separación sutil del fondo."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Restaura y transforma la foto que subí en un retrato profesional moderno. Conserva mi identidad facial real y mis rasgos naturales mientras mejoras la iluminación, composición, nitidez, detalles de la piel, exposición, fondo y calidad fotográfica general. Haz que parezca que la foto original fue tomada hoy con una cámara profesional y un lente de retrato de alta calidad.">Copiar</button>
+                <div class="p-title">Restauración de fotos antiguas</div>
+                <div class="p-body">"Restaura y transforma la foto que subí en un retrato profesional moderno. Conserva mi identidad facial real y mis rasgos naturales mientras mejoras la iluminación, composición, nitidez, detalles de la piel, exposición, fondo y calidad fotográfica general. Haz que parezca que la foto original fue tomada hoy con una cámara profesional y un lente de retrato de alta calidad."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Transforma la foto que subí en una foto de perfil profesional, apta para LinkedIn, el sitio web de una empresa o una marca personal. Mantén mi rostro, estructura facial, tono de piel, peinado e identidad reconocibles y naturales. Utiliza una iluminación profesional limpia, textura de piel realista, expresión natural, separación sutil del fondo, detalles faciales nítidos y una composición pulida. Haz que parezca un retrato real tomado por un fotógrafo profesional con una cámara de alta gama.">Copiar</button>
+                <div class="p-title">Perfil profesional (LinkedIn)</div>
+                <div class="p-body">"Transforma la foto que subí en una foto de perfil profesional, apta para LinkedIn, el sitio web de una empresa o una marca personal. Mantén mi rostro, estructura facial, tono de piel, peinado e identidad reconocibles y naturales. Utiliza una iluminación profesional limpia, textura de piel realista, expresión natural, separación sutil del fondo, detalles faciales nítidos y una composición pulida. Haz que parezca un retrato real tomado por un fotógrafo profesional con una cámara de alta gama."</div>
+            </div>
+
+            <div class="subsection-title" style="margin-top:1.8rem;">Comandos Slash (/) de Cámara, Óptica e Iluminación</div>
+            <div class="pill-list">
+                <span class="pill">/wide_shot</span><span class="pill">/macro</span><span class="pill">/low_angle</span><span class="pill">/high_angle</span>
+                <span class="pill">/top_down</span><span class="pill">/flat_lay</span><span class="pill">/cenital</span><span class="pill">/dutch_angle</span>
+                <span class="pill">/bokeh</span><span class="pill">/deep_focus</span><span class="pill">/telephoto</span><span class="pill">/wide_angle</span>
+                <span class="pill">/golden_hour</span><span class="pill">/chiaroscuro</span><span class="pill">/soft_box</span><span class="pill">/studio</span>
+                <span class="pill">/cinematic</span><span class="pill">/relight</span>
+            </div>
+
+            <div class="subsection-title" style="margin-top:1.8rem;">Comandos Slash (/) de Consistencia, Edición y Restauración</div>
+            <div class="pill-list">
+                <span class="pill">/id_lock</span><span class="pill">/style_transfer</span><span class="pill">/asset_lock</span><span class="pill">/clean_scratches</span>
+                <span class="pill">/deblur</span><span class="pill">/denoise</span><span class="pill">/inpaint</span><span class="pill">/colorize</span>
+                <span class="pill">/tone_balance</span><span class="pill">/defade</span><span class="pill">/hdreal</span><span class="pill">/enhance4k</span>
+                <span class="pill">/upscale</span><span class="pill">/vectorize</span>
+            </div>
+
+            <div class="subsection-title" style="margin-top:1.8rem;">Comandos Slash (/) de Análisis Técnico de Imágenes</div>
+            <div class="pill-list">
+                <span class="pill">/deconstruct</span><span class="pill">/how_it_works</span><span class="pill">/reverse_engineer</span><span class="pill">/extract_data</span>
+                <span class="pill">/ocr_clean</span><span class="pill">/inspect</span><span class="pill">/multimodal_sync</span><span class="pill">/contextualize</span>
+                <span class="pill">/spot_errors</span>
+            </div>
+
+            <div class="subsection-title" style="margin-top:1.8rem;">Comandos Slash (/) de Estilos Artísticos y Render 3D</div>
+            <div style="margin-bottom:6px;"><strong>Técnicas Tradicionales:</strong></div>
+            <div class="pill-list">
+                <span class="pill">/oil_impasto</span><span class="pill">/watercolor</span><span class="pill">/woodcut</span><span class="pill">/charcoal</span>
+                <span class="pill">/ligne_claire</span><span class="pill">/concept_art</span><span class="pill">/serigrafia</span><span class="pill">/comic</span>
+                <span class="pill">/sketch</span><span class="pill">/hand_drawn</span>
+            </div>
+            <div style="margin:10px 0 6px;"><strong>Render 3D y Digital:</strong></div>
+            <div class="pill-list">
+                <span class="pill">/octane_render</span><span class="pill">/clay_render</span><span class="pill">/cel_shading</span><span class="pill">/low_poly</span>
+                <span class="pill">/isometric</span>
+            </div>
+            <div style="margin:10px 0 6px;"><strong>Estéticas y Movimientos:</strong></div>
+            <div class="pill-list">
+                <span class="pill">/retro_scifi</span><span class="pill">/cyberpunk</span><span class="pill">/constructivism</span><span class="pill">/bauhaus</span>
+                <span class="pill">/editorial</span><span class="pill">/minimal</span><span class="pill">/luxury</span><span class="pill">/vintage</span>
+                <span class="pill">/polaroid</span><span class="pill">/moody</span><span class="pill">/documentary</span><span class="pill">/collage</span>
+                <span class="pill">/neon</span><span class="pill">/black_and_white</span>
+            </div>
+        </section>
+
+        <!-- ============ SECCIÓN 7 ============ -->
+        <section class="section" id="sec7">
+            <h3 class="section-title"><span class="num">7</span> Edición y Producción de Vídeo</h3>
+
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Edita este video para que tenga un look cinematográfico. Mantén [sujeto] sin cambios. Ilumina como [estilo de luz]. Añade [movimiento de cámara], [tono de color] y [atmósfera]. No cambies [lo que debe quedar igual].">Copiar</button>
+                <div class="p-title">Prompt 01 — Aspecto Cinematográfico</div>
+                <div class="p-body">"Edita este video para que tenga un look cinematográfico. Mantén <em>[sujeto]</em> sin cambios. Ilumina como <em>[estilo de luz, ej: luz lateral suave de estudio, luz natural de hora dorada]</em>. Añade <em>[movimiento de cámara, ej: leve push in]</em>, <em>[tono de color, ej: paleta fría con sombras azules]</em> y <em>[atmósfera, ej: niebla sutil, profundidad de campo]</em>. No cambies <em>[lo que debe quedar igual, ej: el fondo original, el texto en pantalla]</em>."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Reemplaza el fondo con [lugar]. Mantén [sujeto] exactamente igual. Ajusta la iluminación, las sombras y el ángulo para que se vea real. No cambies la cara, la ropa ni el movimiento.">Copiar</button>
+                <div class="p-title">Prompt 02 — Cambio de Fondo</div>
+                <div class="p-body">"Reemplaza el fondo con <em>[lugar, ej: un estudio de podcast profesional con luces traseras cálidas]</em>. Mantén <em>[sujeto, ej: la persona en primer plano]</em> exactamente igual. Ajusta la iluminación, las sombras y el ángulo para que se vea real. No cambies la cara, la ropa ni el movimiento."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Elimina [objeto] de este video. Rellena el espacio de forma natural usando el fondo que lo rodea. Mantén [sujeto], la iluminación y el movimiento de cámara sin cambios.">Copiar</button>
+                <div class="p-title">Prompt 03 — Eliminación de Objetos</div>
+                <div class="p-body">"Elimina <em>[objeto, ej: la botella de agua sobre el escritorio]</em> de este video. Rellena el espacio de forma natural usando el fondo que lo rodea. Mantén <em>[sujeto, ej: la persona hablando]</em>, la iluminación y el movimiento de cámara sin cambios."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Reemplaza [objeto antiguo] con [objeto nuevo]. Mantén el mismo ángulo de cámara e iluminación. Ajusta sombras, reflejos y movimiento para que se vea real. No cambies [sujeto] ni el fondo.">Copiar</button>
+                <div class="p-title">Prompt 04 — Reemplazo de Producto</div>
+                <div class="p-body">"Reemplaza <em>[objeto antiguo, ej: una botella de agua azul]</em> con <em>[objeto nuevo, ej: una botella de agua negra mate]</em>. Mantén el mismo ángulo de cámara e iluminación. Ajusta sombras, reflejos y movimiento para que se vea real. No cambies <em>[sujeto, ej: la mano que sostiene la botella]</em> ni el fondo."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Cambia [ropa] a [nuevo estilo]. Mantén la cara, la forma del cuerpo, la pose y el movimiento sin cambios. Haz que la tela se mueva de forma natural. Ajusta la iluminación y las sombras originales.">Copiar</button>
+                <div class="p-title">Prompt 05 — Cambio de Vestuario</div>
+                <div class="p-body">"Cambia <em>[ropa, ej: camiseta blanca]</em> a <em>[nuevo estilo, ej: blazer negro estructurado]</em>. Mantén la cara, la forma del cuerpo, la pose y el movimiento sin cambios. Haz que la tela se mueva de forma natural. Ajusta la iluminación y las sombras originales."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Aplica un estilo [estilo] a este video. Añade [detalles del estilo], [tono de color] y [textura]. Mantén [sujeto] sin cambios. No cambies [detalles importantes].">Copiar</button>
+                <div class="p-title">Prompt 06 — Réplica de Estilo de Director</div>
+                <div class="p-body">"Aplica un estilo <em>[estilo, ej: Wong Kar-wai — años 90, Hong Kong]</em> a este video. Añade <em>[detalles del estilo, ej: motion blur, grano de película, encuadres oblicuos]</em>, <em>[tono de color, ej: verdes y amarillos saturados]</em> y <em>[textura, ej: grano de película de mm]</em>. Mantén <em>[sujeto, ej: los personajes en primer plano]</em> sin cambios. No cambies <em>[detalles importantes, ej: el diálogo, la sincronía de labios]</em>."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Edita este video de producto para que sea un anuncio premium de [producto]. Mantén la forma, el color, el logo y las características clave sin cambios. Añade [fondo], [iluminación] y [movimiento de cámara].">Copiar</button>
+                <div class="p-title">Prompt 07 — Anuncio Comercial Premium</div>
+                <div class="p-body">"Edita este video de producto para que sea un anuncio premium de <em>[producto, ej: crema facial de noche]</em>. Mantén la forma, el color, el logo y las características clave sin cambios. Añade <em>[fondo, ej: fondo negro con partículas doradas flotantes]</em>, <em>[iluminación, ej: luz cenital suave que resalta la textura del empaque]</em> y <em>[movimiento de cámara, ej: lento giro orbital alrededor del producto]</em>."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Añade [efecto] a este video. Mantén [sujeto] y [acción] sin cambios. Ajusta la iluminación y la física de la escena para que el efecto se vea real, no pegado.">Copiar</button>
+                <div class="p-title">Prompt 08 — Efectos Visuales (VFX)</div>
+                <div class="p-body">"Añade <em>[efecto, ej: rayos eléctricos que salen de las manos]</em> a este video. Mantén <em>[sujeto, ej: la persona en el centro del encuadre]</em> y <em>[acción, ej: el movimiento de los brazos]</em> sin cambios. Ajusta la iluminación y la física de la escena para que el efecto se vea real, no pegado."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Mantén mi cara exactamente igual durante toda la edición. No cambies ojos, nariz, boca, tono de piel, pelo ni expresión. Solo edita el fondo y la iluminación.">Copiar</button>
+                <div class="p-title">Prompt 09 — Bloqueo Facial (ID Lock)</div>
+                <div class="p-body">"Mantén mi cara exactamente igual durante toda la edición. No cambies ojos, nariz, boca, tono de piel, pelo ni expresión. Solo edita el fondo y la iluminación."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Recrea esta escena desde un [nuevo ángulo]. Mantén [sujeto], [acción] y [detalles] consistentes. Ajusta la iluminación, las sombras y la perspectiva del fondo para que coincidan con el nuevo ángulo.">Copiar</button>
+                <div class="p-title">Prompt 10 — Cambio de Ángulo</div>
+                <div class="p-body">"Recrea esta escena desde un <em>[nuevo ángulo, ej: ángulo picado desde arriba]</em>. Mantén <em>[sujeto, ej: la persona sentada en el escritorio]</em>, <em>[acción, ej: escribiendo en el teclado]</em> y <em>[detalles, ej: el logo de la camisa visible]</em> consistentes. Ajusta la iluminación, las sombras y la perspectiva del fondo para que coincidan con el nuevo ángulo."</div>
+            </div>
+        </section>
+
+        <!-- ============ SECCIÓN 8 ============ -->
+        <section class="section" id="sec8">
+            <h3 class="section-title"><span class="num">8</span> Diseño Visual y Sistemas UI/UX</h3>
+
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Convierte esta paleta de colores a tonos pastel suaves, manteniendo el contraste y la legibilidad. Devuelve los códigos HEX.">Copiar</button>
+                <div class="p-title">Estilo Pastel</div>
+                <div class="p-body">"Convierte esta paleta de colores a tonos pastel suaves, manteniendo el contraste y la legibilidad. Devuelve los códigos HEX."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Genera una escala tipográfica con base 16px y razón 1.333, con estilos para h1-h6, párrafo y caption. Usa fuentes sans-serif legibles.">Copiar</button>
+                <div class="p-title">Escala Tipográfica Proporcional</div>
+                <div class="p-body">"Genera una escala tipográfica con base 16px y razón 1.333, con estilos para h1-h6, párrafo y caption. Usa fuentes sans-serif legibles."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Crea una paleta de 5 colores armónicos en tonos pastel (análogos + un acento complementario). Incluye HEX y nombres descriptivos.">Copiar</button>
+                <div class="p-title">Armonía Cromática</div>
+                <div class="p-body">"Crea una paleta de 5 colores armónicos en tonos pastel (análogos + un acento complementario). Incluye HEX y nombres descriptivos."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Define un sistema de sombras en 3 niveles (sm, md, lg) con desenfoques amplios y baja opacidad, usando tonos fríos para un look pastel.">Copiar</button>
+                <div class="p-title">Sistema de Sombras Suaves</div>
+                <div class="p-body">"Define un sistema de sombras en 3 niveles (sm, md, lg) con desenfoques amplios y baja opacidad, usando tonos fríos para un look pastel."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Aplica un sistema de espaciado basado en múltiplos de 8px (8, 16, 24, 32, 48, 64) para padding, margin y gaps. Documenta cada token.">Copiar</button>
+                <div class="p-title">Sistema de Espaciado 8pt</div>
+                <div class="p-body">"Aplica un sistema de espaciado basado en múltiplos de 8px (8, 16, 24, 32, 48, 64) para padding, margin y gaps. Documenta cada token."</div>
+            </div>
+            <div class="prompt-card">
+                <button class="copy-btn" data-copy="Diseña microinteracciones para hover, focus y active en botones: escala 1.05, transición 200ms ease, y un destello de brillo sutil en tonos pastel.">Copiar</button>
+                <div class="p-title">Microinteracciones Interactivas</div>
+                <div class="p-body">"Diseña microinteracciones para hover, focus y active en botones: escala 1.05, transición 200ms ease, y un destello de brillo sutil en tonos pastel."</div>
+            </div>
+        </section>
+
+        <!-- ============ SECCIÓN 9 ============ -->
+        <section class="section" id="sec9">
+            <h3 class="section-title"><span class="num">9</span> Catálogo de 15 Herramientas Gratis de IA de Google</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>N.º</th><th>Herramienta</th><th>Enlace Directo</th><th>Función Principal</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td><strong>Pomelli</strong></td><td><a href="https://labs.google/pomelli" target="_blank">labs.google/pomelli</a></td><td>Marketing con IA generado a partir de la URL de tu web.</td></tr>
+                        <tr><td>2</td><td><strong>Stitch</strong></td><td><a href="https://stitch.withgoogle.com" target="_blank">stitch.withgoogle.com</a></td><td>Diseña interfaces de usuario y exporta directamente a código.</td></tr>
+                        <tr><td>3</td><td><strong>Opal</strong></td><td><a href="https://opal.withgoogle.com" target="_blank">opal.withgoogle.com</a></td><td>Automatización de flujos de trabajo sin necesidad de código.</td></tr>
+                        <tr><td>4</td><td><strong>Antigravity</strong></td><td><a href="https://antigravity.google" target="_blank">antigravity.google</a></td><td>Editor de código asistido por IA.</td></tr>
+                        <tr><td>5</td><td><strong>Mixboard</strong></td><td><a href="https://labs.google/mixboard" target="_blank">labs.google/mixboard</a></td><td>Generación de mood boards visuales con imágenes sintéticas.</td></tr>
+                        <tr><td>6</td><td><strong>NotebookLM</strong></td><td><a href="https://notebooklm.google.com" target="_blank">notebooklm.google.com</a></td><td>Asistente de investigación sobre tus propios documentos subidos.</td></tr>
+                        <tr><td>7</td><td><strong>Flow</strong></td><td><a href="https://labs.google/fx/tools/flow" target="_blank">labs.google/fx/tools/flow</a></td><td>Generación y animación de vídeo respaldado por el modelo Veo.</td></tr>
+                        <tr><td>8</td><td><strong>ImageFX</strong></td><td><a href="https://labs.google/fx/tools/image-fx" target="_blank">labs.google/fx/tools/image-fx</a></td><td>Generación fotorrealista de imágenes mediante Imagen.</td></tr>
+                        <tr><td>9</td><td><strong>MusicFX</strong></td><td><a href="https://labs.google/fx/tools/music-fx" target="_blank">labs.google/fx/tools/music-fx</a></td><td>Generación de piezas musicales e hilos sonoros con IA.</td></tr>
+                        <tr><td>10</td><td><strong>TextFX</strong></td><td><a href="https://labs.google/tools/text-fx" target="_blank">labs.google/tools/text-fx</a></td><td>Herramientas experimentales de escritura creativa y lírica.</td></tr>
+                        <tr><td>11</td><td><strong>Jules</strong></td><td><a href="https://jules.google" target="_blank">jules.google</a></td><td>Agente autónomo diseñado para la programación asistida.</td></tr>
+                        <tr><td>12</td><td><strong>Google AI Studio</strong></td><td><a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a></td><td>Entorno de desarrollo (playground) gratuito para el modelo Gemini.</td></tr>
+                        <tr><td>13</td><td><strong>Portraits</strong></td><td><a href="https://labs.google/portraits" target="_blank">labs.google/portraits</a></td><td>Entorno conversacional con avatares de expertos de dominio real.</td></tr>
+                        <tr><td>14</td><td><strong>Google Vids</strong></td><td><a href="https://workspace.google.com/products/vids" target="_blank">workspace.google.com/products/vids</a></td><td>Creación de vídeos corporativos/educativos con asistencia de IA.</td></tr>
+                        <tr><td>15</td><td><strong>Firebase Studio</strong></td><td><a href="https://firebase.studio" target="_blank">firebase.studio</a></td><td>Construcción e implementación de aplicaciones completas en la nube.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ============ SECCIÓN 10 ============ -->
+        <section class="section" id="sec10">
+            <h3 class="section-title"><span class="num">10</span> Pack de 25 Prompts Esenciales de Uso Diario</h3>
+            <div id="dailyPrompts"></div>
+        </section>
+
+        <!-- ============ SECCIÓN 11 ============ -->
+        <section class="section" id="sec11">
+            <h3 class="section-title"><span class="num">11</span> Flujos de Trabajo y Combinaciones de Comandos</h3>
+
+            <div class="subsection-title">Combinaciones Frecuentes de Comandos Slash (/)</div>
+            <div class="slash-item">
+                <strong style="min-width:200px;font-size:0.85rem;">Simplificar contenido denso:</strong>
+                <div class="flow-steps"><code>/resume-este-documento</code><span class="arrow">→</span><code>/sin-jerga</code><span class="arrow">→</span><code>/aplicalo</code></div>
+            </div>
+            <div class="slash-item">
+                <strong style="min-width:200px;font-size:0.85rem;">Ruta de estudio eficaz:</strong>
+                <div class="flow-steps"><code>/por-donde-empiezo</code><span class="arrow">→</span><code>/chuleta</code><span class="arrow">→</span><code>/examiname</code></div>
+            </div>
+            <div class="slash-item">
+                <strong style="min-width:200px;font-size:0.85rem;">Explicación con apoyo visual:</strong>
+                <div class="flow-steps"><code>/resume-este-documento</code><span class="arrow">→</span><code>/mindmap</code><span class="arrow">→</span><code>/paso-a-paso-visual</code></div>
+            </div>
+            <div class="slash-item">
+                <strong style="min-width:200px;font-size:0.85rem;">Proceso de redacción y pulido:</strong>
+                <div class="flow-steps"><code>/rewrite</code><span class="arrow">→</span><code>/polish</code><span class="arrow">→</span><code>/whatsapp</code></div>
+            </div>
+            <div class="slash-item">
+                <strong style="min-width:200px;font-size:0.85rem;">Toma de decisiones analítica:</strong>
+                <div class="flow-steps"><code>/proscons</code><span class="arrow">→</span><code>/decisionmatrix</code><span class="arrow">→</span><code>/recommendations</code><span class="arrow">→</span><code>/actionplan</code></div>
+            </div>
+            <div class="slash-item">
+                <strong style="min-width:200px;font-size:0.85rem;">Resolución de problemas raíz:</strong>
+                <div class="flow-steps"><code>/fivewhys</code><span class="arrow">→</span><code>/rootcause</code><span class="arrow">→</span><code>/actionplan</code></div>
+            </div>
+            <div class="slash-item">
+                <strong style="min-width:200px;font-size:0.85rem;">Restauración fotográfica por fases:</strong>
+                <div class="flow-steps"><code>/clean_scratches</code><span class="arrow">→</span><code>/deblur</code><span class="arrow">→</span><code>/denoise</code><span class="arrow">→</span><code>/colorize</code><span class="arrow">→</span><code>/upscale</code></div>
+            </div>
+            <div class="slash-item">
+                <strong style="min-width:200px;font-size:0.85rem;">Fotografía de producto en estudio:</strong>
+                <div class="flow-steps"><code>/macro</code><span class="arrow">→</span><code>/soft_box</code><span class="arrow">→</span><code>/bokeh</code><span class="arrow">→</span><code>/enhance4k</code></div>
+            </div>
+
+            <div class="subsection-title" style="margin-top:1.8rem;">Flujo de Trabajo para Marca Personal y Contenido</div>
+            <div class="card" style="margin-bottom:10px;">
+                <strong>1. Atracción en redes</strong>
+                <p>Crear contenidos de alto impacto con <code>/reelcover</code>, <code>/thumbnail</code>, <code>/quote</code>, <code>/beforeafter</code> e <code>/infographic</code>.</p>
+            </div>
+            <div class="card" style="margin-bottom:10px;">
+                <strong>2. Identidad visual</strong>
+                <p>Definir el estilo de marca aplicando <code>/branding</code>, <code>/logo</code>, <code>/poster</code> y <code>/magazine</code>.</p>
+            </div>
+            <div class="card" style="margin-bottom:10px;">
+                <strong>3. Marketing comercial</strong>
+                <p>Construir imágenes orientadas a ventas combinando <code>/ad</code>, <code>/lifestyle</code>, <code>/mockup</code>, <code>/floating</code>, <code>/premium</code> y <code>/splash</code>.</p>
+            </div>
+            <div class="card">
+                <strong>4. Campañas de lanzamiento</strong>
+                <p>Ejecutar piezas de alto nivel visual utilizando <code>/cinematic</code>, <code>/filmstill</code>, <code>/drone</code>, <code>/night</code> y <code>/noir</code>.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">Copiado al portapapeles</div>
+
+    <!-- Botón menú móvil -->
+    <button class="menu-toggle" id="menuToggle">☰</button>
+
+    <script>
+        // ========== DATOS DE LOS 25 PROMPTS DIARIOS ==========
+        const dailyPrompts = [
+            { title: "El profesor paciente", body: "Explícame [tema] como si tuviera 12 años, con un ejemplo de la vida diaria. Después hazme 3 preguntas para ver si de verdad lo entendí, y corrígeme si me equivoco." },
+            { title: "Resume esto por mí", body: "Te voy a pegar un texto largo. Dame: las 3 ideas más importantes, qué tengo que hacer con esta información, y qué me conviene ignorar. [pega el texto]" },
+            { title: "Las 3 opciones", body: "Actúa como experto en [tema]. Explícame las 3 formas más comunes de [lo que quieres lograr], con las ventajas y desventajas de cada una, en lenguaje simple." },
+            { title: "Decodifica lo complicado", body: "Traduce este documento a español simple, sin palabras técnicas. Dime qué significa para mí en la práctica y si hay algo a lo que deba poner atención antes de firmar o aceptar. [pega el documento]" },
+            { title: "Prioriza tu día", body: "Estos son todos mis pendientes de hoy: [lista]. Ayúdame a ordenarlos: qué hacer primero, qué puede esperar, y qué puedo eliminar o pedirle a alguien más. Explícame por qué." },
+            { title: "Resume tu junta", body: "Te voy a pegar mis notas de una reunión. Dame: los acuerdos, quién quedó responsable de qué, y las fechas límite. Todo en una lista clara. [pega tus notas]" },
+            { title: "Prepara una conversación difícil", body: "Tengo que hablar con [persona] sobre [tema] y me da nervios. Ayúdame a preparar qué decir para ser claro y firme sin sonar agresivo. Dame 2 formas distintas de empezar." },
+            { title: "Correo en 30 segundos", body: "Escríbeme un correo para [persona] sobre [tema]. Tono: profesional pero cercano. Máximo 5 líneas. Que quede claro qué necesito y para cuándo." },
+            { title: "Convierte una idea en un plan", body: "Tengo esta idea o tarea grande: [descríbela]. Divídemela en pasos pequeños y concretos, en orden, para que sepa exactamente por dónde empezar hoy." },
+            { title: "Ordena tus gastos", body: "Gano [cantidad] al mes y estos son mis gastos: [lista]. Ayúdame a ver en qué se me va el dinero, dónde puedo recortar sin sufrir, y cuánto podría ahorrar de forma realista." },
+            { title: "Menú de la semana con presupuesto", body: "Arma un menú para [número] personas para toda la semana con máximo [presupuesto]. Comida sencilla y rica. Al final dame la lista del súper organizada por pasillo." },
+            { title: "Negocia mejor", body: "Voy a negociar [renta / sueldo / precio / deuda]. Dame los 3 argumentos más fuertes que puedo usar, qué NO debería decir, y una frase para abrir la conversación con seguridad." },
+            { title: "Las preguntas antes de gastar", body: "Estoy pensando en [comprar algo / pedir un préstamo / gastar en X]. Hazme las preguntas que un asesor honesto me haría antes de decidir, una por una, para ver si de verdad es buena idea. No decidas por mí, solo ayúdame a pensarlo bien." },
+            { title: "Rompe la página en blanco", body: "Tengo que escribir [qué] pero no sé por dónde empezar. Dame un esquema de puntos y 3 formas distintas de arrancar el primer párrafo." },
+            { title: "Mejora lo que escribiste", body: "Te pego un texto. Mejóralo para que suene más claro y natural, sin palabras rebuscadas, que se entienda a la primera. No cambies mi mensaje ni mi estilo. [pega tu texto]" },
+            { title: "Tu presentación o bio", body: "Escríbeme una presentación corta de mí para [dónde]. Esto es lo que hago: [descríbelo]. Que suene humano y seguro, no presumido. Dame 2 versiones." },
+            { title: "Responde un mensaje incómodo", body: "Me llegó este mensaje y no sé qué responder: [pégalo]. Ayúdame a contestar de forma amable pero firme, sin quedar mal ni ceder de más." },
+            { title: "Sal de la indecisión", body: "Llevo días sin poder decidir entre [opción A] y [opción B]. Hazme preguntas una por una para entender qué es lo que de verdad me importa, y ayúdame a ver con claridad. No decidas por mí." },
+            { title: "Un plan para tu meta", body: "Mi meta es [meta] y quiero lograrla en [tiempo]. Créame un plan realista por semanas, con qué hacer cada una, asumiendo que soy principiante total." },
+            { title: "Desahógate y ordena tus ideas", body: "Te voy a escribir todo lo que traigo en la cabeza, sin orden. Ayúdame a organizarlo: qué es urgente, qué es un pendiente, qué es solo una preocupación, y qué puedo soltar. [escribe todo]" },
+            { title: "El regalo perfecto", body: "Necesito un regalo para [persona], que le gusta [gustos], con presupuesto de [cantidad]. Dame 5 ideas concretas y dónde puedo conseguirlas." },
+            { title: "Que la IA te pregunte primero", body: "Antes de responder, hazme todas las preguntas que necesites para darme la mejor respuesta posible." },
+            { title: "Pídele que se explique", body: "¿Por qué me diste esa respuesta? ¿Qué información usaste y qué podría estar faltando?" },
+            { title: "El formato que tú quieras", body: "Dame esta información como [tabla / lista de pasos / mensaje de WhatsApp / resumen de 3 líneas]." },
+            { title: "Que recuerde tu situación", body: "Recuerda esto durante toda nuestra conversación: [tu situación]. Toma esto en cuenta en todo lo que me respondas de aquí en adelante." }
+        ];
+
+        // Renderizar los 25 prompts
+        const dailyContainer = document.getElementById('dailyPrompts');
+        dailyPrompts.forEach((p, i) => {
+            const div = document.createElement('div');
+            div.className = 'prompt-card';
+            div.innerHTML = `
+                <button class="copy-btn" data-copy="${p.body.replace(/"/g, '&quot;')}">Copiar</button>
+                <div class="p-title">${i+1}. ${p.title}</div>
+                <div class="p-body">"${p.body}"</div>
+            `;
+            dailyContainer.appendChild(div);
+        });
+
+        // ========== COPIAR AL PORTAPAPELES ==========
+        const toast = document.getElementById('toast');
+        let toastTimeout;
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.copy-btn');
+            if (!btn) return;
+
+            const text = btn.getAttribute('data-copy');
+            if (!text) return;
+
+            navigator.clipboard.writeText(text).then(() => {
+                const original = btn.textContent;
+                btn.textContent = '¡Copiado!';
+                btn.classList.add('copied');
+                toast.classList.add('show');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 1800);
+                setTimeout(() => {
+                    btn.textContent = original;
+                    btn.classList.remove('copied');
+                }, 1500);
+            }).catch(() => {
+                // fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 1800);
+            });
+        });
+
+        // ========== NAVEGACIÓN ACTIVA (SCROLL SPY) ==========
+        const sections = document.querySelectorAll('.section');
+        const navLinks = document.querySelectorAll('.nav-list a');
+
+        function updateActiveNav() {
+            let current = '';
+            const scrollPos = window.scrollY + 120;
+
+            sections.forEach(section => {
+                if (section.offsetTop <= scrollPos) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateActiveNav);
+        window.addEventListener('load', updateActiveNav);
+
+        // ========== BÚSQUEDA ==========
+        const searchInput = document.getElementById('searchInput');
+        const allSections = document.querySelectorAll('.section');
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+
+            // Reset all
+            allSections.forEach(sec => {
+                sec.style.display = '';
+                const cards = sec.querySelectorAll('.prompt-card, .slash-item, .card, tr, .pill');
+                cards.forEach(el => el.style.display = '');
+            });
+
+            if (query === '') return;
+
+            allSections.forEach(sec => {
+                let hasMatch = false;
+                const items = sec.querySelectorAll('.prompt-card, .slash-item, .card, tr, .pill');
+
+                items.forEach(el => {
+                    const text = el.textContent.toLowerCase();
+                    if (text.includes(query)) {
+                        el.style.display = '';
+                        hasMatch = true;
+                    } else {
+                        el.style.display = 'none';
+                    }
+                });
+
+                // Show/hide section if no matches
+                if (!hasMatch) {
+                    // But always show sections that have matching nav links? Actually hide.
+                    sec.style.display = 'none';
+                }
+            });
+        });
+
+        // ========== MENÚ MÓVIL ==========
+        const sidebar = document.getElementById('sidebar');
+        const menuToggle = document.getElementById('menuToggle');
+
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        // Cerrar menú al hacer clic en un enlace (móvil)
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 900) {
+                    sidebar.classList.remove('open');
+                }
+            });
+        });
+
+        // Cerrar menú al hacer clic fuera
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 900) {
+                if (!sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+                    sidebar.classList.remove('open');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

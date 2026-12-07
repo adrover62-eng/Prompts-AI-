@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="dashboard">
+<meta name="design-style" content="carbon">
+<title>Explorador de Comandos Visuales y Combinaciones de Prompts IA</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* Carbon: Page and surfaces */
+  --background: #ffffff;
+  --surface-container-low: #f4f4f4;
+  --surface-container: #f4f4f4;
+  --surface-container-high: #e0e0e0;
+
+  /* Carbon: Ink */
+  --on-surface: #161616;
+  --on-surface-variant: #525252;
+
+  /* Carbon: Rules */
+  --outline: #8d8d8d;
+  --outline-variant: #e0e0e0;
+
+  /* Carbon: Accents */
+  --primary: #0f62fe;
+  --on-primary: #ffffff;
+  --primary-container: #d0e2ff;
+  --on-primary-container: #161616;
+  --secondary: #6f6f6f;
+  --tertiary: #198038;
+  --error: #da1e28;
+  --on-error: #ffffff;
+
+  /* Carbon: Data series */
+  --data-1: #0f62fe;
+  --data-2: #6929c4;
+  --data-3: #005d5d;
+  --data-4: #9f1853;
+  --data-context: #8d8d8d;
+
+  /* Fonts */
+  --font-headline: 'IBM Plex Sans', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-label: 'IBM Plex Mono', monospace;
+
+  /* Shape */
+  --rounded: 0.125rem;
+  --rounded-lg: 0.25rem;
+  --rounded-full: 0.75rem;
+
+  /* Style effects */
+  --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+  --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+  --rule: 1px solid var(--outline-variant);
+  --field-rule: 1px solid var(--outline);
+  --indicator: 2px solid var(--primary);
+  --state-bar: 3px solid var(--primary);
+  --state-bar-success: 3px solid var(--tertiary);
+
+  /* Shared semantic & focus tokens */
+  --positive: #198038;
+  --warning: #b28600;
+  --focus: #0f62fe;
+
+  /* Dashboard type scale */
+  --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+
+.page-grid {
+  display: grid;
+  gap: var(--space-xl);
+  padding: var(--space-lg);
+  max-width: 1280px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Focus accessibility */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Typography & Carbon Treatments */
+.label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--on-surface-variant);
+  display: block;
+}
+
+.headline {
+  font-family: var(--font-headline);
+  font-weight: 300;
+  letter-spacing: 0;
+  line-height: 1.2;
+  margin: 0;
+}
+.headline strong {
+  font-weight: 600;
+}
+
+.page-header {
+  display: grid;
+  gap: var(--space-lg);
+  border-bottom: var(--rule);
+  padding-bottom: var(--space-lg);
+}
+
+.header-top {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: var(--space-lg);
+  align-items: end;
+}
+
+.page-title {
+  font-size: var(--display-size);
+  margin-top: var(--space-xs);
+}
+
+.page-lede {
+  margin: var(--space-sm) 0 0;
+  max-width: 65ch;
+  color: var(--on-surface-variant);
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  justify-content: flex-start;
+}
+
+/* KPI summary strip */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.kpi-tile {
+  background: var(--surface-container);
+  border-radius: 0;
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.kpi-tile.is-primary-tile {
+  border-bottom: var(--indicator);
+}
+
+.kpi-value {
+  font-family: var(--font-label);
+  font-weight: 300;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--on-surface);
+}
+
+.kpi-note {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+}
+
+/* Quick Jump Navigation */
+.section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  border-bottom: var(--rule);
+  padding-bottom: var(--space-sm);
+}
+
+.nav-jump {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: var(--space-sm) var(--space-xs);
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  font-weight: 400;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.nav-jump:hover {
+  color: var(--on-surface);
+}
+
+.nav-jump.is-active {
+  color: var(--on-surface);
+  font-weight: 600;
+  border-bottom: var(--indicator);
+}
+
+/* Filter & Search Control Bar */
+.filter-panel {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-md);
+}
+
+.filter-inputs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: end;
+}
+
+.field-group {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.field-label {
+  font-family: var(--font-body);
+  font-size: var(--label-size);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+.carbon-input,
+.carbon-select {
+  height: 40px;
+  width: 100%;
+  background: var(--background);
+  color: var(--on-surface);
+  border: 0;
+  border-bottom: var(--field-rule);
+  border-radius: 0;
+  padding: 0 var(--space-md);
+  font-family: inherit;
+  font-size: var(--body-size);
+  transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.carbon-input:hover,
+.carbon-select:hover {
+  background: var(--surface-container-high);
+}
+
+.carbon-select {
+  padding-right: var(--space-xl);
+  cursor: pointer;
+}
+
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-wrap .carbon-input {
+  padding-left: var(--space-xl);
+}
+
+.search-icon {
+  position: absolute;
+  left: var(--space-sm);
+  color: var(--secondary);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+/* Category Tab Strip */
+.category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  border-bottom: var(--rule);
+  padding-bottom: 0;
+}
+
+.cat-tab {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+
+.cat-tab:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+.cat-tab.is-active {
+  color: var(--on-surface);
+  font-weight: 600;
+  border-bottom: var(--indicator);
+}
+
+.tab-count {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+
+/* Carbon Buttons */
+.btn {
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: 0;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 400;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  border: 1px solid transparent;
+  text-align: left;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+
+.btn-row-height {
+  min-height: 40px;
+  height: 40px;
+  padding: 0 var(--space-md);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.btn-secondary:hover {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--primary);
+  padding-inline: var(--space-sm);
+}
+.btn-ghost:hover {
+  background: var(--surface-container-high);
+}
+
+.btn-success {
+  background: var(--tertiary);
+  color: var(--on-primary);
+  border-color: var(--tertiary);
+}
+
+/* Tags (only element using rounded-full in Carbon) */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: center;
+}
+
+.tag {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-radius: var(--rounded-full);
+  height: 24px;
+  padding: 0 var(--space-sm);
+  font-family: var(--font-body);
+  font-size: var(--label-size);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.tag-neutral {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+.tag-mono {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+}
+
+/* Section Headers */
+.section-block {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.section-head {
+  border-bottom: var(--rule);
+  padding-bottom: var(--space-sm);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
+
+.section-title {
+  font-size: var(--headline-size);
+  margin-top: var(--space-xs);
+}
+
+.section-meta {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+
+/* Results summary strip */
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container);
+  border-left: var(--state-bar);
+}
+
+.results-bar.is-copied {
+  border-left: var(--state-bar-success);
+}
+
+/* Adaptive Card Grids */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: var(--space-md);
+}
+
+.cmd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: var(--space-md);
+}
+
+.card-wrapper {
+  container-type: inline-size;
+  display: flex;
+}
+
+.carbon-card {
+  background: var(--surface-container);
+  border-radius: 0;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-md);
+  width: 100%;
+}
+
+.carbon-card.is-featured {
+  border-bottom: var(--indicator);
+}
+
+.card-top {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.card-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.card-title {
+  font-family: var(--font-headline);
+  font-size: var(--subhead-size);
+  font-weight: 600;
+  margin: 0;
+  color: var(--on-surface);
+  line-height: 1.3;
+}
+
+.card-desc {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+  line-height: 1.5;
+}
+
+/* Nested Layer for Prompt Copy Box */
+.prompt-box {
+  background: var(--surface-container-high);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+  border-left: 2px solid var(--outline);
+}
+
+.prompt-code {
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--on-surface);
+  margin: 0;
+  word-break: break-word;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-top: var(--space-xs);
+  border-top: var(--rule);
+}
+
+.card-actions .btn {
+  flex: 1 1 auto;
+}
+
+@container (max-width: 340px) {
+  .card-actions {
+    flex-direction: column;
+  }
+}
+
+/* Command Token Header */
+.cmd-syntax {
+  font-family: var(--font-label);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--on-surface);
+  background: var(--surface-container-high);
+  padding: var(--space-xs) var(--space-sm);
+  display: inline-block;
+  width: fit-content;
+}
+
+.cmd-pairing {
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
+.cmd-pairing code {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  color: var(--on-surface);
+}
+
+/* View Toggle & Carbon Table */
+.view-toggle-group {
+  display: inline-flex;
+  border: 1px solid var(--outline-variant);
+}
+
+.view-btn {
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: 0;
+  background: var(--background);
+  color: var(--on-surface-variant);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.view-btn.is-active {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font-weight: 600;
+  border-bottom: var(--indicator);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-bottom: var(--rule);
+}
+
+.carbon-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.carbon-table thead th {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: var(--space-sm) var(--space-md);
+  white-space: nowrap;
+}
+
+.carbon-table tbody tr {
+  border-top: var(--rule);
+}
+
+.carbon-table tbody tr:nth-child(even) {
+  background: var(--surface-container);
+}
+
+.carbon-table tbody td {
+  padding: var(--space-sm) var(--space-md);
+  vertical-align: top;
+}
+
+.mono-cell {
+  font-family: var(--font-label);
+  font-weight: 500;
+  color: var(--on-surface);
+  white-space: nowrap;
+}
+
+/* Prompt Assembler Section */
+.assembler-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.assembler-form {
+  background: var(--surface-container);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-md);
+  border-bottom: var(--rule);
+}
+
+.form-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.form-span-2 {
+  grid-column: 1 / -1;
+}
+
+.assembler-output {
+  background: var(--surface-container);
+  padding: var(--space-lg);
+  border-bottom: var(--indicator);
+  display: grid;
+  gap: var(--space-md);
+}
+
+.assembled-preview {
+  background: var(--background);
+  border-left: var(--state-bar);
+  padding: var(--space-md);
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--on-surface);
+  min-height: 112px;
+  word-break: break-word;
+}
+
+.extras-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: center;
+}
+
+.extra-chip {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border: 0;
+  border-radius: var(--rounded-full);
+  height: 28px;
+  padding: 0 var(--space-sm);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.extra-chip:hover {
+  background: var(--surface-container-high);
+}
+
+/* Formulas, FODA & Workflows Section */
+.formulas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.formula-card {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+}
+
+.formula-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: center;
+}
+
+.formula-step {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  padding: var(--space-xs) var(--space-sm);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+}
+
+.formula-arrow {
+  color: var(--secondary);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+}
+
+.swot-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-lg);
+}
+
+.swot-quadrants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.swot-cell {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.swot-cell.is-f { border-left: 3px solid var(--data-1); }
+.swot-cell.is-o { border-left: 3px solid var(--data-3); }
+.swot-cell.is-d { border-left: 3px solid var(--data-2); }
+.swot-cell.is-a { border-left: 3px solid var(--data-4); }
+
+.workflow-list {
+  display: grid;
+  gap: 0;
+  border-top: var(--rule);
+}
+
+.workflow-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 5fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+  padding: var(--space-md) 0;
+  border-bottom: var(--rule);
+}
+
+.workflow-chain {
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  color: var(--on-surface);
+  background: var(--surface-container);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.aspect-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--space-md);
+}
+
+.aspect-tile {
+  background: var(--surface-container);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.empty-state {
+  background: var(--surface-container);
+  padding: var(--space-xl);
+  border-left: 3px solid var(--outline);
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+}
+
+.footer-sources {
+  border-top: var(--rule);
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-xl);
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+  display: grid;
+  gap: var(--space-xs);
+}
+
+/* Floating Toast Notification (Carbon shadow-1) */
+.toast-banner {
+  position: fixed;
+  bottom: var(--space-lg);
+  right: var(--space-lg);
+  background: var(--background);
+  color: var(--on-surface);
+  border-left: var(--state-bar-success);
+  box-shadow: var(--shadow-2);
+  padding: var(--space-md) var(--space-lg);
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  z-index: 50;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+}
+
+.toast-banner.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 960px) {
+  .header-top,
+  .assembler-grid,
+  .swot-layout {
+    grid-template-columns: 1fr;
+  }
+  .kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filter-inputs-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .formulas-grid {
+    grid-template-columns: 1fr;
+  }
+  .workflow-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-sm);
+  }
+}
+
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-md);
+    gap: var(--space-lg);
+  }
+  .kpi-strip,
+  .filter-inputs-row,
+  .form-fields-grid,
+  .swot-quadrants {
+    grid-template-columns: 1fr;
+  }
+  .toast-banner {
+    left: var(--space-md);
+    right: var(--space-md);
+    bottom: var(--space-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<main class="page-grid">
+
+  <!-- HEADER & KPI HIERARCHY -->
+  <header class="page-header">
+    <div class="header-top">
+      <div>
+        <span class="label">Sistema de Sintaxis Visual · Guía Operativa</span>
+        <h1 class="headline page-title">Explorador de <strong>Comandos Visuales</strong> y Prompts Multicapa</h1>
+        <p class="page-lede">
+          Directorio técnico de comandos con barra inclinada, combinaciones dobles y triples para redes sociales, infografías y presentaciones, matriz de análisis FODA y ensamblador interactivo de fórmulas listas para copiar.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary" onclick="scrollToSection('sec-ensamblador')">
+          <span>Abrir ensamblador</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="scrollToSection('sec-foda')">
+          <span>Fórmulas y FODA</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="kpi-strip" aria-label="Resumen del catálogo">
+      <div class="kpi-tile is-primary-tile">
+        <span class="label">Comandos indexados</span>
+        <span class="kpi-value" id="kpi-commands">0</span>
+        <span class="kpi-note">Redes, infografías, slides, estilos y edición</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="label">Prompts listos</span>
+        <span class="kpi-value" id="kpi-prompts">0</span>
+        <span class="kpi-note">Combinaciones dobles, triples y FODA</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="label">Fórmulas maestras</span>
+        <span class="kpi-value">3</span>
+        <span class="kpi-note">Multicapa, infográfica y fotorrealista</span>
+      </div>
+      <div class="kpi-tile">
+        <span class="label">Límite motor imagen</span>
+        <span class="kpi-value">10 / turno</span>
+        <span class="kpi-note">Texto literal entre comillas simples '…'</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION JUMP NAV -->
+  <nav class="section-nav" aria-label="Secciones principales">
+    <button type="button" class="nav-jump is-active" id="nav-prompts" onclick="scrollToSection('sec-prompts', this)">Combinaciones y Prompts</button>
+    <button type="button" class="nav-jump" id="nav-comandos" onclick="scrollToSection('sec-comandos', this)">Directorio de Comandos</button>
+    <button type="button" class="nav-jump" id="nav-ensamblador" onclick="scrollToSection('sec-ensamblador', this)">Ensamblador de Fórmulas</button>
+    <button type="button" class="nav-jump" id="nav-foda" onclick="scrollToSection('sec-foda', this)">FODA, Flujos y Formatos</button>
+  </nav>
+
+  <!-- SEARCH & MULTI-FACET FILTER BAR -->
+  <section class="filter-panel" aria-label="Buscador y filtros del explorador">
+    <div class="filter-inputs-row">
+      <div class="field-group">
+        <label class="field-label" for="search-input">Buscar comando, caso de uso o palabra clave</label>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </span>
+          <input
+            type="search"
+            id="search-input"
+            class="carbon-input"
+            placeholder="Ej.: /swot, carrusel, 4:5, pitch-deck, neón, FODA…"
+            oninput="handleFilterChange()"
+          >
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="combo-type-select">Tipo de combinación</label>
+        <select id="combo-type-select" class="carbon-select" onchange="handleFilterChange()">
+          <option value="all">Todas las estructuras</option>
+          <option value="doble-redes">Doble: Redes + Infografía</option>
+          <option value="doble-pres">Doble: Presentación + Infografía</option>
+          <option value="triple">Combinación Triple</option>
+          <option value="foda">Análisis FODA (/swot) y Decisión</option>
+          <option value="redes">Redes, Producto y Miniaturas</option>
+          <option value="edicion">Edición, Consistencia y Negativos</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="ratio-select">Relación de aspecto</label>
+        <select id="ratio-select" class="carbon-select" onchange="handleFilterChange()">
+          <option value="all">Todos los formatos</option>
+          <option value="4:5">4:5 · Feed vertical</option>
+          <option value="9:16">9:16 · Stories / Reels</option>
+          <option value="16:9">16:9 · Slides / YouTube</option>
+          <option value="1:1">1:1 · Cuadrado</option>
+          <option value="21:9">21:9 · Panorámico cine</option>
+          <option value="na">Sin formato fijo (Edición)</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn btn-secondary btn-row-height" onclick="resetAllFilters()">
+        <span>Restablecer</span>
+      </button>
+    </div>
+
+    <div class="category-tabs" role="tablist" aria-label="Filtrar por categoría">
+      <button type="button" class="cat-tab is-active" data-cat="all" onclick="setCategory('all', this)">
+        <span>Todas</span><span class="tab-count" id="count-all">0</span>
+      </button>
+      <button type="button" class="cat-tab" data-cat="redes" onclick="setCategory('redes', this)">
+        <span>Redes Sociales</span><span class="tab-count" id="count-redes">0</span>
+      </button>
+      <button type="button" class="cat-tab" data-cat="infografias" onclick="setCategory('infografias', this)">
+        <span>Infografías y FODA</span><span class="tab-count" id="count-infografias">0</span>
+      </button>
+      <button type="button" class="cat-tab" data-cat="presentaciones" onclick="setCategory('presentaciones', this)">
+        <span>Presentaciones (PP,s)</span><span class="tab-count" id="count-presentaciones">0</span>
+      </button>
+      <button type="button" class="cat-tab" data-cat="estilos" onclick="setCategory('estilos', this)">
+        <span>Estilos y Cámara</span><span class="tab-count" id="count-estilos">0</span>
+      </button>
+      <button type="button" class="cat-tab" data-cat="edicion" onclick="setCategory('edicion', this)">
+        <span>Edición y Visión</span><span class="tab-count" id="count-edicion">0</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- LIVE STATUS BAR -->
+  <div class="results-bar" id="status-bar" aria-live="polite">
+    <span id="status-summary">Mostrando catálogo completo.</span>
+    <span class="label" id="status-filter-hint">Filtros activos: ninguno</span>
+  </div>
+
+  <!-- SECTION 1: COMBINACIONES & PROMPTS LISTOS PARA COPIAR -->
+  <section class="section-block" id="sec-prompts" aria-labelledby="heading-prompts">
+    <div class="section-head">
+      <div>
+        <span class="label">Prompts Estructurados · Copia Directa</span>
+        <h2 class="headline section-title" id="heading-prompts">Combinaciones <strong>Dobles, Triples y FODA</strong> listas para usar</h2>
+      </div>
+      <span class="section-meta" id="prompts-counter">0 resultados</span>
+    </div>
+
+    <div class="card-grid" id="prompts-grid"></div>
+  </section>
+
+  <!-- SECTION 2: DIRECTORIO DE COMANDOS VISUALES -->
+  <section class="section-block" id="sec-comandos" aria-labelledby="heading-comandos">
+    <div class="section-head">
+      <div>
+        <span class="label">Taxonomía Sintáctica · Referencia Rápida</span>
+        <h2 class="headline section-title" id="heading-comandos">Directorio de <strong>Comandos Visuales</strong></h2>
+      </div>
+      <div style="display:flex; align-items:center; gap:var(--space-md); flex-wrap:wrap;">
+        <span class="section-meta" id="commands-counter">0 comandos</span>
+        <div class="view-toggle-group" role="group" aria-label="Cambiar vista del directorio">
+          <button type="button" class="view-btn is-active" id="view-cards-btn" onclick="setDirectoryView('cards')">Tarjetas</button>
+          <button type="button" class="view-btn" id="view-table-btn" onclick="setDirectoryView('table')">Tabla técnica</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="commands-container"></div>
+  </section>
+
+  <!-- SECTION 3: ENSAMBLADOR INTERACTIVO DE FÓRMULAS -->
+  <section class="section-block" id="sec-ensamblador" aria-labelledby="heading-ensamblador">
+    <div class="section-head">
+      <div>
+        <span class="label">Constructor Anatómico · 5 Variables Operativas</span>
+        <h2 class="headline section-title" id="heading-ensamblador">Ensamblador Interactivo de <strong>Prompts Multicapa</strong></h2>
+      </div>
+      <span class="section-meta">Fórmula: [Tema] + [Formato] + [Estructura] + [Estilo y Texto] + [Aspect Ratio]</span>
+    </div>
+
+    <div class="assembler-grid">
+      <div class="assembler-form">
+        <div>
+          <span class="label" style="margin-bottom: var(--space-xs);">Cargar plantilla de combinación</span>
+          <div class="preset-row">
+            <button type="button" class="btn btn-secondary btn-row-height" onclick="loadAssemblerPreset('doble-redes')">Doble: Redes + Infografía</button>
+            <button type="button" class="btn btn-secondary btn-row-height" onclick="loadAssemblerPreset('doble-pres')">Doble: Pitch Deck + Timeline</button>
+            <button type="button" class="btn btn-secondary btn-row-height" onclick="loadAssemblerPreset('triple')">Triple: Campaña Integral</button>
+            <button type="button" class="btn btn-secondary btn-row-height" onclick="loadAssemblerPreset('foda')">Análisis FODA (/swot)</button>
+            <button type="button" class="btn btn-ghost btn-row-height" onclick="clearAssembler()">Limpiar</button>
+          </div>
+        </div>
+
+        <div class="form-fields-grid">
+          <div class="field-group form-span-2">
+            <label class="field-label" for="asm-topic">1. Tema o descripción del arte</label>
+            <input type="text" id="asm-topic" class="carbon-input" value="Guía paso a paso de estrategia digital" oninput="updateAssembledPrompt()">
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="asm-format">2. Comando de formato / ecosistema</label>
+            <select id="asm-format" class="carbon-select" onchange="updateAssembledPrompt()">
+              <option value="/instagram-post, /carousel">/instagram-post, /carousel (Carrusel Feed)</option>
+              <option value="/instagram-story">/instagram-story (Historia vertical)</option>
+              <option value="/instagram-reel-cover">/instagram-reel-cover (Portada Reel)</option>
+              <option value="/social-carousel, /presentation" selected>/social-carousel, /presentation (Triple LinkedIn/IG)</option>
+              <option value="/presentation-cover, /announcement-post">/presentation-cover, /announcement-post (Portada + Anuncio)</option>
+              <option value="/pitch-deck, /slide-design">/pitch-deck, /slide-design (Pitch Deck ejecutivo)</option>
+              <option value="/presentation, /dashboard">/presentation, /dashboard (Panel corporativo)</option>
+              <option value="/youtube-thumbnail, /viral-thumbnail">/youtube-thumbnail, /viral-thumbnail (Miniatura YouTube)</option>
+              <option value="">Ninguno</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="asm-structure">3. Comando de infografía / estructura</label>
+            <select id="asm-structure" class="carbon-select" onchange="updateAssembledPrompt()">
+              <option value="/infographic, /storyboard" selected>/infographic, /storyboard (Secuencia visual)</option>
+              <option value="/infographic, /keypoints">/infographic, /keypoints (Infografía puntos clave)</option>
+              <option value="/infographic, /swot">/infographic, /swot (Análisis FODA 4 bloques)</option>
+              <option value="/infographic, /summary, /keypoints">/infographic, /summary, /keypoints (Síntesis ejecutiva)</option>
+              <option value="/mindmap, /keypoints">/mindmap, /keypoints (Mapa mental)</option>
+              <option value="/timeline, /chronology">/timeline, /chronology (Línea de tiempo)</option>
+              <option value="/flowchart, /keypoints">/flowchart, /keypoints (Diagrama de flujo)</option>
+              <option value="/beforeafter, /proscons">/beforeafter, /proscons (Antes/Después + Pros/Contras)</option>
+              <option value="/data-visualization, /summary">/data-visualization, /summary (Visualización de métricas)</option>
+              <option value="">Ninguno</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="asm-style">4. Estilo, iluminación o modificador</label>
+            <select id="asm-style" class="carbon-select" onchange="updateAssembledPrompt()">
+              <option value="estilo editorial elegante" selected>Estilo editorial elegante</option>
+              <option value="estilo minimalista con iconos claros, luz natural">Minimalista con iconos claros + luz natural</option>
+              <option value="estilo corporativo moderno, fondo oscuro con iluminación neón">Corporativo moderno + fondo oscuro neón</option>
+              <option value="/make-it-instagram-ready, estilo 3D render">/make-it-instagram-ready + estilo 3D render</option>
+              <option value="diseño limpio tipo interfaz digital">Diseño limpio tipo interfaz digital</option>
+              <option value="/flat-lay, luz natural de mañana, estilo limpio">/flat-lay + luz natural de mañana</option>
+              <option value="esquema de colores profesional, ultra-detailed">Colores profesionales + ultra-detailed</option>
+              <option value="iluminación cinematográfica, lente 85mm f/1.4, bokeh">Cinematográfico + 85mm f/1.4 bokeh</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="asm-ratio">5. Relación de aspecto (Aspect Ratio)</label>
+            <select id="asm-ratio" class="carbon-select" onchange="updateAssembledPrompt()">
+              <option value="en formato 4:5" selected>en formato 4:5 (Feed vertical +20%)</option>
+              <option value="en formato 9:16">en formato 9:16 (Stories / Reels / TikTok)</option>
+              <option value="en formato 16:9">en formato 16:9 (Presentaciones / YouTube)</option>
+              <option value="en formato 1:1">en formato 1:1 (Feed cuadrado)</option>
+              <option value="en formato 21:9">en formato 21:9 (Panorámico cine)</option>
+            </select>
+          </div>
+
+          <div class="field-group form-span-2">
+            <label class="field-label" for="asm-text">Texto exacto dentro de la imagen (opcional — se envuelve entre comillas simples)</label>
+            <input type="text" id="asm-text" class="carbon-input" placeholder="Ej.: LANZAMIENTO 2026, RUTINA DIARIA o TOP 10" oninput="updateAssembledPrompt()">
+          </div>
+
+          <div class="field-group form-span-2">
+            <span class="field-label">Comandos extra añadidos desde el directorio (clic para quitar)</span>
+            <div class="extras-strip" id="asm-extras-list">
+              <span class="kpi-note">Ningún comando extra añadido. Usa «+ Añadir» en cualquier tarjeta del directorio.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="assembler-output" aria-label="Vista previa del prompt ensamblado">
+        <div>
+          <span class="label">Resultado listo para copiar</span>
+          <h3 class="card-title" style="margin-top: var(--space-xs);">Prompt estructurado</h3>
+        </div>
+
+        <div class="assembled-preview" id="asm-preview-box"></div>
+
+        <div class="tag-row" id="asm-anatomy-tags"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+          <button type="button" class="btn btn-primary" style="flex:1 1 auto;" onclick="copyAssembledPrompt(this)">
+            <span>Copiar prompt ensamblado</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="0"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="copyNegativePrompt(this)">
+            <span>Copiar negativo base</span>
+          </button>
+        </div>
+
+        <p class="card-desc">
+          Consejo de sintaxis: encierra cualquier título literal entre comillas simples tras <code>con el texto exacto '…'</code> y coloca la relación de aspecto al final.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SECTION 4: FÓRMULAS, ANÁLISIS FODA, FLUJOS Y FORMATOS -->
+  <section class="section-block" id="sec-foda" aria-labelledby="heading-foda">
+    <div class="section-head">
+      <div>
+        <span class="label">Metodología y Estándares de Producción</span>
+        <h2 class="headline section-title" id="heading-foda">Fórmulas, <strong>Análisis FODA (/swot)</strong> y Flujos Encadenados</h2>
+      </div>
+      <span class="section-meta">Arquitectura sintáctica reproducible</span>
+    </div>
+
+    <!-- 3 Formulas -->
+    <div class="formulas-grid">
+      <article class="formula-card">
+        <span class="label">Fórmula 01 · Multicapa (Campañas)</span>
+        <h3 class="card-title">Prompt complejo de combinación</h3>
+        <div class="formula-steps">
+          <span class="formula-step">[Tema / Arte]</span>
+          <span class="formula-arrow">+</span>
+          <span class="formula-step">[Formato / Ecosistema]</span>
+          <span class="formula-arrow">+</span>
+          <span class="formula-step">[Infografía / Estructura]</span>
+          <span class="formula-arrow">+</span>
+          <span class="formula-step">[Estilo y Texto '…']</span>
+          <span class="formula-arrow">+</span>
+          <span class="formula-step">[Aspect Ratio]</span>
+        </div>
+        <p class="card-desc">Estandariza activos entre redes sociales, infografías y diapositivas ejecutivas reduciendo la ambigüedad compositiva.</p>
+      </article>
+
+      <article class="formula-card">
+        <span class="label">Fórmula 02 · Infografías Visuales</span>
+        <h3 class="card-title">Síntesis de datos y esquemas</h3>
+        <div class="formula-steps">
+          <span class="formula-step">Tema o Contenido</span>
+          <span class="formula-arrow">→</span>
+          <span class="formula-step">Comando Infográfico</span>
+          <span class="formula-arrow">→</span>
+          <span class="formula-step">Puntos / Datos Clave</span>
+          <span class="formula-arrow">→</span>
+          <span class="formula-step">Estilo y Formato</span>
+        </div>
+        <p class="card-desc">Combina <code>/infographic</code>, <code>/mindmap</code> o <code>/timeline</code> con estructuras de datos como <code>/keypoints</code>, <code>/summary</code> o <code>/swot</code>.</p>
+      </article>
+
+      <article class="formula-card">
+        <span class="label">Fórmula 03 · Fotorrealismo y Escena</span>
+        <h3 class="card-title">Cinco aspectos de dirección</h3>
+        <div class="formula-steps">
+          <span class="formula-step">Sujeto específico</span>
+          <span class="formula-arrow">→</span>
+          <span class="formula-step">Estilo visual</span>
+          <span class="formula-arrow">→</span>
+          <span class="formula-step">Iluminación</span>
+          <span class="formula-arrow">→</span>
+          <span class="formula-step">Atmósfera</span>
+          <span class="formula-arrow">→</span>
+          <span class="formula-step">Óptica y 4K</span>
+        </div>
+        <p class="card-desc">Especifica lente (<code>85mm f/1.4</code>, <code>50mm f/1.8</code>), iluminación (<code>golden hour</code>, <code>soft_box</code>) y textura real de materiales.</p>
+      </article>
+    </div>
+
+    <!-- FODA (/swot) Deep Breakdown -->
+    <div class="swot-layout">
+      <div class="swot-quadrants" aria-label="Cuadrantes del comando /swot">
+        <div class="swot-cell is-f">
+          <span class="label">F · Interno positivo</span>
+          <h3 class="card-title">Fortalezas</h3>
+          <p class="card-desc">Ventajas competitivas y capacidades propias que el diagrama destaca en el cuadrante superior.</p>
+        </div>
+        <div class="swot-cell is-o">
+          <span class="label">O · Externo positivo</span>
+          <h3 class="card-title">Oportunidades</h3>
+          <p class="card-desc">Tendencias de mercado y palancas de crecimiento organizadas con iconografía clara.</p>
+        </div>
+        <div class="swot-cell is-d">
+          <span class="label">D · Interno negativo</span>
+          <h3 class="card-title">Debilidades</h3>
+          <p class="card-desc">Limitaciones operativas o brechas internas que requieren mitigación o rediseño.</p>
+        </div>
+        <div class="swot-cell is-a">
+          <span class="label">A · Externo negativo</span>
+          <h3 class="card-title">Amenazas</h3>
+          <p class="card-desc">Riesgos del entorno y competencia estructurados frente a las fortalezas para decisiones rápidas.</p>
+        </div>
+      </div>
+
+      <div class="carbon-card">
+        <div class="card-top">
+          <span class="label">Aplicación táctica del comando /swot</span>
+          <h3 class="card-title">Cómo combinar Análisis FODA con formatos visuales</h3>
+          <p class="card-desc">
+            El comando <code>/swot</code> pertenece a los <strong>Comandos de Estructura de Datos</strong> junto con <code>/keypoints</code>, <code>/proscons</code> y <code>/summary</code>. Al combinarlo con <code>/infographic</code> o <code>/presentation</code>, organiza la matriz de 4 cuadrantes con jerarquía legible sin saturar el lienzo.
+          </p>
+          <div class="prompt-box">
+            <span class="label">Prompt FODA listo para Pitch Deck (16:9)</span>
+            <p class="prompt-code" id="swot-featured-prompt">Análisis FODA de expansión de producto SaaS, /presentation, /slide-design, /infographic, /swot, /keypoints, diseño corporativo limpio en 4 cuadrantes con iconos vectoriales, en formato 16:9</p>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn btn-primary" onclick="copyLiteralPrompt('swot-featured-prompt', this)">
+            <span>Copiar prompt FODA</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="0"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="loadAssemblerPreset('foda'); scrollToSection('sec-ensamblador')">
+            <span>Editar en ensamblador</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chained Workflows -->
+    <div>
+      <span class="label" style="margin-bottom: var(--space-xs);">Flujos paso a paso · Salida anterior como entrada</span>
+      <div class="workflow-list" id="workflows-container"></div>
+    </div>
+
+    <!-- Aspect Ratio Guide -->
+    <div>
+      <span class="label" style="margin-bottom: var(--space-sm);">Guía técnica de relaciones de aspecto (Aspect Ratio)</span>
+      <div class="aspect-grid">
+        <div class="aspect-tile">
+          <span class="label">Feed Vertical · +20% área</span>
+          <span class="kpi-value">4:5</span>
+          <p class="card-desc">Publicaciones de feed en Instagram y Facebook, carruseles informativos e infografías sin recorte en scroll.</p>
+        </div>
+        <div class="aspect-tile">
+          <span class="label">Móvil Pantalla Completa</span>
+          <span class="kpi-value">9:16</span>
+          <p class="card-desc">Stories, Reels, portadas de video vertical, TikTok y mapas mentales verticales.</p>
+        </div>
+        <div class="aspect-tile">
+          <span class="label">Panorámico Ejecutivo</span>
+          <span class="kpi-value">16:9</span>
+          <p class="card-desc">Diapositivas, Pitch Decks, dashboards, miniaturas de YouTube y banners de LinkedIn.</p>
+        </div>
+        <div class="aspect-tile">
+          <span class="label">Simétrico Multicanal</span>
+          <span class="kpi-value">1:1</span>
+          <p class="card-desc">Cuadrículas clásicas de feed, tarjetas cuadradas y diagramas radiales equilibrados.</p>
+        </div>
+        <div class="aspect-tile">
+          <span class="label">Ultra-panorámico Cine</span>
+          <span class="kpi-value">21:9</span>
+          <p class="card-desc">Escenas cinematográficas con destello anamórfico, paisajes épicos y portadas de gran formato.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOURCES FOOTER -->
+  <footer class="footer-sources">
+    <span class="label">Fuentes documentales integradas</span>
+    <p style="margin:0;">
+      Contenido compilado a partir de las guías proporcionadas: <em>Estrategias Combinación</em>, <em>Comandos redes, infografías, pp,s</em>, <em>Imágenes IA (Motor Imagen y visión multimodal)</em>, <em>200+ AI Image Keywords for Designers</em>, <em>Estilos Visuales IA</em>, <em>INFOGRAFIAS Visuales</em>, <em>Síntesis Visual AI</em>, <em>Guía de comandos y prompts de IA</em> y <em>69 ejemplos de prompts para imágenes con IA</em>.
+    </p>
+  </footer>
+
+</main>
+
+<div class="toast-banner" id="toast-banner" role="status" aria-live="polite">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toast-text">Copiado al portapapeles</span>
+</div>
+
+<script>
+/* =========================================================================
+   SOURCE-GROUNDED DATA (All strings in backtick literals for JS safety)
+   ========================================================================= */
+
+const PROMPTS_DATA = [
+  {
+    id: `p-carrusel-ig`,
+    title: `Carrusel informativo para Instagram`,
+    comboType: `doble-redes`,
+    comboLabel: `Doble · Redes + Infografía`,
+    categories: [`redes`, `infografias`],
+    ratio: `4:5`,
+    analysis: `Combina /carousel e /infographic para secuenciar láminas, mientras /keypoints sintetiza cada beneficio en bloques visuales. El formato 4:5 gana un 20 % más de superficie vertical en el feed.`,
+    prompt: `Los beneficios del ejercicio físico, /instagram-post, /carousel, /infographic, /keypoints, estilo minimalista con iconos claros, luz natural, en formato 4:5`,
+    featured: true
+  },
+  {
+    id: `p-story-mindmap`,
+    title: `Story o Reel con mapa mental y texto exacto`,
+    comboType: `doble-redes`,
+    comboLabel: `Doble · Redes + Infografía`,
+    categories: [`redes`, `infografias`],
+    ratio: `9:16`,
+    analysis: `Adapta /mindmap al soporte vertical /instagram-story (9:16) en árbol vertical con nodos concisos (/keypoints) y ancla tipográfica literal 'RUTINA DIARIA'.`,
+    prompt: `Estructura de hábitos saludables, /instagram-story, /mindmap, /keypoints, fondo pastel con el texto exacto 'RUTINA DIARIA', estilo limpio, en formato 9:16`,
+    featured: false
+  },
+  {
+    id: `p-before-after`,
+    title: `Publicación comparativa de "Antes y Después"`,
+    comboType: `doble-redes`,
+    comboLabel: `Doble · Redes + Infografía`,
+    categories: [`redes`, `infografias`],
+    ratio: `4:5`,
+    analysis: `Cruza la división espacial de /beforeafter con etiquetas evaluativas de /proscons para mostrar el cambio físico y sopesar ventajas y desventajas en formato 4:5.`,
+    prompt: `Transformación de espacio de trabajo, /instagram-post, /infographic, /beforeafter, /proscons, iluminación brillante, en formato 4:5`,
+    featured: false
+  },
+  {
+    id: `p-resumen-ig`,
+    title: `Infografía de síntesis ejecutiva para Instagram`,
+    comboType: `doble-redes`,
+    comboLabel: `Doble · Síntesis + Redes`,
+    categories: [`redes`, `infografias`],
+    ratio: `4:5`,
+    analysis: `Empaqueta conclusiones estratégicas uniendo /infographic, /summary y /keypoints dentro de un encuadre vertical optimizado para lectura rápida en móvil.`,
+    prompt: `Resumen de la estrategia de marketing, /instagram-post, /infographic, /summary, /keypoints, estilo minimalista con iconos claros, luz natural, en formato 4:5`,
+    featured: false
+  },
+  {
+    id: `p-infog-vertical`,
+    title: `Infografía vertical de 4 puntos clave`,
+    comboType: `doble-redes`,
+    comboLabel: `Infografía · Puntos Clave`,
+    categories: [`infografias`],
+    ratio: `9:16`,
+    analysis: `Aplica la fórmula infográfica directa destacando exactamente 4 puntos con iconografía limpia y formato vertical completo para Stories o Pinterest.`,
+    prompt: `Los beneficios del ejercicio físico, /infographic, destacando 4 puntos clave con iconos simples, estilo minimalista y limpio, en formato 9:16`,
+    featured: false
+  },
+  {
+    id: `p-pitch-timeline`,
+    title: `Lámina de línea de tiempo para Pitch Deck`,
+    comboType: `doble-pres`,
+    comboLabel: `Doble · Presentación + Infografía`,
+    categories: [`presentaciones`, `infografias`],
+    ratio: `16:9`,
+    analysis: `El uso simultáneo de /timeline y /chronology fuerza un eje horizontal continuo, enmarcado por /pitch-deck y /slide-design con contraste oscuro y luz neón.`,
+    prompt: `Evolución del proyecto de 2024 a 2026, /pitch-deck, /slide-design, /timeline, /chronology, estilo corporativo moderno, fondo oscuro con iluminación neón, en formato 16:9`,
+    featured: true
+  },
+  {
+    id: `p-slide-flowchart`,
+    title: `Diapositiva con diagrama de flujo de proceso`,
+    comboType: `doble-pres`,
+    comboLabel: `Doble · Presentación + Infografía`,
+    categories: [`presentaciones`, `infografias`],
+    ratio: `16:9`,
+    analysis: `/flowchart establece la conectividad secuencial entre pasos, /keypoints resume cada nodo y ultra-detailed preserva la nitidez tipográfica para proyección en 16:9.`,
+    prompt: `Pasos para la atención al cliente, /presentation, /slide-design, /flowchart, /keypoints, esquema de colores profesional, ultra-detailed, en formato 16:9`,
+    featured: false
+  },
+  {
+    id: `p-slide-dashboard`,
+    title: `Panel de datos y métricas para exposición`,
+    comboType: `doble-pres`,
+    comboLabel: `Doble · Presentación + Datos`,
+    categories: [`presentaciones`, `infografias`],
+    ratio: `16:9`,
+    analysis: `La confluencia de /dashboard y /data-visualization genera una cuadrícula simétrica de KPIs mientras /summary agrega conclusiones ejecutivas en formato panorámico.`,
+    prompt: `Resumen de resultados trimestrales, /presentation, /dashboard, /data-visualization, /summary, diseño limpio tipo interfaz digital, en formato 16:9`,
+    featured: false
+  },
+  {
+    id: `p-triple-carousel`,
+    title: `Secuencia para carrusel LinkedIn / Instagram`,
+    comboType: `triple`,
+    comboLabel: `Combinación Triple`,
+    categories: [`redes`, `presentaciones`, `infografias`],
+    ratio: `4:5`,
+    analysis: `Sincroniza el canal social (/social-carousel), la autoridad de /presentation y la estructura /infographic + /storyboard en viñetas narrativas coordinadas.`,
+    prompt: `Guía paso a paso de estrategia digital, /social-carousel, /presentation, /infographic, /storyboard, estilo editorial elegante, en formato 4:5`,
+    featured: true
+  },
+  {
+    id: `p-triple-cover`,
+    title: `Portada de presentación adaptable a anuncio`,
+    comboType: `triple`,
+    comboLabel: `Combinación Triple`,
+    categories: [`redes`, `presentaciones`],
+    ratio: `16:9`,
+    analysis: `Cruza /presentation-cover con /announcement-post y /make-it-instagram-ready para destacar en feeds y diapositivas, fijando el título exacto 'LANZAMIENTO 2026'.`,
+    prompt: `Lanzamiento de nuevo producto de software, /presentation-cover, /announcement-post, /make-it-instagram-ready, con el texto exacto 'LANZAMIENTO 2026', estilo 3D render, en formato 16:9`,
+    featured: false
+  },
+  {
+    id: `p-foda-slide`,
+    title: `Matriz FODA (/swot) para presentación ejecutiva`,
+    comboType: `foda`,
+    comboLabel: `Análisis FODA · Presentación`,
+    categories: [`infografias`, `presentaciones`],
+    ratio: `16:9`,
+    analysis: `Combina /presentation y /infographic con /swot para distribuir Fortalezas, Oportunidades, Debilidades y Amenazas en 4 bloques equilibrados para juntas directivas.`,
+    prompt: `Análisis estratégico de lanzamiento comercial, /presentation, /slide-design, /infographic, /swot, cuadrícula de 4 bloques (fortalezas, oportunidades, debilidades, amenazas), esquema corporativo limpio, en formato 16:9`,
+    featured: true
+  },
+  {
+    id: `p-foda-carousel`,
+    title: `Diagnóstico FODA para carrusel profesional`,
+    comboType: `foda`,
+    comboLabel: `Análisis FODA · Redes`,
+    categories: [`infografias`, `redes`],
+    ratio: `4:5`,
+    analysis: `Empaqueta /swot y /keypoints dentro de /social-carousel para convertir un diagnóstico competitivo en piezas deslizables de alto valor en LinkedIn o Instagram.`,
+    prompt: `Diagnóstico competitivo de marca digital, /social-carousel, /infographic, /swot, /keypoints, estilo editorial minimalista con iconos claros, en formato 4:5`,
+    featured: false
+  },
+  {
+    id: `p-decision-matrix`,
+    title: `Comparativa de decisión y plan de acción`,
+    comboType: `foda`,
+    comboLabel: `Análisis · Matriz y Acción`,
+    categories: [`infografias`, `presentaciones`],
+    ratio: `16:9`,
+    analysis: `Une /proscons, /decisionmatrix y /actionplan sobre un lienzo /diagram para comparar alternativas con criterios ponderados y definir pasos siguientes.`,
+    prompt: `Evaluación de proveedores tecnológicos, /presentation, /diagram, /proscons, /decisionmatrix, /actionplan, diseño estructurado con jerarquía visual, en formato 16:9`,
+    featured: false
+  },
+  {
+    id: `p-ig-flatlay`,
+    title: `Fotografía Flat-Lay de producto y estilo de vida`,
+    comboType: `redes`,
+    comboLabel: `Redes · Flat-Lay`,
+    categories: [`redes`, `estilos`],
+    ratio: `4:5`,
+    analysis: `Aplica vista cenital (/flat-lay) optimizada para /instagram-post con luz natural de mañana y composición limpia sobre superficie blanca.`,
+    prompt: `Un tazón de açaí fresco con frutos rojos, granola y miel sobre una mesa blanca, /flat-lay, /instagram-post, luz natural de mañana, estilo limpio y minimalista, en formato 4:5`,
+    featured: false
+  },
+  {
+    id: `p-ig-quote`,
+    title: `Story o portada de Reel con frase y texto exacto`,
+    comboType: `redes`,
+    comboLabel: `Redes · Story / Anuncio`,
+    categories: [`redes`],
+    ratio: `9:16`,
+    analysis: `Usa /quote-post junto con /instagram-story para reservar área limpia para tipografía literal ('NUEVO EPISODIO') sobre ondas pastel suaves.`,
+    prompt: `Fondo abstracto con ondas suaves en tonos pastel y luz tenue, con el texto exacto 'NUEVO EPISODIO', /quote-post, /instagram-story, estilo elegante, en formato 9:16`,
+    featured: false
+  },
+  {
+    id: `p-ig-lifestyle`,
+    title: `Retrato de estilo de vida Instagram-Ready`,
+    comboType: `redes`,
+    comboLabel: `Redes · Retrato`,
+    categories: [`redes`, `estilos`],
+    ratio: `4:5`,
+    analysis: `Aplica /lifestyle-photo y /make-it-instagram-ready con luz suave de atardecer y profundidad de campo reducida (bokeh) para feed vertical.`,
+    prompt: `Retrato en plano medio de una persona sonriendo en una cafetería moderna, /lifestyle-photo, /make-it-instagram-ready, luz suave de atardecer, profundidad de campo reducida, en formato 4:5`,
+    featured: false
+  },
+  {
+    id: `p-yt-thumb`,
+    title: `Miniatura llamativa para YouTube con texto literal`,
+    comboType: `redes`,
+    comboLabel: `Redes · YouTube`,
+    categories: [`redes`, `estilos`],
+    ratio: `16:9`,
+    analysis: `Combina /youtube-thumbnail y /viral-thumbnail con iluminación neón cyberpunk y cartel flotante con el texto exacto 'TOP 10' en formato 16:9.`,
+    prompt: `Un espacio de trabajo futurista con iluminación neón cyberpunk, un cartel flotante con el texto exacto 'TOP 10', /youtube-thumbnail, /viral-thumbnail, en formato 16:9`,
+    featured: false
+  },
+  {
+    id: `p-mindmap-3d`,
+    title: `Mapa mental 3D del sistema solar`,
+    comboType: `doble-pres`,
+    comboLabel: `Infografía · Mapa Mental`,
+    categories: [`infografias`, `estilos`],
+    ratio: `1:1`,
+    analysis: `Organiza conceptos radiales alrededor de un núcleo central mediante /mindmap combinado con acabado de ilustración 3D equilibrado en 1:1.`,
+    prompt: `Estructura del sistema solar, /mindmap, mostrando el sol en el centro y los planetas organizados por órbitas, estilo ilustración 3D, en formato 1:1`,
+    featured: false
+  },
+  {
+    id: `p-edit-corporate`,
+    title: `Edición manteniendo rostro e identidad (Headshot)`,
+    comboType: `edicion`,
+    comboLabel: `Edición · Image-to-Image`,
+    categories: [`edicion`, `estilos`],
+    ratio: `na`,
+    analysis: `Preserva rasgos faciales y expresión de una foto subida para convertirla en retrato corporativo listo para LinkedIn con iluminación uniforme de estudio.`,
+    prompt: `Edit the uploaded photo. Keep the same face and identity exactly. Convert into a professional corporate headshot: neutral gray or blue backdrop, soft even studio lighting, business attire, confident closed-mouth smile, sharp focus, LinkedIn-ready.`,
+    featured: false
+  },
+  {
+    id: `p-edit-consistency`,
+    title: `Consistencia visual de personaje entre escenas`,
+    comboType: `edicion`,
+    comboLabel: `Edición · Consistencia`,
+    categories: [`edicion`],
+    ratio: `na`,
+    analysis: `Instrucción de continuidad iterativa para trasladar exactamente al mismo personaje y estilo gráfico de la imagen anterior a una nueva locación.`,
+    prompt: `Manteniendo exactamente el mismo personaje y estilo de la imagen anterior, muéstralo ahora sentado en una cafetería.`,
+    featured: false
+  },
+  {
+    id: `p-negative-base`,
+    title: `Prompt negativo base (control de artefactos)`,
+    comboType: `edicion`,
+    comboLabel: `Calidad · Prompt Negativo`,
+    categories: [`edicion`],
+    ratio: `na`,
+    analysis: `Indica al generador qué omitir para evitar desenfoques, marcas de agua, anatomía deformada o ruido digital en resultados fotorrealistas.`,
+    prompt: `blurry, low quality, pixelated, watermark, text, signature, deformed, extra limbs, bad anatomy, disfigured, noise, artifacts`,
+    featured: false
+  }
+];
+
+const COMMANDS_DATA = [
+  /* Redes Sociales */
+  { cmd: `/instagram-post`, cat: `redes`, role: `Formato social`, desc: `Genera composiciones optimizadas para el feed tradicional de Instagram.`, pairing: `/infographic, /keypoints · 4:5 o 1:1`, ratio: `4:5` },
+  { cmd: `/instagram-story`, cat: `redes`, role: `Formato vertical`, desc: `Formato vertical pensado para historias a pantalla completa en dispositivos móviles.`, pairing: `/mindmap, /quote-post · 9:16`, ratio: `9:16` },
+  { cmd: `/instagram-reel-cover`, cat: `redes`, role: `Portada video`, desc: `Crea portadas llamativas y legibles para Reels y videos cortos verticales.`, pairing: `/announcement-post · 9:16`, ratio: `9:16` },
+  { cmd: `/carousel`, cat: `redes`, role: `Secuencia múltiple`, desc: `Diseña secuencias visuales continuas para publicaciones de varias láminas.`, pairing: `/instagram-post, /infographic · 4:5`, ratio: `4:5` },
+  { cmd: `/social-carousel`, cat: `redes`, role: `Carrusel multicanal`, desc: `Estructura carruseles narrativos ideales para LinkedIn e Instagram.`, pairing: `/presentation, /storyboard · 4:5`, ratio: `4:5` },
+  { cmd: `/quote-post`, cat: `redes`, role: `Tipografía y citas`, desc: `Publicaciones enfocadas en destacar frases, citas o títulos entre comillas.`, pairing: `/instagram-story · 9:16 o 4:5`, ratio: `9:16` },
+  { cmd: `/announcement-post`, cat: `redes`, role: `Promoción / noticia`, desc: `Formato comercial para lanzamientos, promociones o anuncios de marca.`, pairing: `/presentation-cover · 16:9 o 4:5`, ratio: `16:9` },
+  { cmd: `/youtube-thumbnail`, cat: `redes`, role: `Miniatura video`, desc: `Composición panorámica con punto focal claro y espacio para título corto.`, pairing: `/viral-thumbnail · 16:9`, ratio: `16:9` },
+  { cmd: `/viral-thumbnail`, cat: `redes`, role: `Alto impacto`, desc: `Maximiza contraste, expresión y legibilidad inmediata en miniaturas.`, pairing: `/youtube-thumbnail · 16:9`, ratio: `16:9` },
+  { cmd: `/linkedin-post`, cat: `redes`, role: `Red profesional`, desc: `Adapta piezas informativas o editoriales a la estética corporativa de LinkedIn.`, pairing: `/infographic, /swot · 4:5`, ratio: `4:5` },
+  { cmd: `/linkedin-banner`, cat: `redes`, role: `Cabecera`, desc: `Diseña cabeceras panorámicas limpias para perfiles corporativos y páginas.`, pairing: `/minimal · 16:9`, ratio: `16:9` },
+  { cmd: `/pinterest-pin`, cat: `redes`, role: `Pin vertical`, desc: `Formato alargado ideal para guías paso a paso, recetas o tableros visuales.`, pairing: `/infographic · 9:16`, ratio: `9:16` },
+  { cmd: `/flat-lay`, cat: `redes`, role: `Modificador cenital`, desc: `Fotografía vista desde arriba (90°) de objetos ordenados sobre una superficie.`, pairing: `/instagram-post · 4:5`, ratio: `4:5` },
+  { cmd: `/make-it-instagram-ready`, cat: `redes`, role: `Modificador estético`, desc: `Ajusta color, contraste y acabado comercial a los estándares actuales del feed.`, pairing: `/lifestyle-photo · 4:5`, ratio: `4:5` },
+  { cmd: `/make-it-viral`, cat: `redes`, role: `Modificador atención`, desc: `Refuerza impacto visual inmediato y dinamismo para maximizar retención en scroll.`, pairing: `/youtube-thumbnail · 16:9`, ratio: `16:9` },
+
+  /* Infografías, Diagramas y Estructura */
+  { cmd: `/infographic`, cat: `infografias`, role: `Visualización`, desc: `Genera infografías estructuradas que combinan explicaciones, iconos y gráficos.`, pairing: `/keypoints, /summary · 4:5 o 9:16`, ratio: `4:5` },
+  { cmd: `/diagram`, cat: `infografias`, role: `Visualización`, desc: `Crea diagramas explicativos y esquemas conceptuales de alta legibilidad.`, pairing: `/proscons, /decisionmatrix · 16:9`, ratio: `16:9` },
+  { cmd: `/mindmap`, cat: `infografias`, role: `Visualización`, desc: `Organiza ideas alrededor de un tema central en formato de mapa mental ramificado.`, pairing: `/keypoints, /instagram-story · 9:16`, ratio: `9:16` },
+  { cmd: `/flowchart`, cat: `infografias`, role: `Visualización`, desc: `Diseña diagramas de flujo para mostrar procesos, decisiones o pasos secuenciales.`, pairing: `/presentation, /keypoints · 16:9`, ratio: `16:9` },
+  { cmd: `/timeline`, cat: `infografias`, role: `Visualización`, desc: `Ordena hechos, hitos o fechas sobre un eje visual cronológico continuo.`, pairing: `/chronology, /pitch-deck · 16:9`, ratio: `16:9` },
+  { cmd: `/chronology`, cat: `infografias`, role: `Visualización`, desc: `Refuerza la secuencia temporal estricta entre etapas o años históricos.`, pairing: `/timeline · 16:9`, ratio: `16:9` },
+  { cmd: `/data-visualization`, cat: `infografias`, role: `Visualización`, desc: `Genera representaciones gráficas cuantitativas, barras, tendencias y KPIs.`, pairing: `/dashboard, /summary · 16:9`, ratio: `16:9` },
+  { cmd: `/beforeafter`, cat: `infografias`, role: `Visualización`, desc: `Organiza comparativas visuales divididas de antes y después de una transformación.`, pairing: `/proscons, /instagram-post · 4:5`, ratio: `4:5` },
+  { cmd: `/swot`, cat: `infografias`, role: `Estructura · FODA`, desc: `Organiza análisis FODA en 4 cuadrantes: Fortalezas, Oportunidades, Debilidades y Amenazas.`, pairing: `/infographic, /presentation · 16:9`, ratio: `16:9` },
+  { cmd: `/keypoints`, cat: `infografias`, role: `Estructura de datos`, desc: `Sintetiza el contenido en viñetas aisladas o bloques clave de rápida lectura.`, pairing: `/infographic, /carousel · 4:5`, ratio: `4:5` },
+  { cmd: `/proscons`, cat: `infografias`, role: `Estructura de datos`, desc: `Contrapone ventajas y desventajas en columnas o etiquetas visuales diferenciadas.`, pairing: `/beforeafter, /diagram · 4:5`, ratio: `4:5` },
+  { cmd: `/summary`, cat: `infografias`, role: `Estructura de datos`, desc: `Fuerza al modelo a condensar conclusiones, métricas y resúmenes ejecutivos.`, pairing: `/infographic, /dashboard · 16:9`, ratio: `16:9` },
+  { cmd: `/mythvsfact`, cat: `infografias`, role: `Estructura analítica`, desc: `Separa en paralelo creencias populares frente a hechos comprobados.`, pairing: `/infographic · 4:5`, ratio: `4:5` },
+  { cmd: `/decisionmatrix`, cat: `infografias`, role: `Estructura analítica`, desc: `Compara y puntúa opciones mediante criterios ponderados en tabla visual.`, pairing: `/proscons, /actionplan · 16:9`, ratio: `16:9` },
+  { cmd: `/actionplan`, cat: `infografias`, role: `Estructura analítica`, desc: `Ordena pasos ejecutables, responsables y plazos en un esquema accionable.`, pairing: `/flowchart, /swot · 16:9`, ratio: `16:9` },
+  { cmd: `/sketchnote`, cat: `infografias`, role: `Visualización`, desc: `Resumen visual con estilo de apuntes ilustrados, flechas y texto a mano.`, pairing: `/hand-drawn · 4:5`, ratio: `4:5` },
+  { cmd: `/paso-a-paso-visual`, cat: `infografias`, role: `Secuencia`, desc: `Guía ilustrada secuencial que presenta un paso claro por viñeta o imagen.`, pairing: `/carousel, /storyboard · 4:5`, ratio: `4:5` },
+
+  /* Presentaciones y Diapositivas */
+  { cmd: `/presentation`, cat: `presentaciones`, role: `Soporte ejecutivo`, desc: `Genera composiciones limpias diseñadas específicamente para diapositivas.`, pairing: `/slide-design, /flowchart · 16:9`, ratio: `16:9` },
+  { cmd: `/pitch-deck`, cat: `presentaciones`, role: `Inversión / negocio`, desc: `Maquetación de alto impacto visual para presentaciones comerciales o de inversión.`, pairing: `/timeline, /slide-design · 16:9`, ratio: `16:9` },
+  { cmd: `/slide-design`, cat: `presentaciones`, role: `Maquetación`, desc: `Define composiciones individuales equilibradas con jerarquía clara para una lámina.`, pairing: `/presentation, /keypoints · 16:9`, ratio: `16:9` },
+  { cmd: `/presentation-cover`, cat: `presentaciones`, role: `Carátula`, desc: `Diseña portadas contundentes con foco tipográfico para abrir una exposición.`, pairing: `/announcement-post · 16:9`, ratio: `16:9` },
+  { cmd: `/storyboard`, cat: `presentaciones`, role: `Narrativa visual`, desc: `Estructura el guion gráfico o la secuencia narrativa en viñetas consecutivas.`, pairing: `/social-carousel, /infographic · 4:5`, ratio: `4:5` },
+  { cmd: `/dashboard`, cat: `presentaciones`, role: `Panel de control`, desc: `Crea interfaces modulares con gráficos, indicadores clave y tarjetas métricas.`, pairing: `/data-visualization, /summary · 16:9`, ratio: `16:9` },
+  { cmd: `/landing-page`, cat: `presentaciones`, role: `UI / Web`, desc: `Maqueta pantallas de aterrizaje modernas con hero, bloques y llamada a la acción.`, pairing: `/ui-mockup · 16:9`, ratio: `16:9` },
+  { cmd: `/ui-mockup`, cat: `presentaciones`, role: `Prototipo digital`, desc: `Presenta interfaces de software o aplicaciones móviles en maquetas limpias.`, pairing: `/dashboard · 16:9`, ratio: `16:9` },
+
+  /* Estilos Visuales, Cámara y Óptica */
+  { cmd: `/editorial`, cat: `estilos`, role: `Acabado revista`, desc: `Otorga una apariencia elegante de publicación editorial o revista de moda.`, pairing: `/social-carousel · 4:5`, ratio: `4:5` },
+  { cmd: `/luxury`, cat: `estilos`, role: `Alta gama`, desc: `Estilo sofisticado, materiales nobles e iluminación cuidada de marca premium.`, pairing: `/product-shot · 4:5`, ratio: `4:5` },
+  { cmd: `/minimal`, cat: `estilos`, role: `Composición limpia`, desc: `Elimina ruido visual dejando únicamente elementos esenciales y aire compositivo.`, pairing: `/infographic · 4:5`, ratio: `4:5` },
+  { cmd: `/cinematic`, cat: `estilos`, role: `Cinematográfico`, desc: `Encuadre de película, contraste dramático, grano fílmico y gradación de color.`, pairing: `aspect ratio 21:9 · 21:9`, ratio: `21:9` },
+  { cmd: `/vintage`, cat: `estilos`, role: `Época / retro`, desc: `Colores desvaídos, grano analógico y estética gráfica de décadas pasadas.`, pairing: `/timeline, /polaroid · 16:9`, ratio: `16:9` },
+  { cmd: `/polaroid`, cat: `estilos`, role: `Foto instantánea`, desc: `Recrea el encuadre, tonos cálidos y estética nostálgica de fotografía instantánea.`, pairing: `/lifestyle-photo · 1:1`, ratio: `1:1` },
+  { cmd: `/y2k`, cat: `estilos`, role: `Estética 2000s`, desc: `Cámara digital temprana con flash directo marcado, color frío y grano fino.`, pairing: `/portrait · 4:5`, ratio: `4:5` },
+  { cmd: `/moody`, cat: `estilos`, role: `Luz dramática`, desc: `Iluminación oscura, sombras profundas y atmósfera intensa o introspectiva.`, pairing: `/chiaroscuro · 16:9`, ratio: `16:9` },
+  { cmd: `/neon`, cat: `estilos`, role: `Luz de neón`, desc: `Añade iluminación brillante con colores neón intensos y reflejos nocturnos.`, pairing: `/cyberpunk, /youtube-thumbnail · 16:9`, ratio: `16:9` },
+  { cmd: `/cyberpunk`, cat: `estilos`, role: `Ciencia ficción`, desc: `Escena nocturna futurista saturada de neones, hologramas y estética Blade Runner.`, pairing: `/neon · 21:9`, ratio: `21:9` },
+  { cmd: `/isometric`, cat: `estilos`, role: `3D sin fuga`, desc: `Presenta objetos, mapas o arquitecturas en perspectiva tridimensional isométrica.`, pairing: `/3d-illustration · 1:1`, ratio: `1:1` },
+  { cmd: `/low-poly`, cat: `estilos`, role: `Geometría 3D`, desc: `Simplifica figuras y entornos mediante polígonos facetados limpios.`, pairing: `/isometric · 1:1`, ratio: `1:1` },
+  { cmd: `/pixel-art`, cat: `estilos`, role: `Retro 8/16-bit`, desc: `Estética clásica de videojuegos pixelados con paleta controlada.`, pairing: `/retro · 1:1`, ratio: `1:1` },
+  { cmd: `/watercolor`, cat: `estilos`, role: `Pintura`, desc: `Aplica un acabado artístico de pintura tradicional en acuarela suave.`, pairing: `/hand-drawn · 4:5`, ratio: `4:5` },
+  { cmd: `/sketch`, cat: `estilos`, role: `Dibujo manual`, desc: `Convierte la escena en un boceto a lápiz con trazos visibles sobre papel.`, pairing: `/hand-drawn · 4:5`, ratio: `4:5` },
+  { cmd: `/comic`, cat: `estilos`, role: `Historieta`, desc: `Transforma la imagen en ilustración estilo cómic con entintado y viñetas.`, pairing: `/storyboard · 4:5`, ratio: `4:5` },
+  { cmd: `/black-and-white`, cat: `estilos`, role: `Monocromático`, desc: `Elimina el color para enfatizar contraste tonal, textura y composición.`, pairing: `/studio · 4:5`, ratio: `4:5` },
+  { cmd: `/make-it-brutalist`, cat: `estilos`, role: `Estilo crudo`, desc: `Aplica estética industrial cruda, bloques pesados y tipografía contundente.`, pairing: `/poster · 4:5`, ratio: `4:5` },
+  { cmd: `/make-it-surreal`, cat: `estilos`, role: `Onírico`, desc: `Introduce composiciones fantásticas e imposibles fuera de la realidad cotidiana.`, pairing: `/editorial · 4:5`, ratio: `4:5` },
+  { cmd: `/macro`, cat: `estilos`, role: `Óptica 1:1`, desc: `Distancia de enfoque ultracorta para capturar texturas y detalles extremos.`, pairing: `/soft_box, /enhance4k · 1:1`, ratio: `1:1` },
+  { cmd: `/wide_shot`, cat: `estilos`, role: `Plano general`, desc: `Encuadre amplio que prioriza el entorno, la arquitectura o el paisaje completo.`, pairing: `/cinematic · 21:9`, ratio: `21:9` },
+  { cmd: `/low_angle`, cat: `estilos`, role: `Contrapicado`, desc: `Cámara por debajo del nivel de los ojos apuntando hacia arriba para dar escala.`, pairing: `/cinematic · 16:9`, ratio: `16:9` },
+  { cmd: `/cenital`, cat: `estilos`, role: `Ángulo 90°`, desc: `Toma perpendicular desde arriba, ideal para orden espacial y esquemas.`, pairing: `/flat_lay · 4:5`, ratio: `4:5` },
+  { cmd: `/bokeh`, cat: `estilos`, role: `Óptica f/1.4–f/2.0`, desc: `Profundidad de campo reducida con fondo suavemente desenfocado (50mm/85mm).`, pairing: `/golden_hour · 4:5`, ratio: `4:5` },
+  { cmd: `/golden_hour`, cat: `estilos`, role: `Iluminación cálida`, desc: `Luz natural dorada de atardecer o amanecer con contraluces suaves.`, pairing: `/bokeh · 4:5`, ratio: `4:5` },
+  { cmd: `/chiaroscuro`, cat: `estilos`, role: `Alto contraste`, desc: `Iluminación dramática con luces direccionales y sombras densas estilo Rembrandt.`, pairing: `/moody · 4:5`, ratio: `4:5` },
+  { cmd: `/soft_box`, cat: `estilos`, role: `Luz difusa`, desc: `Iluminación suave de estudio con sombras poco marcadas para producto o retrato.`, pairing: `/studio, /macro · 1:1`, ratio: `1:1` },
+  { cmd: `/studio`, cat: `estilos`, role: `Estudio profesional`, desc: `Luz continua limpia y controlada de estudio comercial sobre fondo neutro.`, pairing: `/product-shot · 1:1`, ratio: `1:1` },
+
+  /* Edición, Consistencia y Visión Multimodal */
+  { cmd: `/id_lock`, cat: `edicion`, role: `Consistencia facial`, desc: `Bloqueo biométrico facial para mantener rasgos e identidad al cambiar escena o ropa.`, pairing: `Foto subida + nuevo entorno`, ratio: `na` },
+  { cmd: `/asset_lock`, cat: `edicion`, role: `Consistencia objeto`, desc: `Bloquea un producto, personaje o estilo para generar variaciones de escena coherentes.`, pairing: `/carousel · 4:5`, ratio: `na` },
+  { cmd: `/style_transfer`, cat: `edicion`, role: `Transferencia visual`, desc: `Transfiere textura, grano y paleta de color desde una imagen de referencia.`, pairing: `/editorial · 4:5`, ratio: `na` },
+  { cmd: `/clean_scratches`, cat: `edicion`, role: `Restauración`, desc: `Elimina arañazos, manchas, dobleces y polvo en fotografías antiguas.`, pairing: `/deblur, /colorize`, ratio: `na` },
+  { cmd: `/deblur`, cat: `edicion`, role: `Nitidez`, desc: `Recupera enfoque y corrige el desenfoque por movimiento en fotos existentes.`, pairing: `/denoise, /upscale`, ratio: `na` },
+  { cmd: `/denoise`, cat: `edicion`, role: `Limpieza`, desc: `Reduce el ruido digital y el grano excesivo manteniendo la textura natural.`, pairing: `/upscale`, ratio: `na` },
+  { cmd: `/inpaint`, cat: `edicion`, role: `Edición contextual`, desc: `Reconstruye áreas faltantes o sustituye, añade y elimina objetos concretos.`, pairing: `Sustitución / eliminación`, ratio: `na` },
+  { cmd: `/colorize`, cat: `edicion`, role: `Colorización`, desc: `Añade color realista y fiel a la época a fotografías en blanco y negro.`, pairing: `/clean_scratches`, ratio: `na` },
+  { cmd: `/enhance4k`, cat: `edicion`, role: `Alta definición`, desc: `Mejora el detalle fino, las texturas y la resolución hasta calidad 4K.`, pairing: `/macro, /soft_box`, ratio: `na` },
+  { cmd: `/upscale`, cat: `edicion`, role: `Escalado`, desc: `Aumenta las dimensiones de salida de la imagen conservando nitidez y bordes.`, pairing: `/enhance4k`, ratio: `na` },
+  { cmd: `/vectorize`, cat: `edicion`, role: `Conversión limpia`, desc: `Convierte gráficos o bocetos en formas limpias y trazos escalables.`, pairing: `/minimal`, ratio: `na` },
+  { cmd: `/deconstruct`, cat: `edicion`, role: `Inspección visual`, desc: `Desglose numerado de las piezas, capas o elementos visibles en una imagen.`, pairing: `/how_it_works`, ratio: `na` },
+  { cmd: `/how_it_works`, cat: `edicion`, role: `Análisis técnico`, desc: `Explicación paso a paso de esquemas, mecanismos o diagramas subidos.`, pairing: `/deconstruct`, ratio: `na` },
+  { cmd: `/extract_data`, cat: `edicion`, role: `OCR / Tablas`, desc: `Extrae datos de tablas o gráficos en una imagen a Markdown, CSV o JSON.`, pairing: `/ocr_clean`, ratio: `na` },
+  { cmd: `/ocr_clean`, cat: `edicion`, role: `Transcripción`, desc: `Transcribe de forma estructurada texto manuscrito, pizarras o capturas.`, pairing: `/extract_data`, ratio: `na` },
+  { cmd: `/spot_errors`, cat: `edicion`, role: `Auditoría visual`, desc: `Detecta anomalías visuales, errores de código en captura o anacronismos.`, pairing: `/inspect`, ratio: `na` }
+];
+
+const WORKFLOWS_DATA = [
+  {
+    goal: `Foto de producto de estudio`,
+    chain: `/macro → /soft_box → /bokeh → /enhance4k`
+  },
+  {
+    goal: `Restauración de foto antigua`,
+    chain: `/clean_scratches → /deblur → /denoise → /colorize → /upscale`
+  },
+  {
+    goal: `Explicación visual paso a paso`,
+    chain: `/resume-este-documento → /mindmap → /paso-a-paso-visual`
+  },
+  {
+    goal: `Decisión estratégica y plan`,
+    chain: `/proscons → /decisionmatrix → /recommendations → /actionplan`
+  }
+];
+
+/* =========================================================================
+   APPLICATION STATE
+   ========================================================================= */
+
+const appState = {
+  search: ``,
+  category: `all`,
+  comboType: `all`,
+  ratio: `all`,
+  dirView: `cards`,
+  assemblerExtras: []
+};
+
+let toastTimer = null;
+
+/* =========================================================================
+   INITIALIZATION & RENDERING
+   ========================================================================= */
+
+function initApp() {
+  const kpiCmd = document.getElementById(`kpi-commands`);
+  const kpiPrm = document.getElementById(`kpi-prompts`);
+  if (kpiCmd) kpiCmd.textContent = String(COMMANDS_DATA.length);
+  if (kpiPrm) kpiPrm.textContent = String(PROMPTS_DATA.length);
+
+  updateCategoryTabCounts();
+  renderWorkflows();
+  renderAllViews();
+  updateAssembledPrompt();
+}
+
+function updateCategoryTabCounts() {
+  const cats = [`all`, `redes`, `infografias`, `presentaciones`, `estilos`, `edicion`];
+  cats.forEach(function (cat) {
+    const el = document.getElementById(`count-` + cat);
+    if (!el) return;
+    if (cat === `all`) {
+      el.textContent = String(COMMANDS_DATA.length + PROMPTS_DATA.length);
+    } else {
+      const c1 = COMMANDS_DATA.filter(function (c) { return c.cat === cat; }).length;
+      const c2 = PROMPTS_DATA.filter(function (p) { return p.categories.indexOf(cat) !== -1; }).length;
+      el.textContent = String(c1 + c2);
+    }
+  });
+}
+
+function renderWorkflows() {
+  const container = document.getElementById(`workflows-container`);
+  if (!container) return;
+  container.innerHTML = WORKFLOWS_DATA.map(function (wf, idx) {
+    const safeChain = escapeHtml(wf.chain);
+    return `
+      <div class="workflow-row">
+        <div>
+          <span class="label">Flujo 0${idx + 1}</span>
+          <strong>${escapeHtml(wf.goal)}</strong>
+        </div>
+        <div class="workflow-chain">${safeChain}</div>
+        <button type="button" class="btn btn-secondary btn-row-height" onclick="copyTextValue(\`${escapeTemplate(wf.chain)}\`, this)">
+          <span>Copiar flujo</span>
+        </button>
+      </div>
+    `;
+  }).join(``);
+}
+
+/* =========================================================================
+   FILTERING LOGIC
+   ========================================================================= */
+
+function handleFilterChange() {
+  const searchEl = document.getElementById(`search-input`);
+  const comboEl = document.getElementById(`combo-type-select`);
+  const ratioEl = document.getElementById(`ratio-select`);
+  appState.search = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+  appState.comboType = comboEl ? comboEl.value : `all`;
+  appState.ratio = ratioEl ? ratioEl.value : `all`;
+  renderAllViews();
+}
+
+function setCategory(cat, btn) {
+  appState.category = cat;
+  const tabs = document.querySelectorAll(`.cat-tab`);
+  tabs.forEach(function (t) { t.classList.remove(`is-active`); });
+  if (btn) btn.classList.add(`is-active`);
+  renderAllViews();
+}
+
+function resetAllFilters() {
+  appState.search = ``;
+  appState.category = `all`;
+  appState.comboType = `all`;
+  appState.ratio = `all`;
+
+  const searchEl = document.getElementById(`search-input`);
+  const comboEl = document.getElementById(`combo-type-select`);
+  const ratioEl = document.getElementById(`ratio-select`);
+  if (searchEl) searchEl.value = ``;
+  if (comboEl) comboEl.value = `all`;
+  if (ratioEl) ratioEl.value = `all`;
+
+  const tabs = document.querySelectorAll(`.cat-tab`);
+  tabs.forEach(function (t) {
+    t.classList.toggle(`is-active`, t.getAttribute(`data-cat`) === `all`);
+  });
+
+  renderAllViews();
+}
+
+function getFilteredPrompts() {
+  return PROMPTS_DATA.filter(function (item) {
+    if (appState.category !== `all` && item.categories.indexOf(appState.category) === -1) {
+      return false;
+    }
+    if (appState.comboType !== `all` && item.comboType !== appState.comboType) {
+      return false;
+    }
+    if (appState.ratio !== `all` && item.ratio !== appState.ratio) {
+      return false;
+    }
+    if (appState.search) {
+      const haystack = (item.title + ` ` + item.comboLabel + ` ` + item.analysis + ` ` + item.prompt + ` ` + item.ratio).toLowerCase();
+      if (haystack.indexOf(appState.search) === -1) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
+function getFilteredCommands() {
+  return COMMANDS_DATA.filter(function (item) {
+    if (appState.category !== `all` && item.cat !== appState.category) {
+      return false;
+    }
+    if (appState.ratio !== `all` && item.ratio !== appState.ratio) {
+      return false;
+    }
+    if (appState.search) {
+      const haystack = (item.cmd + ` ` + item.role + ` ` + item.desc + ` ` + item.pairing + ` ` + item.ratio).toLowerCase();
+      if (haystack.indexOf(appState.search) === -1) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
+function renderAllViews() {
+  const prompts = getFilteredPrompts();
+  const commands = getFilteredCommands();
+
+  renderPrompts(prompts);
+  renderCommands(commands);
+  updateStatusSummary(prompts.length, commands.length);
+}
+
+function updateStatusSummary(pCount, cCount) {
+  const sumEl = document.getElementById(`status-summary`);
+  const hintEl = document.getElementById(`status-filter-hint`);
+  const pCounter = document.getElementById(`prompts-counter`);
+  const cCounter = document.getElementById(`commands-counter`);
+
+  if (pCounter) pCounter.textContent = pCount + (pCount === 1 ? ` prompt` : ` prompts`);
+  if (cCounter) cCounter.textContent = cCount + (cCount === 1 ? ` comando` : ` comandos`);
+
+  if (sumEl) {
+    sumEl.textContent = `Mostrando ` + pCount + ` prompts estructurados y ` + cCount + ` comandos del directorio.`;
+  }
+
+  const activeParts = [];
+  if (appState.category !== `all`) activeParts.push(`Categoría: ` + appState.category);
+  if (appState.comboType !== `all`) activeParts.push(`Combinación: ` + appState.comboType);
+  if (appState.ratio !== `all`) activeParts.push(`Formato: ` + appState.ratio);
+  if (appState.search) activeParts.push(`Búsqueda: "` + appState.search + `"`);
+
+  if (hintEl) {
+    hintEl.textContent = activeParts.length ? `Filtros activos: ` + activeParts.join(` · `) : `Filtros activos: ninguno`;
+  }
+}
+
+/* =========================================================================
+   RENDER PROMPTS & COMMANDS
+   ========================================================================= */
+
+function renderPrompts(list) {
+  const grid = document.getElementById(`prompts-grid`);
+  if (!grid) return;
+
+  if (!list.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <span class="label">Sin coincidencias</span>
+        <h3 class="card-title">No hay prompts que coincidan con los filtros actuales</h3>
+        <p class="card-desc">Prueba limpiar el buscador, cambiar la relación de aspecto o seleccionar «Todas las estructuras».</p>
+        <button type="button" class="btn btn-primary" onclick="resetAllFilters()">Restablecer filtros</button>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = list.map(function (item) {
+    const ratioLabel = item.ratio === `na` ? `Edición / Calidad` : `Formato ` + item.ratio;
+    const featuredClass = item.featured ? ` is-featured` : ``;
+    return `
+      <div class="card-wrapper">
+        <article class="carbon-card${featuredClass}">
+          <div class="card-top">
+            <div class="card-header-meta">
+              <span class="tag">${escapeHtml(item.comboLabel)}</span>
+              <span class="tag tag-neutral tag-mono">${escapeHtml(ratioLabel)}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(item.title)}</h3>
+            <p class="card-desc">${escapeHtml(item.analysis)}</p>
+            <div class="prompt-box">
+              <span class="label">Prompt listo para copiar</span>
+              <p class="prompt-code">${escapeHtml(item.prompt)}</p>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-primary" onclick="copyTextValue(\`${escapeTemplate(item.prompt)}\`, this)">
+              <span>Copiar prompt</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="0"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="loadPromptToAssembler(\`${escapeTemplate(item.prompt)}\`, \`${escapeTemplate(item.ratio)}\`)">
+              <span>Usar base</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    `;
+  }).join(``);
+}
+
+function setDirectoryView(mode) {
+  appState.dirView = mode;
+  const cBtn = document.getElementById(`view-cards-btn`);
+  const tBtn = document.getElementById(`view-table-btn`);
+  if (cBtn) cBtn.classList.toggle(`is-active`, mode === `cards`);
+  if (tBtn) tBtn.classList.toggle(`is-active`, mode === `table`);
+  renderCommands(getFilteredCommands());
+}
+
+function getCategorySpanishName(cat) {
+  const map = {
+    redes: `Redes Sociales`,
+    infografias: `Infografías y FODA`,
+    presentaciones: `Presentaciones`,
+    estilos: `Estilos y Cámara`,
+    edicion: `Edición y Visión`
+  };
+  return map[cat] || cat;
+}
+
+function renderCommands(list) {
+  const container = document.getElementById(`commands-container`);
+  if (!container) return;
+
+  if (!list.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <span class="label">Sin resultados</span>
+        <h3 class="card-title">Ningún comando coincide con esta búsqueda</h3>
+        <p class="card-desc">Asegúrate de buscar por nombre (ej. /swot, /timeline) o restablece la categoría activa.</p>
+        <button type="button" class="btn btn-primary" onclick="resetAllFilters()">Ver todos los comandos</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (appState.dirView === `table`) {
+    const rows = list.map(function (c) {
+      const ratioTxt = c.ratio === `na` ? `—` : c.ratio;
+      return `
+        <tr>
+          <td class="mono-cell">${escapeHtml(c.cmd)}</td>
+          <td><span class="tag">${escapeHtml(getCategorySpanishName(c.cat))}</span></td>
+          <td>${escapeHtml(c.role)}</td>
+          <td>${escapeHtml(c.desc)}</td>
+          <td class="mono-cell">${escapeHtml(ratioTxt)}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn btn-ghost btn-row-height" onclick="copyTextValue(\`${escapeTemplate(c.cmd)}\`, this)">Copiar</button>
+            <button type="button" class="btn btn-secondary btn-row-height" onclick="addCommandToAssembler(\`${escapeTemplate(c.cmd)}\`)">+ Añadir</button>
+          </td>
+        </tr>
+      `;
+    }).join(``);
+
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table class="carbon-table">
+          <thead>
+            <tr>
+              <th>Comando</th>
+              <th>Categoría</th>
+              <th>Rol</th>
+              <th>Función técnica</th>
+              <th>Formato</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+    return;
+  }
+
+  const cards = list.map(function (c) {
+    const ratioBadge = c.ratio === `na` ? `Contextual` : c.ratio;
+    return `
+      <div class="card-wrapper">
+        <article class="carbon-card">
+          <div class="card-top">
+            <div class="card-header-meta">
+              <span class="tag">${escapeHtml(getCategorySpanishName(c.cat))}</span>
+              <span class="tag tag-neutral tag-mono">${escapeHtml(ratioBadge)}</span>
+            </div>
+            <span class="cmd-syntax">${escapeHtml(c.cmd)}</span>
+            <span class="label">${escapeHtml(c.role)}</span>
+            <p class="card-desc">${escapeHtml(c.desc)}</p>
+            <p class="cmd-pairing">Combina con: <code>${escapeHtml(c.pairing)}</code></p>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn btn-secondary" onclick="copyTextValue(\`${escapeTemplate(c.cmd)}\`, this)">
+              <span>Copiar comando</span>
+            </button>
+            <button type="button" class="btn btn-primary" onclick="addCommandToAssembler(\`${escapeTemplate(c.cmd)}\`)">
+              <span>+ Añadir</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    `;
+  }).join(``);
+
+  container.innerHTML = `<div class="cmd-grid">${cards}</div>`;
+}
+
+/* =========================================================================
+   INTERACTIVE PROMPT ASSEMBLER
+   ========================================================================= */
+
+function loadAssemblerPreset(preset) {
+  const topicEl = document.getElementById(`asm-topic`);
+  const formatEl = document.getElementById(`asm-format`);
+  const structEl = document.getElementById(`asm-structure`);
+  const styleEl = document.getElementById(`asm-style`);
+  const ratioEl = document.getElementById(`asm-ratio`);
+  const textEl = document.getElementById(`asm-text`);
+
+  appState.assemblerExtras = [];
+
+  if (preset === `doble-redes`) {
+    if (topicEl) topicEl.value = `Los beneficios del ejercicio físico`;
+    if (formatEl) formatEl.value = `/instagram-post, /carousel`;
+    if (structEl) structEl.value = `/infographic, /keypoints`;
+    if (styleEl) styleEl.value = `estilo minimalista con iconos claros, luz natural`;
+    if (ratioEl) ratioEl.value = `en formato 4:5`;
+    if (textEl) textEl.value = ``;
+  } else if (preset === `doble-pres`) {
+    if (topicEl) topicEl.value = `Evolución del proyecto de 2024 a 2026`;
+    if (formatEl) formatEl.value = `/pitch-deck, /slide-design`;
+    if (structEl) structEl.value = `/timeline, /chronology`;
+    if (styleEl) styleEl.value = `estilo corporativo moderno, fondo oscuro con iluminación neón`;
+    if (ratioEl) ratioEl.value = `en formato 16:9`;
+    if (textEl) textEl.value = ``;
+  } else if (preset === `triple`) {
+    if (topicEl) topicEl.value = `Lanzamiento de nuevo producto de software`;
+    if (formatEl) formatEl.value = `/presentation-cover, /announcement-post`;
+    if (structEl) structEl.value = `/infographic, /storyboard`;
+    if (styleEl) styleEl.value = `/make-it-instagram-ready, estilo 3D render`;
+    if (ratioEl) ratioEl.value = `en formato 16:9`;
+    if (textEl) textEl.value = `LANZAMIENTO 2026`;
+  } else if (preset === `foda`) {
+    if (topicEl) topicEl.value = `Análisis estratégico FODA de expansión digital`;
+    if (formatEl) formatEl.value = `/pitch-deck, /slide-design`;
+    if (structEl) structEl.value = `/infographic, /swot`;
+    if (styleEl) styleEl.value = `esquema de colores profesional, ultra-detailed`;
+    if (ratioEl) ratioEl.value = `en formato 16:9`;
+    if (textEl) textEl.value = `ANÁLISIS FODA`;
+  }
+
+  renderAssemblerExtras();
+  updateAssembledPrompt();
+  showToast(`Plantilla cargada en el ensamblador`);
+}
+
+function clearAssembler() {
+  const topicEl = document.getElementById(`asm-topic`);
+  const formatEl = document.getElementById(`asm-format`);
+  const structEl = document.getElementById(`asm-structure`);
+  const textEl = document.getElementById(`asm-text`);
+  if (topicEl) topicEl.value = ``;
+  if (formatEl) formatEl.value = ``;
+  if (structEl) structEl.value = ``;
+  if (textEl) textEl.value = ``;
+  appState.assemblerExtras = [];
+  renderAssemblerExtras();
+  updateAssembledPrompt();
+}
+
+function addCommandToAssembler(cmd) {
+  if (appState.assemblerExtras.indexOf(cmd) === -1) {
+    appState.assemblerExtras.push(cmd);
+    renderAssemblerExtras();
+    updateAssembledPrompt();
+    showToast(`Añadido ` + cmd + ` al ensamblador`);
+  } else {
+    showToast(cmd + ` ya está en el ensamblador`);
+  }
+}
+
+function removeAssemblerExtra(cmd) {
+  appState.assemblerExtras = appState.assemblerExtras.filter(function (c) { return c !== cmd; });
+  renderAssemblerExtras();
+  updateAssembledPrompt();
+}
+
+function renderAssemblerExtras() {
+  const listEl = document.getElementById(`asm-extras-list`);
+  if (!listEl) return;
+  if (!appState.assemblerExtras.length) {
+    listEl.innerHTML = `<span class="kpi-note">Ningún comando extra añadido. Usa «+ Añadir» en cualquier tarjeta del directorio.</span>`;
+    return;
+  }
+  listEl.innerHTML = appState.assemblerExtras.map(function (cmd) {
+    return `<button type="button" class="extra-chip" onclick="removeAssemblerExtra(\`${escapeTemplate(cmd)}\`)"><span>${escapeHtml(cmd)}</span><span aria-hidden="true">×</span></button>`;
+  }).join(``);
+}
+
+function loadPromptToAssembler(promptText, ratio) {
+  const topicEl = document.getElementById(`asm-topic`);
+  const formatEl = document.getElementById(`asm-format`);
+  const structEl = document.getElementById(`asm-structure`);
+  const textEl = document.getElementById(`asm-text`);
+  const ratioEl = document.getElementById(`asm-ratio`);
+
+  if (topicEl) topicEl.value = promptText.split(`,`)[0].trim();
+  if (formatEl) formatEl.value = ``;
+  if (structEl) structEl.value = ``;
+  if (textEl) textEl.value = ``;
+  if (ratioEl && ratio !== `na`) {
+    const targetVal = `en formato ` + ratio;
+    for (let i = 0; i < ratioEl.options.length; i++) {
+      if (ratioEl.options[i].value === targetVal) {
+        ratioEl.value = targetVal;
+      }
+    }
+  }
+
+  const slashMatches = promptText.match(/\/[a-zA-Z0-9_-]+/g) || [];
+  appState.assemblerExtras = slashMatches;
+  renderAssemblerExtras();
+  updateAssembledPrompt();
+  scrollToSection(`sec-ensamblador`);
+  showToast(`Base cargada en el ensamblador`);
+}
+
+function buildPromptString() {
+  const topic = (document.getElementById(`asm-topic`) || {}).value || ``;
+  const format = (document.getElementById(`asm-format`) || {}).value || ``;
+  const struct = (document.getElementById(`asm-structure`) || {}).value || ``;
+  const style = (document.getElementById(`asm-style`) || {}).value || ``;
+  const exactText = (document.getElementById(`asm-text`) || {}).value || ``;
+  const ratio = (document.getElementById(`asm-ratio`) || {}).value || ``;
+
+  const parts = [];
+  if (topic.trim()) parts.push(topic.trim());
+  if (format.trim()) parts.push(format.trim());
+  if (struct.trim()) parts.push(struct.trim());
+  if (appState.assemblerExtras.length) parts.push(appState.assemblerExtras.join(`, `));
+  if (exactText.trim()) parts.push(`con el texto exacto '` + exactText.trim() + `'`);
+  if (style.trim()) parts.push(style.trim());
+  if (ratio.trim()) parts.push(ratio.trim());
+
+  return parts.join(`, `);
+}
+
+function updateAssembledPrompt() {
+  const preview = document.getElementById(`asm-preview-box`);
+  const tagsEl = document.getElementById(`asm-anatomy-tags`);
+  const fullPrompt = buildPromptString();
+
+  if (preview) {
+    preview.textContent = fullPrompt || `Completa al menos el tema o selecciona una plantilla para generar el prompt.`;
+  }
+
+  if (tagsEl) {
+    const slashCount = (fullPrompt.match(/\/[a-zA-Z0-9_-]+/g) || []).length;
+    const hasExact = fullPrompt.indexOf(`con el texto exacto`) !== -1;
+    tagsEl.innerHTML = `
+      <span class="tag tag-mono">${slashCount} comandos activos</span>
+      ${hasExact ? `<span class="tag">Texto literal incluido</span>` : ``}
+      <span class="tag tag-neutral tag-mono">${fullPrompt.length} caracteres</span>
+    `;
+  }
+}
+
+function copyAssembledPrompt(btn) {
+  const fullPrompt = buildPromptString();
+  if (!fullPrompt) {
+    showToast(`Escribe un tema o carga una plantilla antes de copiar`);
+    return;
+  }
+  copyTextValue(fullPrompt, btn);
+}
+
+function copyNegativePrompt(btn) {
+  const neg = `blurry, low quality, pixelated, watermark, text, signature, deformed, extra limbs, bad anatomy, disfigured, noise, artifacts`;
+  copyTextValue(neg, btn);
+}
+
+function copyLiteralPrompt(elementId, btn) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  copyTextValue(el.textContent.trim(), btn);
+}
+
+/* =========================================================================
+   CLIPBOARD, NAVIGATION & HELPERS
+   ========================================================================= */
+
+function copyTextValue(text, btn) {
+  if (!text) return;
+
+  function markCopied() {
+    if (btn) {
+      const originalHtml = btn.getAttribute(`data-orig`) || btn.innerHTML;
+      if (!btn.getAttribute(`data-orig`)) btn.setAttribute(`data-orig`, originalHtml);
+      btn.classList.add(`btn-success`);
+      btn.innerHTML = `<span>Copiado</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+      setTimeout(function () {
+        btn.classList.remove(`btn-success`);
+        btn.innerHTML = originalHtml;
+      }, 1600);
+    }
+    const bar = document.getElementById(`status-bar`);
+    if (bar) {
+      bar.classList.add(`is-copied`);
+      setTimeout(function () { bar.classList.remove(`is-copied`); }, 1600);
+    }
+    showToast(`Copiado al portapapeles`);
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+      fallbackCopy(text, markCopied);
+    });
+  } else {
+    fallbackCopy(text, markCopied);
+  }
+}
+
+function fallbackCopy(text, onSuccess) {
+  try {
+    const ta = document.createElement(`textarea`);
+    ta.value = text;
+    ta.setAttribute(`readonly`, ``);
+    ta.style.position = `fixed`;
+    ta.style.opacity = `0`;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand(`copy`);
+    document.body.removeChild(ta);
+    onSuccess();
+  } catch (err) {
+    showToast(`Selecciona el texto manualmente para copiar`);
+  }
+}
+
+function showToast(msg) {
+  const toast = document.getElementById(`toast-banner`);
+  const textEl = document.getElementById(`toast-text`);
+  if (!toast || !textEl) return;
+  textEl.textContent = msg;
+  toast.classList.add(`is-visible`);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    toast.classList.remove(`is-visible`);
+  }, 2200);
+}
+
+function scrollToSection(id, navBtn) {
+  const target = document.getElementById(id);
+  if (target) {
+    target.scrollIntoView({ behavior: `smooth`, block: `start` });
+  }
+  if (navBtn) {
+    const navs = document.querySelectorAll(`.nav-jump`);
+    navs.forEach(function (n) { n.classList.remove(`is-active`); });
+    navBtn.classList.add(`is-active`);
+  }
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, `&amp;`)
+    .replace(/</g, `&lt;`)
+    .replace(/>/g, `&gt;`)
+    .replace(/"/g, `&quot;`)
+    .replace(/'/g, `&#39;`);
+}
+
+function escapeTemplate(str) {
+  return String(str)
+    .replace(/\\/g, `\\\\`)
+    .replace(/`/g, `\\` + `\``)
+    .replace(/\$/g, `\\$`);
+}
+
+document.addEventListener(`DOMContentLoaded`, initApp);
+</script>
+</body>
+</html>

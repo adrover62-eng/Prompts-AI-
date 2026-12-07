@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6 prompts de Gemini para editar fotos · Guía</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #fdf2f8 0%, #e0f2fe 40%, #fef9c3 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .card {
+      max-width: 900px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 40px;
+      box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+      padding: 2rem 1.8rem 2.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 2.5rem 2.8rem;
+      }
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      gap: 0.8rem;
+    }
+
+    .title h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #4f46e5, #db2777, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .title .tag {
+      display: inline-block;
+      background: linear-gradient(135deg, #4f46e5, #9333ea);
+      color: #fef9c3;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 0.25rem 0.9rem;
+      border-radius: 40px;
+      margin-top: 0.4rem;
+      text-transform: uppercase;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .author {
+      font-size: 0.9rem;
+      background: linear-gradient(135deg, #fef3c7, #fed7aa);
+      padding: 0.4rem 1.2rem;
+      border-radius: 40px;
+      color: #7c2d12;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border: 1px solid #fdba74;
+      white-space: nowrap;
+      box-shadow: 0 4px 8px rgba(251, 146, 60, 0.15);
+    }
+
+    .author span {
+      font-weight: 800;
+      color: #4f46e5;
+    }
+
+    .prompt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      margin: 1.5rem 0 1.8rem;
+    }
+
+    .prompt-item {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 1.2rem 1.3rem;
+      box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+      border: 1px solid #e2e8f0;
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .prompt-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, #4f46e5, #db2777);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .prompt-item:hover {
+      border-color: #a78bfa;
+      background: #faf5ff;
+      box-shadow: 0 14px 28px -14px rgba(79, 70, 229, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .prompt-item:hover::before {
+      opacity: 1;
+    }
+
+    .prompt-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .prompt-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #0b1e33;
+    }
+
+    .prompt-number {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      min-width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 8px rgba(79, 70, 229, 0.25);
+    }
+
+    .prompt-desc {
+      font-size: 0.82rem;
+      color: #475569;
+      margin-bottom: 0.8rem;
+      font-style: italic;
+      padding-left: 0.2rem;
+      border-left: 3px solid #facc15;
+      padding-left: 0.7rem;
+    }
+
+    .prompt-text {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 1rem 1.1rem;
+      font-size: 0.88rem;
+      color: #1e293b;
+      line-height: 1.6;
+      border: 1px solid #e2e8f0;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 0.9rem;
+    }
+
+    .prompt-text .placeholder {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 0.05rem 0.35rem;
+      border-radius: 6px;
+      font-weight: 600;
+      border: 1px solid #fcd34d;
+    }
+
+    .prompt-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1.1rem;
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: none;
+      text-decoration: none;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .btn-copy {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.5);
+    }
+
+    .btn-copy:hover {
+      background: linear-gradient(135deg, #4338ca, #6d28d9);
+      box-shadow: 0 8px 18px -6px #4f46e5;
+      transform: scale(1.02);
+    }
+
+    .btn-copy:active {
+      transform: scale(0.97);
+    }
+
+    .btn-copy.copied {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      box-shadow: 0 6px 14px -6px rgba(22, 163, 74, 0.5);
+    }
+
+    .btn-gemini {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: white;
+      box-shadow: 0 6px 14px -6px rgba(234, 88, 12, 0.5);
+    }
+
+    .btn-gemini:hover {
+      background: linear-gradient(135deg, #d97706, #c2410c);
+      box-shadow: 0 8px 18px -6px #ea580c;
+      transform: scale(1.02);
+    }
+
+    .btn-gemini:active {
+      transform: scale(0.97);
+    }
+
+    .extra-tip {
+      background: linear-gradient(135deg, #fef9c3, #fef3c7);
+      border: 1.5px dashed #fbbf24;
+      border-radius: 20px;
+      padding: 1rem 1.2rem;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: #78350f;
+      line-height: 1.5;
+    }
+
+    .extra-tip strong {
+      color: #92400e;
+      font-weight: 800;
+    }
+
+    .signature {
+      font-size: 0.75rem;
+      color: #64748b;
+      font-weight: 500;
+      border-top: 2px dashed #cbd5e1;
+      padding-top: 1rem;
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .signature .handle {
+      font-weight: 800;
+      background: linear-gradient(135deg, #4f46e5, #db2777);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="title">
+        <h1>6 prompts de Gemini para editar tus fotos</h1>
+        <div class="tag">📸 Copia · Pega · Sorpréndete</div>
+      </div>
+      <div class="author">
+        <span>Pedro Adrover IA</span> · IA para negocios
+      </div>
+    </div>
+
+    <div class="prompt-list" id="promptList">
+
+      <!-- PROMPT 1 -->
+      <div class="prompt-item" data-prompt-id="1">
+        <div class="prompt-header">
+          <div class="prompt-title">
+            <span class="prompt-number">1</span>
+            Retrato DSLR
+          </div>
+        </div>
+        <div class="prompt-desc">Para qué sirve: Tu foto, tomada de nuevo como si la hubiera hecho un fotógrafo real.</div>
+        <div class="prompt-text" data-prompt-text>Transforma la foto que subí en un retrato profesional de cámara DSLR. Mantén mi rostro, estructura facial, tono de piel, peinado e identidad reconocibles y naturales. Ubícame en <span class="placeholder">[ubicación]</span> con iluminación realista, textura de piel natural, profundidad de campo reducida, separación sutil del fondo, perspectiva de lente realista, composición profesional y detalles fotográficos auténticos. Haz que parezca que un fotógrafo real tomó la foto, no una imagen generada por IA.</div>
+        <div class="prompt-actions">
+          <button class="btn btn-copy" data-copy-target="1">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copiar prompt
+          </button>
+          <a class="btn btn-gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            Abrir Gemini
+          </a>
+        </div>
+      </div>
+
+      <!-- PROMPT 2 -->
+      <div class="prompt-item" data-prompt-id="2">
+        <div class="prompt-header">
+          <div class="prompt-title">
+            <span class="prompt-number">2</span>
+            Sesión de fotos cinematográfica
+          </div>
+        </div>
+        <div class="prompt-desc">Para qué sirve: Iluminación de póster de película sin el presupuesto de cine.</div>
+        <div class="prompt-text" data-prompt-text>Convierte la foto que subí en una sesión de fotos profesional y cinematográfica. Ubícame en <span class="placeholder">[escena]</span> con una iluminación dramática pero realista, sombras naturales, profundidad de campo reducida, desenfoque de fondo sutil, composición cinematográfica, textura de piel realista, ropa detallada y una gradación de color profesional. Mantén mi identidad y mis rasgos faciales consistentes. La imagen final debe parecer una fotografía real de una sesión cinematográfica de alto nivel.</div>
+        <div class="prompt-actions">
+          <button class="btn btn-copy" data-copy-target="2">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copiar prompt
+          </button>
+          <a class="btn btn-gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            Abrir Gemini
+          </a>
+        </div>
+      </div>
+
+      <!-- PROMPT 3 -->
+      <div class="prompt-item" data-prompt-id="3">
+        <div class="prompt-header">
+          <div class="prompt-title">
+            <span class="prompt-number">3</span>
+            Foto de lujo para Instagram
+          </div>
+        </div>
+        <div class="prompt-desc">Para qué sirve: Fotos de estilo de vida editorial para tu perfil.</div>
+        <div class="prompt-text" data-prompt-text>Transforma la foto que subí en una fotografía de estilo de vida premium, apta para un perfil de Instagram de alto nivel. Colócame en <span class="placeholder">[ubicación de lujo]</span>, vistiendo <span class="placeholder">[atuendo]</span>, con iluminación sofisticada, detalles ambientales realistas, una pose natural, composición profesional, profundidad de campo reducida y textura de piel auténtica. Haz que luzca costosa y editorial sin que parezca artificial o demasiado editada.</div>
+        <div class="prompt-actions">
+          <button class="btn btn-copy" data-copy-target="3">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copiar prompt
+          </button>
+          <a class="btn btn-gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            Abrir Gemini
+          </a>
+        </div>
+      </div>
+
+      <!-- PROMPT 4 -->
+      <div class="prompt-item" data-prompt-id="4">
+        <div class="prompt-header">
+          <div class="prompt-title">
+            <span class="prompt-number">4</span>
+            Foto de viaje en cualquier parte del mundo
+          </div>
+        </div>
+        <div class="prompt-desc">Para qué sirve: Ubícate en cualquier lugar, con la luz y el clima adaptados.</div>
+        <div class="prompt-text" data-prompt-text>Convierte la foto que subí en una fotografía de viaje profesional y auténtica, tomada en <span class="placeholder">[destino]</span>. Mantén mi rostro e identidad consistentes mientras me integras de forma natural en el lugar. Adapta la iluminación, las sombras, la perspectiva, el clima, la ropa y el entorno de manera realista. Utiliza una composición profesional de fotografía de viajes, con profundidad realista, colores naturales, entorno detallado y una separación sutil del fondo.</div>
+        <div class="prompt-actions">
+          <button class="btn btn-copy" data-copy-target="4">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copiar prompt
+          </button>
+          <a class="btn btn-gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            Abrir Gemini
+          </a>
+        </div>
+      </div>
+
+      <!-- PROMPT 5 -->
+      <div class="prompt-item" data-prompt-id="5">
+        <div class="prompt-header">
+          <div class="prompt-title">
+            <span class="prompt-number">5</span>
+            Restaurar una foto antigua
+          </div>
+        </div>
+        <div class="prompt-desc">Para qué sirve: Lleva una foto antigua o de baja calidad a la calidad de las cámaras actuales.</div>
+        <div class="prompt-text" data-prompt-text>Restaura y transforma la foto que subí en un retrato profesional moderno. Conserva mi identidad facial real y mis rasgos naturales mientras mejoras la iluminación, composición, nitidez, detalles de la piel, exposición, fondo y calidad fotográfica general. Haz que parezca que la foto original fue tomada hoy con una cámara profesional y un lente de retrato de alta calidad.</div>
+        <div class="prompt-actions">
+          <button class="btn btn-copy" data-copy-target="5">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copiar prompt
+          </button>
+          <a class="btn btn-gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            Abrir Gemini
+          </a>
+        </div>
+      </div>
+
+      <!-- PROMPT 6 -->
+      <div class="prompt-item" data-prompt-id="6">
+        <div class="prompt-header">
+          <div class="prompt-title">
+            <span class="prompt-number">6</span>
+            Foto de perfil para LinkedIn
+          </div>
+        </div>
+        <div class="prompt-desc">Para qué sirve: Una foto de perfil profesional y limpia.</div>
+        <div class="prompt-text" data-prompt-text>Transforma la foto que subí en una foto de perfil profesional, apta para LinkedIn, el sitio web de una empresa o una marca personal. Mantén mi rostro, estructura facial, tono de piel, peinado e identidad reconocibles y naturales. Utiliza una iluminación profesional limpia, textura de piel realista, expresión natural, separación sutil del fondo, detalles faciales nítidos y una composición pulida. Haz que parezca un retrato real tomado por un fotógrafo profesional con una cámara de alta gama.</div>
+        <div class="prompt-actions">
+          <button class="btn btn-copy" data-copy-target="6">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copiar prompt
+          </button>
+          <a class="btn btn-gemini" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            Abrir Gemini
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="extra-tip">
+      <strong>💡 Consejo extra:</strong> Prueba el mismo prompt 2 o 3 veces y quédate con el mejor resultado. Los resultados cambian según la foto. Usa estas imágenes para mejorar tus propias fotos, no para hacerte pasar por otra persona.
+    </div>
+
+    <div class="signature">
+      <span>Pedro Adrover IA · IA para negocios reales</span>
+      <span class="handle">GEMINI</span>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // Función para obtener el texto limpio de un prompt (sin HTML, con placeholders legibles)
+      function getPromptPlainText(promptItem) {
+        const textEl = promptItem.querySelector('[data-prompt-text]');
+        if (!textEl) return '';
+        // Clonamos para no modificar el DOM original
+        const clone = textEl.cloneNode(true);
+        // Reemplazamos los placeholders por su texto original (ej: [ubicación])
+        clone.querySelectorAll('.placeholder').forEach(ph => {
+          ph.replaceWith(document.createTextNode(ph.textContent));
+        });
+        return clone.textContent.trim();
+      }
+
+      // Manejar todos los botones de copiar
+      document.querySelectorAll('.btn-copy').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const targetId = btn.getAttribute('data-copy-target');
+          const promptItem = document.querySelector(`.prompt-item[data-prompt-id="${targetId}"]`);
+          if (!promptItem) return;
+
+          const textToCopy = getPromptPlainText(promptItem);
+
+          try {
+            await navigator.clipboard.writeText(textToCopy);
+
+            // Feedback visual en el botón
+            const originalHTML = btn.innerHTML;
+            btn.classList.add('copied');
+            btn.innerHTML = `
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              ¡Copiado!
+            `;
+
+            setTimeout(() => {
+              btn.classList.remove('copied');
+              btn.innerHTML = originalHTML;
+            }, 2000);
+          } catch (err) {
+            alert('No se pudo copiar al portapapeles. Usa Ctrl+C manualmente.');
+            console.error('Error al copiar: ', err);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="handbook">
+  <title>Cómo unir y publicar archivos HTML — Guía paso a paso</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Handbook style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      --font-headline: 'Public Sans', sans-serif;
+      --font-body: 'Public Sans', sans-serif;
+      --font-label: 'Public Sans', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --inset-rule-error: 5px solid var(--error);
+      --inset-rule-positive: 5px solid var(--positive);
+      --button-ground: 0 2px 0 #091526;
+      --button-ground-secondary: 0 2px 0 #858686;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+
+      /* 2. Shared semantic & scale tokens */
+      --positive: #00703c;
+      --positive-container: #cce2d8;
+      --warning: #9a4700;
+      --warning-container: #f9e6d8;
+      --focus: var(--focus-yellow);
+
+      /* Narrative type scale */
+      --display-size: clamp(2.35rem, 1.4rem + 3.5vw, 3.75rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.08;
+      max-width: 22ch;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.12;
+      max-width: 34ch;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.25;
+      max-width: 45ch;
+    }
+    p {
+      margin: 0;
+      max-width: 65ch;
+    }
+    ul, ol {
+      margin: 0;
+      padding-left: var(--space-lg);
+      max-width: 65ch;
+    }
+    li + li {
+      margin-top: var(--space-sm);
+    }
+
+    /* Links — Handbook treatment */
+    a {
+      color: var(--tertiary);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    a:hover {
+      text-decoration-thickness: 3px;
+    }
+    a:visited {
+      color: var(--secondary);
+    }
+    a:focus-visible {
+      outline: none;
+      background: var(--focus-yellow);
+      color: var(--on-surface);
+      text-decoration: none;
+      box-shadow: var(--focus-underline);
+    }
+
+    /* Inline code & pre */
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: 0.1em 0.35em;
+    }
+    pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: var(--space-md);
+      border-left: var(--inset-rule);
+      overflow-x: auto;
+      white-space: pre;
+    }
+    pre code {
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Defining Treatment 1: Top Index Rule & Square Step Badges */
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .index-header__meta {
+      color: var(--on-surface-variant);
+    }
+
+    .hero {
+      display: grid;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .hero__lede {
+      font-size: var(--subhead-size);
+      font-weight: 400;
+      line-height: 1.45;
+      color: var(--on-surface);
+      max-width: 58ch;
+    }
+
+    .step-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      margin-top: 0.15rem;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      border-radius: var(--rounded);
+    }
+
+    /* Defining Treatment 2: Inset Blue Rule */
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .inset--plain {
+      background: var(--background);
+    }
+    .inset--positive {
+      border-left: var(--inset-rule-positive);
+      background: var(--surface-container-low);
+    }
+    .inset--error {
+      border-left: var(--inset-rule-error);
+      background: var(--background);
+    }
+    .inset__title {
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+
+    /* Key figures row */
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .key-figure {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .key-figure__label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .key-figure__value {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .key-figure__desc {
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    /* Status tag */
+    .status-tag {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--rounded-full);
+      width: fit-content;
+    }
+    .status-tag--positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .status-tag--warning {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    /* Defining Treatment 3: Grounded Action Buttons */
+    .button {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.2;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      box-shadow: var(--button-ground);
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .button:hover {
+      background: var(--tertiary);
+    }
+    .button:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+      border: 1px solid var(--outline-variant);
+    }
+    .button--secondary:hover {
+      background: var(--surface-container);
+    }
+    .button--secondary[aria-pressed="true"],
+    .button--secondary.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--tertiary);
+    }
+
+    /* Defining Treatment 4: Yellow Focus */
+    .button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    /* Inputs & Form Controls */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .field-label {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .input,
+    .select,
+    .textarea {
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      width: 100%;
+    }
+    .select {
+      padding-right: var(--space-xl);
+    }
+    .textarea--code {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      min-height: 280px;
+      resize: vertical;
+      tab-size: 2;
+    }
+
+    /* Section Layout & Rhythm */
+    .guide-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .guide-section--first {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .two-col-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .side-note {
+      border-left: var(--inset-rule);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.9375rem;
+    }
+    .side-note__title {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    /* Quick Jump Index (in-page anchors) */
+    .contents-nav {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .contents-nav__title {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+    .contents-nav__list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm) var(--space-lg);
+      max-width: none;
+    }
+    .contents-nav__list li {
+      margin: 0;
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-xs);
+    }
+    .contents-nav__num {
+      font-weight: 800;
+      color: var(--primary);
+      margin-right: var(--space-xs);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tables — Handbook ruled style */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.96875rem;
+      text-align: left;
+    }
+    th, td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    th {
+      font-weight: 700;
+      color: var(--on-surface);
+      border-bottom: 2px solid var(--on-surface);
+    }
+    .num-cell {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      padding-right: 0;
+    }
+
+    /* Interactive Anatomy Diagram (Step 1) */
+    .anatomy-panel {
+      container-type: inline-size;
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .anatomy-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    @container (max-width: 680px) {
+      .anatomy-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .anatomy-svg-box {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+    }
+    .anatomy-svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .anatomy-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .anatomy-detail {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Interactive Live Bundler (Step 2) */
+    .bundler-shell {
+      container-type: inline-size;
+      border-top: 3px solid var(--primary);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .bundler-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-md);
+    }
+    .bundler-toolbar__left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .bundler-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    @container (max-width: 780px) {
+      .bundler-workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .bundler-pane {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .bundler-output-code {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline);
+      padding: var(--space-md);
+      min-height: 280px;
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre;
+      margin: 0;
+    }
+    .bundler-preview-frame {
+      width: 100%;
+      min-height: 280px;
+      height: 360px;
+      border: 2px solid var(--outline);
+      background: var(--background);
+      display: block;
+    }
+    .bundler-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface-variant);
+    }
+    .bundler-stats strong {
+      color: var(--on-surface);
+    }
+    .feedback-inline {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      min-height: 1.4em;
+    }
+    .feedback-inline--ok {
+      color: var(--positive);
+    }
+    .feedback-inline--err {
+      color: var(--error);
+    }
+
+    /* Diagnostic list */
+    .diagnostic-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .diagnostic-item {
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+      border-left: 4px solid var(--positive);
+      background: var(--surface-container-low);
+    }
+    .diagnostic-item--warn {
+      border-left-color: var(--data-2);
+    }
+    .diagnostic-item--err {
+      border-left-color: var(--error);
+    }
+
+    /* CLI selector (Step 3) */
+    .cli-box {
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      border-left: var(--inset-rule);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Checklist (Step 4) */
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0;
+      max-width: 65ch;
+      border-top: 1px solid var(--outline-variant);
+    }
+    .checklist__item {
+      margin: 0;
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-sm) 0;
+    }
+    .checklist__label {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      cursor: pointer;
+      min-height: 44px;
+      padding-top: var(--space-xs);
+    }
+    .checklist__input {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .checklist__title {
+      font-weight: 700;
+      display: block;
+    }
+    .checklist__detail {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .progress-bar-track {
+      width: 100%;
+      max-width: 65ch;
+      height: 12px;
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Troubleshooting & Publishing cards */
+    .detail-panel {
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .summary-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid var(--outline-variant);
+      max-width: 68ch;
+    }
+    .summary-list__row {
+      margin: 0;
+      display: grid;
+      grid-template-columns: minmax(140px, 210px) minmax(0, 1fr);
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .summary-list__key {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    /* File input styled cleanly */
+    .file-upload-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .two-col-asymmetric {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-md);
+      }
+      .summary-list__row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-xs);
+      }
+      body {
+        padding: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <header class="hero">
+      <div class="index-header">
+        <span>Guía práctica paso a paso</span>
+        <span class="index-header__meta">HTML5 · Empaquetado · Alojamiento estático</span>
+      </div>
+
+      <h1>Cómo unir y publicar archivos HTML</h1>
+      <p class="hero__lede">
+        Un sitio web suele nacer dividido en varios archivos: marcado HTML, estilos CSS, lógica JavaScript o fragmentos reutilizables. Aquí aprenderás a fusionarlos en un único archivo autónomo —sin romper etiquetas ni rutas— y a publicarlo en internet en cuestión de minutos.
+      </p>
+
+      <div class="figures-grid" aria-label="Resumen del proceso">
+        <div class="key-figure">
+          <span class="key-figure__label">Resultado estándar</span>
+          <span class="key-figure__value">1 archivo</span>
+          <span class="key-figure__desc">Un solo <code>index.html</code> autónomo listo para abrir o subir.</span>
+        </div>
+        <div class="key-figure">
+          <span class="key-figure__label">Ruta de trabajo</span>
+          <span class="key-figure__value">5 pasos</span>
+          <span class="key-figure__desc">Ordenar, ensamblar, automatizar, verificar y publicar.</span>
+        </div>
+        <div class="key-figure">
+          <span class="key-figure__label">Infraestructura</span>
+          <span class="key-figure__value">0 servidores</span>
+          <span class="key-figure__desc">Alojamiento estático gratuito con HTTPS automático.</span>
+        </div>
+      </div>
+
+      <nav class="contents-nav" aria-label="Índice de la guía">
+        <span class="contents-nav__title">Contenido de esta guía</span>
+        <ol class="contents-nav__list">
+          <li><span class="contents-nav__num">0</span><a href="#elegir-metodo">Qué significa unir HTML y qué método elegir</a></li>
+          <li><span class="contents-nav__num">1</span><a href="#paso-1">Paso 1: Ordenar la estructura antes de unir</a></li>
+          <li><span class="contents-nav__num">2</span><a href="#paso-2">Paso 2: Ensamblador interactivo en vivo</a></li>
+          <li><span class="contents-nav__num">3</span><a href="#paso-3">Paso 3: Unir archivos desde la terminal</a></li>
+          <li><span class="contents-nav__num">4</span><a href="#paso-4">Paso 4: Verificar y corregir fallos comunes</a></li>
+          <li><span class="contents-nav__num">5</span><a href="#paso-5">Paso 5: Publicar tu página en internet</a></li>
+        </ol>
+      </nav>
+    </header>
+
+    <main>
+      <!-- SECCIÓN PREVIA: Pre-training -->
+      <section id="elegir-metodo" class="guide-section guide-section--first">
+        <h2>Dos formas distintas de «unir» archivos HTML</h2>
+        <p>
+          Antes de copiar y pegar código, conviene distinguir qué archivos tienes sobre la mesa. En desarrollo web se llama «unir HTML» a dos operaciones diferentes, y cada una tiene una regla de oro distinta:
+        </p>
+
+        <div class="two-col-asymmetric">
+          <div class="inset">
+            <span class="inset__title">Caso A: Integrar CSS y JavaScript dentro de un HTML</span>
+            <p>
+              Tienes <code>index.html</code>, <code>estilos.css</code> y <code>app.js</code> por separado y necesitas entregar o subir un <strong>único archivo portable</strong> que funcione por sí solo al abrirlo en cualquier navegador o visor de artefactos.
+            </p>
+            <span class="inset__title">Caso B: Fusionar fragmentos o varias páginas HTML</span>
+            <p>
+              Tienes partes separadas (por ejemplo, <code>cabecera.html</code>, <code>articulo.html</code> y <code>pie.html</code>) y quieres combinarlas en una sola página sin duplicar las etiquetas raíz <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code> o <code>&lt;body&gt;</code>.
+            </p>
+          </div>
+
+          <aside class="side-note" aria-label="Regla fundamental">
+            <span class="side-note__title">Por qué no basta con concatenar</span>
+            <p>
+              Si pegas dos archivos HTML completos uno debajo del otro, el navegador encontrará dos <code>&lt;!DOCTYPE html&gt;</code> y dos <code>&lt;body&gt;</code>. Aunque intente corregir el error, los estilos y scripts pueden ejecutarse en el orden equivocado.
+            </p>
+          </aside>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Estrategia</th>
+                <th>Cuándo conviene usarla</th>
+                <th>Ventaja principal</th>
+                <th class="num-cell">Archivos finales</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Archivo único incrustado</strong></td>
+                <td>Entregables portables, informes interactivos, correo técnico o demos de una sola vista.</td>
+                <td>Funciona al instante; cero rutas externas rotas.</td>
+                <td class="num-cell">1</td>
+              </tr>
+              <tr>
+                <td><strong>Fusión de fragmentos en carpeta estática</strong></td>
+                <td>Sitios multipágina con recursos pesados (vídeos, fuentes locales, varias rutas).</td>
+                <td>Aprovecha la caché del navegador entre páginas.</td>
+                <td class="num-cell">2–20+</td>
+              </tr>
+              <tr>
+                <td><strong>Empaquetado automático (Vite / CLI)</strong></td>
+                <td>Proyectos que se actualizan cada semana con librerías o módulos ES.</td>
+                <td>Evita errores humanos al repetir la compilación.</td>
+                <td class="num-cell">1 o dist/</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PASO 1 -->
+      <section id="paso-1" class="guide-section">
+        <div class="step-heading">
+          <span class="step-badge" aria-hidden="true">1</span>
+          <div>
+            <h2>Prepara y respeta la anatomía de un documento HTML5</h2>
+          </div>
+        </div>
+
+        <p>
+          Todo archivo HTML unido debe conservar una única estructura esquelética. Las hojas de estilo CSS suben al encabezado (<code>&lt;head&gt;</code>) para evitar parpadeos sin formato, el contenido visible ocupa el cuerpo (<code>&lt;body&gt;</code>) y los scripts se colocan al cierre de <code>&lt;body&gt;</code> para que los elementos ya existan cuando JavaScript los busque.
+        </p>
+
+        <div class="anatomy-panel">
+          <span class="status-tag">Esquema interactivo de ensamblaje</span>
+          <h3>Explora en qué zona debe entrar cada archivo</h3>
+          <div class="anatomy-grid">
+            <div class="anatomy-svg-box">
+              <svg viewBox="0 0 560 320" role="img" aria-label="Diagrama de tres archivos fuente uniéndose en un solo documento index.html">
+                <!-- Origen izquierdo: 3 archivos -->
+                <rect x="12" y="18" width="160" height="66" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2" />
+                <rect x="12" y="18" width="8" height="66" fill="var(--data-1)" />
+                <text x="30" y="45" font-family="var(--font-headline)" font-size="14" font-weight="800" fill="var(--on-surface)">estilos.css</text>
+                <text x="30" y="66" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Colores, tipografía, grid</text>
+
+                <rect x="12" y="122" width="160" height="66" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2" />
+                <rect x="12" y="122" width="8" height="66" fill="var(--data-2)" />
+                <text x="30" y="149" font-family="var(--font-headline)" font-size="14" font-weight="800" fill="var(--on-surface)">fragmentos.html</text>
+                <text x="30" y="170" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Cabecera, sección, pie</text>
+
+                <rect x="12" y="226" width="160" height="66" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2" />
+                <rect x="12" y="226" width="8" height="66" fill="var(--data-3)" />
+                <text x="30" y="253" font-family="var(--font-headline)" font-size="14" font-weight="800" fill="var(--on-surface)">app.js</text>
+                <text x="30" y="274" font-family="var(--font-body)" font-size="12" fill="var(--on-surface-variant)">Eventos y cálculos</text>
+
+                <!-- Líneas de flujo -->
+                <line x1="172" y1="51" x2="248" y2="78" stroke="var(--data-1)" stroke-width="3" />
+                <line x1="172" y1="155" x2="248" y2="165" stroke="var(--data-2)" stroke-width="3" />
+                <line x1="172" y1="259" x2="248" y2="255" stroke="var(--data-3)" stroke-width="3" />
+
+                <!-- Destino derecho: index.html único -->
+                <rect x="250" y="14" width="296" height="292" fill="var(--background)" stroke="var(--primary)" stroke-width="3" />
+                <rect x="250" y="14" width="296" height="30" fill="var(--primary)" />
+                <text x="262" y="34" font-family="var(--font-headline)" font-size="13" font-weight="800" fill="var(--on-primary)">index.html (archivo único)</text>
+
+                <rect x="264" y="54" width="268" height="60" fill="var(--primary-container)" stroke="var(--data-1)" stroke-width="2" />
+                <text x="274" y="76" font-family="var(--font-mono)" font-size="12" font-weight="600" fill="var(--on-primary-container)">&lt;head&gt; ... &lt;style&gt;CSS&lt;/style&gt;</text>
+                <text x="274" y="98" font-family="var(--font-body)" font-size="12" fill="var(--on-primary-container)">Metadatos UTF-8, viewport y estilos</text>
+
+                <rect x="264" y="124" width="268" height="92" fill="var(--warning-container)" stroke="var(--data-2)" stroke-width="2" />
+                <text x="274" y="146" font-family="var(--font-mono)" font-size="12" font-weight="600" fill="var(--on-surface)">&lt;body&gt; ... contenido ... </text>
+                <text x="274" y="168" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">1. Cabecera  2. Contenido  3. Pie</text>
+                <text x="274" y="190" font-family="var(--font-body)" font-size="11" fill="var(--on-surface-variant)">Sin &lt;!DOCTYPE&gt; ni &lt;html&gt; repetidos</text>
+
+                <rect x="264" y="226" width="268" height="64" fill="var(--positive-container)" stroke="var(--data-3)" stroke-width="2" />
+                <text x="274" y="248" font-family="var(--font-mono)" font-size="12" font-weight="600" fill="var(--on-surface)">&lt;script&gt; ... JS ... &lt;/script&gt;</text>
+                <text x="274" y="270" font-family="var(--font-body)" font-size="12" fill="var(--on-surface)">Justo antes de cerrar &lt;/body&gt;</text>
+              </svg>
+            </div>
+
+            <div>
+              <div class="anatomy-controls" role="group" aria-label="Inspeccionar zona del documento">
+                <button type="button" class="button button--secondary is-active" id="anatomy-btn-head" aria-pressed="true" onclick="selectAnatomyZone('head')">1. Zona &lt;head&gt;</button>
+                <button type="button" class="button button--secondary" id="anatomy-btn-body" aria-pressed="false" onclick="selectAnatomyZone('body')">2. Zona &lt;body&gt;</button>
+                <button type="button" class="button button--secondary" id="anatomy-btn-script" aria-pressed="false" onclick="selectAnatomyZone('script')">3. Zona &lt;script&gt;</button>
+              </div>
+              <div id="anatomy-detail" class="anatomy-detail" style="margin-top: var(--space-md);">
+                <!-- Rellenado dinámicamente -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASO 2: Ensamblador Interactivo -->
+      <section id="paso-2" class="guide-section">
+        <div class="step-heading">
+          <span class="step-badge" aria-hidden="true">2</span>
+          <div>
+            <h2>Une tus archivos paso a paso en el ensamblador en vivo</h2>
+          </div>
+        </div>
+
+        <p>
+          Para pasar de múltiples archivos a uno solo, sustituye cada enlace externo <code>&lt;link rel="stylesheet"&gt;</code> por un bloque <code>&lt;style&gt;</code> y cada <code>&lt;script src="..."&gt;</code> por un bloque <code>&lt;script&gt;</code>. Prueba aquí abajo editando los archivos de ejemplo —o cargando los tuyos desde tu equipo— para obtener el <code>index.html</code> unificado y comprobar al instante que funciona.
+        </p>
+
+        <div class="bundler-shell">
+          <div class="bundler-toolbar">
+            <div class="bundler-toolbar__left">
+              <div class="field-group">
+                <label class="field-label" for="preset-select">Plantilla de ejemplo</label>
+                <select id="preset-select" class="select" onchange="loadPreset(this.value)">
+                  <option value="tarjeta">Tarjeta interactiva (HTML + CSS + JS)</option>
+                  <option value="fragmentos">Fusión de cabecera, artículo y pie</option>
+                  <option value="calculadora">Conversor rápido de unidades</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">Probar con tus archivos</span>
+                <div class="file-upload-wrap">
+                  <input type="file" id="local-files-input" class="file-input-hidden" accept=".html,.htm,.css,.js" multiple onchange="handleLocalFiles(this.files)">
+                  <button type="button" class="button button--secondary" onclick="triggerLocalFilePicker()">Cargar .html / .css / .js</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button type="button" class="button button--secondary" onclick="resetCurrentPreset()">Restablecer ejemplo</button>
+            </div>
+          </div>
+
+          <div class="bundler-workspace">
+            <!-- Panel Izquierdo: Archivos de entrada -->
+            <div class="bundler-pane">
+              <div class="tab-row" role="tablist" aria-label="Archivos de entrada">
+                <button type="button" role="tab" id="tab-btn-html" class="button button--secondary is-active" aria-selected="true" onclick="switchInputTab('html')">1. Cuerpo HTML</button>
+                <button type="button" role="tab" id="tab-btn-css" class="button button--secondary" aria-selected="false" onclick="switchInputTab('css')">2. estilos.css</button>
+                <button type="button" role="tab" id="tab-btn-js" class="button button--secondary" aria-selected="false" onclick="switchInputTab('js')">3. app.js</button>
+                <button type="button" role="tab" id="tab-btn-extra" class="button button--secondary" aria-selected="false" onclick="switchInputTab('extra')">4. pie.html (opcional)</button>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" id="editor-field-label" for="source-editor">Contenido de cuerpo / index.html</label>
+                <span class="field-hint" id="editor-field-hint">Si pegas un documento completo, el ensamblador extraerá su &lt;body&gt; y evitará etiquetas duplicadas.</span>
+                <textarea id="source-editor" class="textarea textarea--code" spellcheck="false" oninput="handleEditorInput(this.value)"></textarea>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="doc-title-input">Título de la pestaña (&lt;title&gt;)</label>
+                <input type="text" id="doc-title-input" class="input" value="Mi página unificada" oninput="updateBundledOutput()">
+              </div>
+            </div>
+
+            <!-- Panel Derecho: Salida unificada + Vista previa -->
+            <div class="bundler-pane">
+              <div class="tab-row" role="tablist" aria-label="Vista del resultado unido">
+                <button type="button" role="tab" id="out-tab-code" class="button button--secondary is-active" aria-selected="true" onclick="switchOutputTab('code')">Código index.html unido</button>
+                <button type="button" role="tab" id="out-tab-preview" class="button button--secondary" aria-selected="false" onclick="switchOutputTab('preview')">Vista previa en vivo</button>
+              </div>
+
+              <div class="bundler-stats" id="bundler-stats">
+                <span>Tamaño: <strong id="stat-kb">0 KB</strong></span>
+                <span>Líneas: <strong id="stat-lines">0</strong></span>
+                <span>Codificación: <strong>UTF-8</strong></span>
+              </div>
+
+              <pre id="bundled-code-output" class="bundler-output-code" aria-live="polite"></pre>
+              <iframe id="live-preview-frame" class="bundler-preview-frame" title="Vista previa en vivo del HTML unido" sandbox="allow-scripts" hidden></iframe>
+
+              <ul id="bundler-diagnostics" class="diagnostic-list" aria-label="Diagnóstico automático"></ul>
+
+              <div class="button-row">
+                <button type="button" class="button" onclick="downloadBundledHtml()">Descargar index.html</button>
+                <button type="button" class="button button--secondary" onclick="copyBundledHtml()">Copiar código completo</button>
+              </div>
+              <p id="bundler-action-msg" class="feedback-inline" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="inset">
+          <span class="inset__title">Cómo hacer esta transformación manualmente en cualquier editor</span>
+          <ol>
+            <li><strong>Crea un archivo nuevo</strong> llamado <code>index.html</code> con la plantilla HTML5 mínima (<code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html lang="es"&gt;</code>, <code>&lt;head&gt;</code> y <code>&lt;body&gt;</code>).</li>
+            <li><strong>Sustituye los enlaces CSS</strong>: borra la línea <code>&lt;link rel="stylesheet" href="estilos.css"&gt;</code> y pega el contenido de tu CSS dentro de <code>&lt;style&gt;...&lt;/style&gt;</code> dentro de <code>&lt;head&gt;</code>.</li>
+            <li><strong>Junta los fragmentos HTML</strong>: copia el contenido interior de cada bloque (sin repetir <code>&lt;html&gt;</code> ni <code>&lt;body&gt;</code>) en el orden visual correcto dentro de <code>&lt;body&gt;</code>.</li>
+            <li><strong>Sustituye los scripts externos</strong>: borra <code>&lt;script src="app.js"&gt;&lt;/script&gt;</code> y pega tu código dentro de <code>&lt;script&gt;...&lt;/script&gt;</code> justo antes de cerrar <code>&lt;/body&gt;</code>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- PASO 3: Automatizar en terminal -->
+      <section id="paso-3" class="guide-section">
+        <div class="step-heading">
+          <span class="step-badge" aria-hidden="true">3</span>
+          <div>
+            <h2>Automatiza la unión si actualizas tu sitio con frecuencia</h2>
+          </div>
+        </div>
+
+        <p>
+          Editar a mano funciona muy bien para una entrega puntual, pero si modificas tu diseño cada semana terminarás cansado de copiar y pegar. Puedes automatizar el ensamblaje con un comando rápido en tu ordenador o con un empaquetador moderno.
+        </p>
+
+        <div class="cli-box">
+          <div class="tab-row" role="group" aria-label="Elegir entorno de automatización">
+            <button type="button" class="button button--secondary is-active" id="cli-btn-bash" aria-pressed="true" onclick="selectCliMode('bash')">Bash (macOS / Linux)</button>
+            <button type="button" class="button button--secondary" id="cli-btn-ps" aria-pressed="false" onclick="selectCliMode('ps')">PowerShell (Windows)</button>
+            <button type="button" class="button button--secondary" id="cli-btn-node" aria-pressed="false" onclick="selectCliMode('node')">Node.js (script limpio)</button>
+            <button type="button" class="button button--secondary" id="cli-btn-vite" aria-pressed="false" onclick="selectCliMode('vite')">Vite + singlefile</button>
+          </div>
+
+          <p id="cli-description"></p>
+          <pre><code id="cli-code-block"></code></pre>
+
+          <div class="button-row">
+            <button type="button" class="button button--secondary" onclick="copyCliCommand()">Copiar comando</button>
+            <span id="cli-copy-msg" class="feedback-inline" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASO 4: Verificar errores -->
+      <section id="paso-4" class="guide-section">
+        <div class="step-heading">
+          <span class="step-badge" aria-hidden="true">4</span>
+          <div>
+            <h2>Comprueba el archivo unido antes de publicarlo</h2>
+          </div>
+        </div>
+
+        <p>
+          Antes de subir tu <code>index.html</code> a internet, ábrelo directamente en el navegador y repasa estas seis comprobaciones. La mayoría de los fallos tras publicar ocurren por rutas que solo existían en tu disco duro.
+        </p>
+
+        <div class="two-col-asymmetric">
+          <div>
+            <div style="display: grid; gap: var(--space-sm); margin-bottom: var(--space-md);">
+              <strong id="checklist-counter">0 de 6 comprobaciones completadas (0%)</strong>
+              <div class="progress-bar-track" aria-hidden="true">
+                <div id="checklist-progress-fill" class="progress-bar-fill"></div>
+              </div>
+            </div>
+
+            <ul class="checklist" id="preflight-checklist">
+              <li class="checklist__item">
+                <label class="checklist__label">
+                  <input type="checkbox" class="checklist__input" onchange="updateChecklistProgress()">
+                  <span>
+                    <span class="checklist__title">El archivo principal se llama index.html en minúsculas</span>
+                    <span class="checklist__detail">Los servidores Linux distinguen mayúsculas de minúsculas: <code>Index.html</code> o <code>inicio.html</code> provoca un error 404 en la raíz.</span>
+                  </span>
+                </label>
+              </li>
+              <li class="checklist__item">
+                <label class="checklist__label">
+                  <input type="checkbox" class="checklist__input" onchange="updateChecklistProgress()">
+                  <span>
+                    <span class="checklist__title">Incluye &lt;meta charset="UTF-8"&gt; y &lt;meta name="viewport"&gt;</span>
+                    <span class="checklist__detail">Evita tildes rotas y asegura que el texto sea legible en pantallas de móvil sin hacer zoom.</span>
+                  </span>
+                </label>
+              </li>
+              <li class="checklist__item">
+                <label class="checklist__label">
+                  <input type="checkbox" class="checklist__input" onchange="updateChecklistProgress()">
+                  <span>
+                    <span class="checklist__title">No quedan rutas absolutas de tu ordenador</span>
+                    <span class="checklist__detail">Busca y elimina cadenas como <code>C:\Users\</code>, <code>/Users/</code> o <code>file:///</code> en imágenes y enlaces.</span>
+                  </span>
+                </label>
+              </li>
+              <li class="checklist__item">
+                <label class="checklist__label">
+                  <input type="checkbox" class="checklist__input" onchange="updateChecklistProgress()">
+                  <span>
+                    <span class="checklist__title">Todas las imágenes y fuentes son autónomas o usan HTTPS</span>
+                    <span class="checklist__detail">Incrusta iconos en SVG, usa archivos locales dentro de la misma carpeta publicada o URLs seguras con <code>https://</code>.</span>
+                  </span>
+                </label>
+              </li>
+              <li class="checklist__item">
+                <label class="checklist__label">
+                  <input type="checkbox" class="checklist__input" onchange="updateChecklistProgress()">
+                  <span>
+                    <span class="checklist__title">No hay llamadas fetch() a archivos locales si se abrirá con doble clic</span>
+                    <span class="checklist__detail">Los navegadores bloquean <code>fetch('./datos.json')</code> bajo el protocolo <code>file://</code> por política CORS; incrusta los datos como constante JS.</span>
+                  </span>
+                </label>
+              </li>
+              <li class="checklist__item">
+                <label class="checklist__label">
+                  <input type="checkbox" class="checklist__input" onchange="updateChecklistProgress()">
+                  <span>
+                    <span class="checklist__title">La consola del navegador (F12) está libre de errores rojos</span>
+                    <span class="checklist__detail">Comprueba botones, formularios y pestañas interactivas con las herramientas de desarrollo abiertas.</span>
+                  </span>
+                </label>
+              </li>
+            </ul>
+          </div>
+
+          <aside class="side-note" aria-label="Consejo sobre pruebas locales">
+            <span class="side-note__title">Prueba como si ya estuviera publicado</span>
+            <p>
+              Si tu proyecto usa varios archivos en una carpeta, no lo pruebes con doble clic (<code>file://</code>). Ejecuta <code>python3 -m http.server 8000</code> o <code>npx serve</code> en esa carpeta y abre el puerto local para simular un servidor real.
+            </p>
+          </aside>
+        </div>
+
+        <!-- Diagnóstico interactivo de síntomas -->
+        <div class="detail-panel">
+          <span class="status-tag">Diagnóstico rápido</span>
+          <h3>¿Algo falló al unir los archivos? Selecciona el síntoma</h3>
+          <div class="tab-row" role="group" aria-label="Síntomas de error frecuentes">
+            <button type="button" class="button button--secondary is-active" id="diag-btn-css" aria-pressed="true" onclick="selectSymptom('css')">Se ve sin colores ni diseño</button>
+            <button type="button" class="button button--secondary" id="diag-btn-js" aria-pressed="false" onclick="selectSymptom('js')">Los botones no responden</button>
+            <button type="button" class="button button--secondary" id="diag-btn-utf8" aria-pressed="false" onclick="selectSymptom('utf8')">Tildes y «ñ» salen rotas</button>
+            <button type="button" class="button button--secondary" id="diag-btn-404" aria-pressed="false" onclick="selectSymptom('404')">Funciona en mi PC pero da 404</button>
+          </div>
+          <div id="symptom-result" style="display: grid; gap: var(--space-sm);"></div>
+        </div>
+      </section>
+
+      <!-- PASO 5: Publicar -->
+      <section id="paso-5" class="guide-section">
+        <div class="step-heading">
+          <span class="step-badge" aria-hidden="true">5</span>
+          <div>
+            <h2>Publica tu archivo HTML en un alojamiento estático</h2>
+          </div>
+        </div>
+
+        <p>
+          Un archivo HTML unido no necesita servidor de aplicaciones ni base de datos: basta un servicio de alojamiento estático que entregue tu <code>index.html</code> mediante HTTPS. Elige una plataforma según tu comodidad con la terminal o Git.
+        </p>
+
+        <div class="detail-panel">
+          <div class="tab-row" role="group" aria-label="Elegir plataforma de publicación">
+            <button type="button" class="button button--secondary is-active" id="pub-btn-netlify" aria-pressed="true" onclick="selectPublisher('netlify')">Netlify Drop (arrastrar y soltar)</button>
+            <button type="button" class="button button--secondary" id="pub-btn-github" aria-pressed="false" onclick="selectPublisher('github')">GitHub Pages</button>
+            <button type="button" class="button button--secondary" id="pub-btn-cloudflare" aria-pressed="false" onclick="selectPublisher('cloudflare')">Cloudflare Pages</button>
+            <button type="button" class="button button--secondary" id="pub-btn-vercel" aria-pressed="false" onclick="selectPublisher('vercel')">Vercel</button>
+          </div>
+
+          <div id="publisher-detail" style="display: grid; gap: var(--space-md);"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Plataforma</th>
+                <th>Requiere Git o CLI</th>
+                <th>HTTPS automático</th>
+                <th>Mejor para…</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Netlify Drop</strong></td>
+                <td>No (subida visual)</td>
+                <td>Sí</td>
+                <td>Publicar en menos de 1 minuto arrastrando una carpeta.</td>
+              </tr>
+              <tr>
+                <td><strong>GitHub Pages</strong></td>
+                <td>Opcional (web o Git)</td>
+                <td>Sí</td>
+                <td>Documentación, portafolios y proyectos vinculados a un repositorio.</td>
+              </tr>
+              <tr>
+                <td><strong>Cloudflare Pages</strong></td>
+                <td>Opcional (subida directa o Git)</td>
+                <td>Sí</td>
+                <td>Sitios estáticos de alto tráfico sin límite estricto de ancho de banda.</td>
+              </tr>
+              <tr>
+                <td><strong>Vercel</strong></td>
+                <td>Sí (Git o <code>npx vercel</code>)</td>
+                <td>Sí</td>
+                <td>Proyectos con vistas previas automáticas en cada cambio.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CIERRE: Resumen operativo -->
+      <section class="guide-section">
+        <h2>Resumen de referencia rápida</h2>
+        <p>
+          Guarda siempre una copia de tus archivos separados como código fuente original y regenera el archivo unificado cada vez que vayas a distribuirlo o publicarlo.
+        </p>
+
+        <ul class="summary-list">
+          <li class="summary-list__row">
+            <span class="summary-list__key">1. Estructura única</span>
+            <span>Una sola declaración <code>&lt;!DOCTYPE html&gt;</code>, un solo <code>&lt;head&gt;</code> y un solo <code>&lt;body&gt;</code>.</span>
+          </li>
+          <li class="summary-list__row">
+            <span class="summary-list__key">2. Orden de código</span>
+            <span>CSS dentro de <code>&lt;style&gt;</code> en <code>&lt;head&gt;</code>; JavaScript dentro de <code>&lt;script&gt;</code> al final de <code>&lt;body&gt;</code>.</span>
+          </li>
+          <li class="summary-list__row">
+            <span class="summary-list__key">3. Nombre exacto</span>
+            <span>Nombra el archivo principal como <code>index.html</code> en minúsculas antes de subirlo.</span>
+          </li>
+          <li class="summary-list__row">
+            <span class="summary-list__key">4. Subida estática</span>
+            <span>Sube la carpeta raíz (o el archivo único dentro de una carpeta) a Netlify Drop, GitHub Pages, Cloudflare Pages o Vercel.</span>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const ANATOMY_ZONES = {
+      head: {
+        tag: `ZONA 1 · ENCABEZADO`,
+        title: `Dentro de \x3chead>: metadatos y CSS incrustado`,
+        desc: `Aquí se colocan \x3cmeta charset="UTF-8">, \x3cmeta name="viewport">, el \x3ctitle> y todo el código de tus hojas CSS dentro de una etiqueta \x3cstyle>.`,
+        code: `\x3chead>\n  \x3cmeta charset="UTF-8">\n  \x3cmeta name="viewport" content="width=device-width, initial-scale=1.0">\n  \x3ctitle>Mi sitio unido\x3c/title>\n  \x3cstyle>\n    /* Pega aquí estilos.css */\n    body { font-family: sans-serif; margin: 2rem; }\n  \x3c/style>\n\x3c/head>`,
+        warning: `Si olvidas borrar \x3clink rel="stylesheet" href="estilos.css">, el navegador intentará pedir un archivo que ya no existe.`
+      },
+      body: {
+        tag: `ZONA 2 · CUERPO VISIBLE`,
+        title: `Dentro de \x3cbody>: fusión ordenada de fragmentos HTML`,
+        desc: `Si estás uniendo cabecera.html, principal.html y pie.html, copia únicamente el contenido interior de cada uno en su orden visual, nunca sus etiquetas \x3chtml> o \x3cbody>.`,
+        code: `\x3cbody>\n  \x3c!-- De cabecera.html -->\n  \x3cheader>\x3ch1>Mi proyecto\x3c/h1>\x3c/header>\n\n  \x3c!-- De principal.html -->\n  \x3cmain>\x3cp>Contenido principal...\x3c/p>\x3c/main>\n\n  \x3c!-- De pie.html -->\n  \x3cfooter>\x3cp>Contacto\x3c/p>\x3c/footer>\n\x3c/body>`,
+        warning: `Evita repetir atributos id="menu" entre distintos fragmentos; cada id debe ser único en todo el documento unido.`
+      },
+      script: {
+        tag: `ZONA 3 · INTERACTIVIDAD`,
+        title: `Justo antes de \x3c/body>: JavaScript incrustado`,
+        desc: `Pega aquí el contenido de app.js dentro de \x3cscript>. Al situarlo al final, todos los botones y formularios del HTML ya existen en el DOM cuando arranca tu script.`,
+        code: `  \x3cscript>\n    // Pega aquí app.js\n    const btn = document.querySelector('.js-accion');\n    if (btn) {\n      btn.addEventListener('click', () => {\n        btn.textContent = 'Listo';\n      });\n    }\n  \x3c/script>\n\x3c/body>`,
+        warning: `Si tu script interno contiene la secuencia literal de cierre de script dentro de un texto, escápala para no cortar el bloque prematuramente.`
+      }
+    };
+
+    const PRESETS = {
+      tarjeta: {
+        title: `Tarjeta interactiva — Ejemplo unido`,
+        html: `<main class="tarjeta">\n  <span class="etiqueta">Guía práctica</span>\n  <h1>Archivo HTML unificado</h1>\n  <p>Este bloque combina estructura HTML, estilos CSS y lógica JavaScript en un solo documento.</p>\n  <button class="js-contar" type="button">Probar interacción (0)</button>\n</main>`,
+        css: `body {\n  font-family: system-ui, sans-serif;\n  background: #f3f2f1;\n  color: #0b0c0c;\n  padding: 2rem;\n}\n.tarjeta {\n  max-width: 460px;\n  background: #ffffff;\n  border-left: 5px solid #1a569e;\n  padding: 1.5rem;\n}\n.etiqueta {\n  display: inline-block;\n  background: #d2e2f1;\n  color: #0c2d4a;\n  font-size: 0.75rem;\n  font-weight: 700;\n  padding: 0.2rem 0.5rem;\n  text-transform: uppercase;\n}\nbutton {\n  margin-top: 1rem;\n  background: #162e51;\n  color: #ffffff;\n  border: 0;\n  padding: 0.65rem 1rem;\n  font-weight: 700;\n  cursor: pointer;\n}`,
+        js: `let clics = 0;\nconst boton = document.querySelector('.js-contar');\nif (boton) {\n  boton.addEventListener('click', function () {\n    clics += 1;\n    boton.textContent = 'Probar interacción (' + clics + ')';\n  });\n}`,
+        extra: `<footer>\n  <p style="margin-top: 1.5rem; font-size: 0.875rem; color: #505a5f;">Pie añadido desde pie.html</p>\n</footer>`
+      },
+      fragmentos: {
+        title: `Boletín unido — Cabecera + Cuerpo + Pie`,
+        html: `<header class="cabecera">\n  <strong>Boletín Técnico</strong>\n  <nav aria-label="Secciones">\n    <a href="#resumen">Resumen</a> · <a href="#notas">Notas</a>\n  </nav>\n</header>\n\n<main id="resumen" class="cuerpo">\n  <h1>Edición semanal unificada</h1>\n  <p id="notas">Los fragmentos <code>cabecera</code>, <code>cuerpo</code> y <code>pie.html</code> quedan integrados bajo un único <code>&lt;body&gt;</code>.</p>\n  <button class="js-estado" type="button">Marcar como leído</button>\n</main>`,
+        css: `body {\n  font-family: system-ui, sans-serif;\n  margin: 0;\n  padding: 1.5rem;\n  color: #0b0c0c;\n  line-height: 1.5;\n}\n.cabecera {\n  display: flex;\n  justify-content: space-between;\n  border-top: 4px solid #162e51;\n  border-bottom: 1px solid #b1b4b6;\n  padding: 0.75rem 0;\n  margin-bottom: 1.5rem;\n}\n.cuerpo {\n  max-width: 58ch;\n}\nbutton {\n  background: #162e51;\n  color: #ffffff;\n  border: 0;\n  padding: 0.5rem 1rem;\n  font-weight: 700;\n  cursor: pointer;\n}`,
+        js: `const btnEstado = document.querySelector('.js-estado');\nif (btnEstado) {\n  btnEstado.addEventListener('click', function () {\n    btnEstado.textContent = 'Leído';\n    btnEstado.style.background = '#00703c';\n  });\n}`,
+        extra: `<footer style="margin-top: 2rem; border-top: 1px solid #b1b4b6; padding-top: 0.75rem; font-size: 0.875rem; color: #505a5f;">\n  Publicado como archivo estático único.\n</footer>`
+      },
+      calculadora: {
+        title: `Conversor rápido — KB a MB`,
+        html: `<section class="caja">\n  <h1>Calculadora de peso HTML</h1>\n  <p>Calcula cuánto ocupa tu archivo en kilobytes respecto a un megabyte.</p>\n  <label for="entrada-kb">Tamaño en KB:</label>\n  <input id="entrada-kb" class="js-entrada-kb" type="number" value="128" min="1">\n  <p class="js-salida-mb resultado"></p>\n</section>`,
+        css: `body {\n  font-family: system-ui, sans-serif;\n  padding: 1.5rem;\n  color: #0b0c0c;\n}\n.caja {\n  max-width: 440px;\n  border-left: 5px solid #28a197;\n  background: #f3f2f1;\n  padding: 1.25rem;\n}\nlabel {\n  display: block;\n  font-weight: 700;\n  margin-bottom: 0.35rem;\n}\ninput {\n  border: 2px solid #0b0c0c;\n  padding: 0.45rem 0.65rem;\n  font-size: 1rem;\n  width: 100%;\n  box-sizing: border-box;\n}\n.resultado {\n  margin-top: 1rem;\n  font-weight: 800;\n  font-size: 1.25rem;\n}`,
+        js: `function actualizarConversion() {\n  const input = document.querySelector('.js-entrada-kb');\n  const salida = document.querySelector('.js-salida-mb');\n  if (!input || !salida) return;\n  const kb = Number(input.value) || 0;\n  const mb = (kb / 1024).toFixed(3);\n  salida.textContent = kb + ' KB = ' + mb + ' MB';\n}\nconst campo = document.querySelector('.js-entrada-kb');\nif (campo) campo.addEventListener('input', actualizarConversion);\nactualizarConversion();`,
+        extra: ``
+      }
+    };
+
+    const CLI_MODES = {
+      bash: {
+        desc: `Ideal en macOS, Linux o Git Bash para fusionar fragmentos HTML parciales (cabecera.html + cuerpo.html + pie.html) en un único index.html:`,
+        code: `# Une tres fragmentos en orden dentro de dist/index.html\nmkdir -p dist\ncat cabecera.html cuerpo.html pie.html > dist/index.html\n\n# Comprueba que el resultado se creó correctamente\nls -lh dist/index.html`
+      },
+      ps: {
+        desc: `En Windows PowerShell, usa Get-Content con codificación UTF8 explícita para no estropear tildes ni la letra ñ al concatenar:`,
+        code: `# Crea la carpeta de salida y une los fragmentos en UTF-8\nNew-Item -ItemType Directory -Force -Path dist | Out-Null\nGet-Content -Encoding UTF8 cabecera.html, cuerpo.html, pie.html |\n  Set-Content -Encoding UTF8 dist\\index.html`
+      },
+      node: {
+        desc: `Script de Node.js sin librerías externas: lee index.html, estilos.css y app.js e incrusta todo dentro de un único archivo listo para publicar:`,
+        code: `// unir.mjs — Ejecuta con: node unir.mjs\nimport { readFileSync, writeFileSync, mkdirSync } from 'node:fs';\n\nlet html = readFileSync('index.html', 'utf8');\nconst css = readFileSync('estilos.css', 'utf8');\nconst js = readFileSync('app.js', 'utf8');\n\nhtml = html.replace(\n  /<link[^>]*estilos\\.css[^>]*>/i,\n  '<style>\\n' + css + '\\n</style>'\n);\nhtml = html.replace(\n  new RegExp('\\x3cscript[^>]*app\\\\.js[^>]*>\\x3c/script>', 'i'),\n  '\\x3cscript>\\n' + js + '\\n\\x3c/script>'\n);\n\nmkdirSync('dist', { recursive: true });\nwriteFileSync('dist/index.html', html, 'utf8');\nconsole.log('Archivo dist/index.html generado.');`
+      },
+      vite: {
+        desc: `Para proyectos profesionales con múltiples módulos JS, imágenes importadas o TypeScript, Vite con vite-plugin-singlefile genera un HTML único optimizado:`,
+        code: `# 1. Instala el complemento en tu proyecto\nnpm install -D vite-plugin-singlefile\n\n# 2. En vite.config.js añade viteSingleFile() al array plugins\n# 3. Compila el proyecto en un único dist/index.html\nnpm run build`
+      }
+    };
+
+    const SYMPTOMS = {
+      css: {
+        title: `Causa probable: quedó un <link rel="stylesheet"> externo o un error de sintaxis CSS`,
+        cause: `Si borraste el archivo estilos.css o moviste el HTML a otro sitio, el enlace externo ya no encuentra la hoja de estilos. También ocurre si pegaste el CSS fuera de <style>...</style> o sin cerrar una llave «}».`,
+        fix: `Reemplaza la etiqueta <link rel="stylesheet" href="..."> por <style> ...tu CSS... </style> dentro de <head>. Abre las herramientas de desarrollo (F12 → pestaña Red) para verificar que no aparezcan peticiones en rojo.`
+      },
+      js: {
+        title: `Causa probable: el \x3cscript> se ejecutó antes de existir el HTML o quedó un \x3cscript src="..."> vacío`,
+        cause: `Cuando \x3cscript> se coloca dentro de \x3chead> sin atributo defer, document.querySelector(...) devuelve null porque los botones todavía no se han creado. Otra causa frecuente es dejar \x3cscript src="app.js"> junto con código interno (el navegador ignora el código interno si existe src).`,
+        fix: `Elimina el atributo src="..." del todo y mueve el bloque \x3cscript> justo antes de \x3c/body>. Revisa la Consola (F12) en busca de errores SyntaxError o ReferenceError.`
+      },
+      utf8: {
+        title: `Causa probable: falta <meta charset="UTF-8"> o el archivo se guardó en ANSI / Latin-1`,
+        cause: `Si ves secuencias como «Ã¡» o «Ã±», el servidor o el editor guardaron el texto con una codificación antigua distinta a UTF-8.`,
+        fix: `Asegúrate de que <meta charset="UTF-8"> sea la primera etiqueta dentro de <head> y guarda todos los archivos fuente explícitamente en «UTF-8 (sin BOM)» desde tu editor de código.`
+      },
+      '404': {
+        title: `Causa probable: el archivo no se llama index.html o las rutas usan mayúsculas distintas`,
+        cause: `En Windows o macOS, «Foto.PNG» y «foto.png» funcionan igual, pero los servidores Linux de internet distinguen estrictamente mayúsculas y minúsculas. Además, la página inicial debe llamarse exactamente index.html en la raíz subida.`,
+        fix: `Renombra tu archivo final a index.html en minúsculas y verifica que cualquier imagen o subpágina externa coincida letra por letra con su ruta real.`
+      }
+    };
+
+    const PUBLISHERS = {
+      netlify: {
+        badge: `SIN GIT · MÁS RÁPIDO`,
+        title: `Publicar en Netlify Drop (app.netlify.com/drop)`,
+        requirements: `Una carpeta en tu equipo que contenga tu archivo index.html unido.`,
+        steps: [
+          `Crea una carpeta vacía (por ejemplo, mi-sitio) y coloca dentro tu archivo final llamado index.html.`,
+          `Abre app.netlify.com/drop en el navegador (puedes registrarte gratis para que el sitio no caduque a la hora).`,
+          `Arrastra la carpeta completa —no solo el archivo suelto si tienes imágenes— dentro del recuadro punteado.`,
+          `En unos segundos obtendrás una dirección pública HTTPS lista para compartir.`
+        ],
+        tip: `Si necesitas actualizar el sitio más adelante, entra en la pestaña Deploys de tu proyecto en Netlify y vuelve a arrastrar la carpeta actualizada.`
+      },
+      github: {
+        badge: `RECOMENDADO PARA PORTAFOLIOS`,
+        title: `Publicar en GitHub Pages (github.com)`,
+        requirements: `Una cuenta gratuita en GitHub y un repositorio público.`,
+        steps: [
+          `Crea un repositorio nuevo en github.com (por ejemplo, mi-guia-html) marcado como Public.`,
+          `Haz clic en «Add file → Upload files» y sube tu archivo index.html directamente en la raíz del repositorio.`,
+          `Guarda los cambios pulsando «Commit changes».`,
+          `Ve a «Settings → Pages», en «Source» elige «Deploy from a branch», selecciona la rama main y la carpeta /(root), y pulsa «Save».`,
+          `Espera entre 30 y 90 segundos y recarga esa misma pantalla para ver tu enlace publicado (tu-usuario.github.io/nombre-repo).`
+        ],
+        tip: `Si ves un error 404 en GitHub Pages, confirma que index.html esté en la raíz /(root) y no metido dentro de otra subcarpeta.`
+      },
+      cloudflare: {
+        badge: `ALTO RENDIMIENTO GLOBAL`,
+        title: `Publicar en Cloudflare Pages (pages.cloudflare.com)`,
+        requirements: `Cuenta gratuita en Cloudflare y tu archivo index.html dentro de una carpeta o archivo .zip.`,
+        steps: [
+          `Accede al panel de Cloudflare y entra en «Workers & Pages → Create → Pages → Direct Upload».`,
+          `Asigna un nombre al proyecto (será la parte inicial de tu dirección *.pages.dev).`,
+          `Selecciona o arrastra la carpeta que contiene tu index.html unido.`,
+          `Pulsa «Deploy site» para distribuirlo en la red CDN global con HTTPS automático.`
+        ],
+        tip: `Cloudflare Pages permite subir directamente archivos .zip además de carpetas completas.`
+      },
+      vercel: {
+        badge: `IDEAL DESDE TERMINAL`,
+        title: `Publicar en Vercel (vercel.com)`,
+        requirements: `Cuenta gratuita en Vercel y Node.js instalado (o un repositorio Git conectado).`,
+        steps: [
+          `Abre la terminal dentro de la carpeta donde guardaste tu archivo index.html.`,
+          `Ejecuta el comando: npx vercel --prod`,
+          `Inicia sesión la primera vez siguiendo el aviso en pantalla y confirma el directorio actual pulsando Enter.`,
+          `Al terminar, la terminal imprimirá tu URL pública en producción (*.vercel.app).`
+        ],
+        tip: `Si prefieres no usar la terminal, conecta tu repositorio de GitHub desde el panel web de vercel.com con la opción Framework Preset: Other.`
+      }
+    };
+
+    const bundlerState = {
+      preset: 'tarjeta',
+      activeInputTab: 'html',
+      activeOutputTab: 'code',
+      html: PRESETS.tarjeta.html,
+      css: PRESETS.tarjeta.css,
+      js: PRESETS.tarjeta.js,
+      extra: PRESETS.tarjeta.extra
+    };
+
+    function extractBodyIfFullDoc(rawHtml) {
+      const trimmed = rawHtml.trim();
+      if (!trimmed) return '';
+      const bodyMatch = trimmed.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+      if (bodyMatch) {
+        return bodyMatch[1].trim();
+      }
+      return trimmed
+        .replace(/<!DOCTYPE[^>]*>/gi, '')
+        .replace(/<\/?html[^>]*>/gi, '')
+        .replace(/<head[^>]*>[\s\S]*?<\/head>/gi, '')
+        .trim();
+    }
+
+    function stripExternalAssetTags(htmlContent) {
+      const scriptTagRegex = new RegExp('\\x3cscript[^>]*\\bsrc=["\'][^"\']+["\'][^>]*>\\s*\\x3c/script>\\s*', 'gi');
+      return htmlContent
+        .replace(/<link[^>]*rel=["']?stylesheet["']?[^>]*>\s*/gi, '')
+        .replace(scriptTagRegex, '');
+    }
+
+    function escapeTitleText(text) {
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function buildUnifiedHtml() {
+      const titleInput = document.getElementById('doc-title-input');
+      const rawTitle = titleInput ? titleInput.value.trim() : '';
+      const safeTitle = escapeTitleText(rawTitle || 'Documento HTML unificado');
+
+      const cleanMainBody = stripExternalAssetTags(extractBodyIfFullDoc(bundlerState.html));
+      const cleanExtraBody = stripExternalAssetTags(extractBodyIfFullDoc(bundlerState.extra));
+
+      const combinedBodyParts = [];
+      if (cleanMainBody) combinedBodyParts.push(cleanMainBody);
+      if (cleanExtraBody) combinedBodyParts.push(cleanExtraBody);
+      const bodyBlock = combinedBodyParts.join('\n\n');
+
+      const cssTrimmed = bundlerState.css.trim();
+      const closeScriptRegex = new RegExp('\\x3c/script>', 'gi');
+      const jsTrimmed = bundlerState.js.trim().replace(closeScriptRegex, '\x3c\\/script>');
+
+      const parts = [
+        `<!DOCTYPE html>`,
+        `<html lang="es">`,
+        `<head>`,
+        `  <meta charset="UTF-8">`,
+        `  <meta name="viewport" content="width=device-width, initial-scale=1.0">`,
+        `  <title>${safeTitle}</title>`
+      ];
+
+      if (cssTrimmed) {
+        parts.push(`  <style>`);
+        parts.push(cssTrimmed.split('\n').map(function (line) { return '    ' + line; }).join('\n'));
+        parts.push(`  </style>`);
+      }
+
+      parts.push(`</head>`);
+      parts.push(`<body>`);
+      if (bodyBlock) {
+        parts.push(bodyBlock.split('\n').map(function (line) { return '  ' + line; }).join('\n'));
+      }
+
+      if (jsTrimmed) {
+        parts.push(`  \x3cscript>`);
+        parts.push(jsTrimmed.split('\n').map(function (line) { return '    ' + line; }).join('\n'));
+        parts.push(`  \x3c/script>`);
+      }
+
+      parts.push(`</body>`);
+      parts.push(`</html>`);
+
+      return parts.join('\n');
+    }
+
+    function runDiagnostics(rawHtml, rawExtra, rawCss, rawJs, finalHtml) {
+      const notes = [];
+      const hadDoctypeInInput = /<!DOCTYPE|<html|<body/i.test(rawHtml) || /<!DOCTYPE|<html|<body/i.test(rawExtra);
+      if (hadDoctypeInInput) {
+        notes.push({
+          level: 'warn',
+          text: `Se detectaron etiquetas <html> o <body> en la entrada: el ensamblador extrajo solo su interior para evitar duplicados.`
+        });
+      } else {
+        notes.push({
+          level: 'ok',
+          text: `Estructura limpia: un único <!DOCTYPE html>, <head> y <body> en el archivo final.`
+        });
+      }
+
+      const srcScriptRegex = new RegExp('\\x3cscript[^>]*\\bsrc=', 'i');
+      if (/<link[^>]*stylesheet/i.test(rawHtml) || srcScriptRegex.test(rawHtml)) {
+        notes.push({
+          level: 'warn',
+          text: `Se eliminaron etiquetas \x3clink> o \x3cscript src="..."> externas del bloque HTML para sustituirlas por código incrustado.`
+        });
+      }
+
+      if (/C:\\Users\\|\/Users\/|file:\/\/\//i.test(finalHtml)) {
+        notes.push({
+          level: 'err',
+          text: `Alerta: el código contiene una ruta absoluta local (C:\\Users\\ o file:///). Cámbiala antes de publicar.`
+        });
+      }
+
+      if (rawCss.trim() && rawJs.trim()) {
+        notes.push({
+          level: 'ok',
+          text: `CSS incrustado en <head> y JavaScript al final de <body> listos para abrir sin conexión.`
+        });
+      } else if (!rawCss.trim() && !rawJs.trim()) {
+        notes.push({
+          level: 'warn',
+          text: `Solo hay HTML: puedes añadir estilos en la pestaña estilos.css o scripts en app.js.`
+        });
+      }
+
+      return notes;
+    }
+
+    function updateBundledOutput() {
+      const unified = buildUnifiedHtml();
+
+      const codeOut = document.getElementById('bundled-code-output');
+      if (codeOut) codeOut.textContent = unified;
+
+      const previewFrame = document.getElementById('live-preview-frame');
+      if (previewFrame && bundlerState.activeOutputTab === 'preview') {
+        previewFrame.srcdoc = unified;
+      }
+
+      const bytes = new Blob([unified]).size;
+      const kbEl = document.getElementById('stat-kb');
+      if (kbEl) kbEl.textContent = (bytes / 1024).toFixed(2) + ' KB';
+
+      const linesEl = document.getElementById('stat-lines');
+      if (linesEl) linesEl.textContent = String(unified.split('\n').length);
+
+      const diagList = document.getElementById('bundler-diagnostics');
+      if (diagList) {
+        const items = runDiagnostics(
+          bundlerState.html,
+          bundlerState.extra,
+          bundlerState.css,
+          bundlerState.js,
+          unified
+        );
+        diagList.innerHTML = items.map(function (item) {
+          const cls = item.level === 'err'
+            ? 'diagnostic-item diagnostic-item--err'
+            : item.level === 'warn'
+              ? 'diagnostic-item diagnostic-item--warn'
+              : 'diagnostic-item';
+          return '<li class="' + cls + '">' + escapeTitleText(item.text) + '</li>';
+        }).join('');
+      }
+    }
+
+    function switchInputTab(tab) {
+      bundlerState.activeInputTab = tab;
+      const tabs = ['html', 'css', 'js', 'extra'];
+      tabs.forEach(function (t) {
+        const btn = document.getElementById('tab-btn-' + t);
+        if (!btn) return;
+        const active = t === tab;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      const labelEl = document.getElementById('editor-field-label');
+      const hintEl = document.getElementById('editor-field-hint');
+      const editorEl = document.getElementById('source-editor');
+
+      const meta = {
+        html: {
+          label: `1. Contenido principal (index.html o cuerpo.html)`,
+          hint: `Si pegas un documento completo, el ensamblador extraerá su <body> y evitará etiquetas duplicadas.`
+        },
+        css: {
+          label: `2. Hoja de estilos (estilos.css)`,
+          hint: `Se insertará dentro de <style> en la sección <head> del archivo final.`
+        },
+        js: {
+          label: `3. Lógica interactiva (app.js)`,
+          hint: `Se insertará dentro de \x3cscript> justo antes de cerrar \x3c/body>.`
+        },
+        extra: {
+          label: `4. Fragmento adicional opcional (pie.html)`,
+          hint: `Útil para probar cómo se fusionan dos archivos HTML dentro del mismo <body>.`
+        }
+      };
+
+      if (labelEl && meta[tab]) labelEl.textContent = meta[tab].label;
+      if (hintEl && meta[tab]) hintEl.textContent = meta[tab].hint;
+      if (editorEl) editorEl.value = bundlerState[tab] || '';
+    }
+
+    function switchOutputTab(tab) {
+      bundlerState.activeOutputTab = tab;
+      const codeBtn = document.getElementById('out-tab-code');
+      const prevBtn = document.getElementById('out-tab-preview');
+      const codeOut = document.getElementById('bundled-code-output');
+      const previewFrame = document.getElementById('live-preview-frame');
+
+      const isPreview = tab === 'preview';
+      if (codeBtn) {
+        codeBtn.classList.toggle('is-active', !isPreview);
+        codeBtn.setAttribute('aria-selected', !isPreview ? 'true' : 'false');
+      }
+      if (prevBtn) {
+        prevBtn.classList.toggle('is-active', isPreview);
+        prevBtn.setAttribute('aria-selected', isPreview ? 'true' : 'false');
+      }
+      if (codeOut) codeOut.hidden = isPreview;
+      if (previewFrame) {
+        previewFrame.hidden = !isPreview;
+        if (isPreview) {
+          previewFrame.srcdoc = buildUnifiedHtml();
+        }
+      }
+    }
+
+    function handleEditorInput(val) {
+      bundlerState[bundlerState.activeInputTab] = val;
+      updateBundledOutput();
+    }
+
+    function loadPreset(presetKey) {
+      const preset = PRESETS[presetKey] || PRESETS.tarjeta;
+      bundlerState.preset = presetKey;
+      bundlerState.html = preset.html;
+      bundlerState.css = preset.css;
+      bundlerState.js = preset.js;
+      bundlerState.extra = preset.extra;
+
+      const titleInput = document.getElementById('doc-title-input');
+      if (titleInput) titleInput.value = preset.title;
+
+      switchInputTab(bundlerState.activeInputTab);
+      updateBundledOutput();
+      setBundlerMessage(`Ejemplo «${presetKey}» cargado.`, true);
+    }
+
+    function resetCurrentPreset() {
+      loadPreset(bundlerState.preset);
+    }
+
+    function triggerLocalFilePicker() {
+      const input = document.getElementById('local-files-input');
+      if (input) input.click();
+    }
+
+    function handleLocalFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const files = Array.from(fileList);
+      let loadedCount = 0;
+
+      files.forEach(function (file) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const text = typeof ev.target.result === 'string' ? ev.target.result : '';
+          const lower = file.name.toLowerCase();
+          if (lower.endsWith('.css')) {
+            bundlerState.css = text;
+          } else if (lower.endsWith('.js')) {
+            bundlerState.js = text;
+          } else if (lower.includes('footer') || lower.includes('pie')) {
+            bundlerState.extra = text;
+          } else {
+            bundlerState.html = text;
+          }
+          loadedCount += 1;
+          if (loadedCount === files.length) {
+            switchInputTab(bundlerState.activeInputTab);
+            updateBundledOutput();
+            setBundlerMessage(`Se cargaron ${loadedCount} archivo(s) desde tu equipo.`, true);
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      });
+    }
+
+    function setBundlerMessage(msg, ok) {
+      const el = document.getElementById('bundler-action-msg');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'feedback-inline ' + (ok ? 'feedback-inline--ok' : 'feedback-inline--err');
+    }
+
+    function downloadBundledHtml() {
+      const content = buildUnifiedHtml();
+      const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const tempLink = document.createElement('a');
+      tempLink.href = url;
+      tempLink.download = 'index.html';
+      document.body.appendChild(tempLink);
+      tempLink.click();
+      document.body.removeChild(tempLink);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      setBundlerMessage(`Descarga iniciada como index.html.`, true);
+    }
+
+    function copyBundledHtml() {
+      const content = buildUnifiedHtml();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(content).then(function () {
+          setBundlerMessage(`Código completo copiado al portapapeles.`, true);
+        }).catch(function () {
+          fallbackCopyText(content, function (ok) {
+            setBundlerMessage(ok ? `Código copiado al portapapeles.` : `Selecciona el código manualmente y pulsa Ctrl+C.`, ok);
+          });
+        });
+      } else {
+        fallbackCopyText(content, function (ok) {
+          setBundlerMessage(ok ? `Código copiado al portapapeles.` : `Selecciona el código manualmente y pulsa Ctrl+C.`, ok);
+        });
+      }
+    }
+
+    function fallbackCopyText(text, callback) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      document.body.appendChild(temp);
+      temp.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(temp);
+      callback(ok);
+    }
+
+    function selectAnatomyZone(zoneKey) {
+      const zone = ANATOMY_ZONES[zoneKey] || ANATOMY_ZONES.head;
+      ['head', 'body', 'script'].forEach(function (k) {
+        const btn = document.getElementById('anatomy-btn-' + k);
+        if (!btn) return;
+        const active = k === zoneKey;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      const container = document.getElementById('anatomy-detail');
+      if (!container) return;
+      container.innerHTML =
+        '<span class="status-tag">' + escapeTitleText(zone.tag) + '</span>' +
+        '<h4>' + escapeTitleText(zone.title) + '</h4>' +
+        '<p>' + escapeTitleText(zone.desc) + '</p>' +
+        '<pre><code>' + escapeTitleText(zone.code) + '</code></pre>' +
+        '<div class="inset inset--error"><span class="inset__title">Error frecuente</span><p>' + escapeTitleText(zone.warning) + '</p></div>';
+    }
+
+    function selectCliMode(modeKey) {
+      const mode = CLI_MODES[modeKey] || CLI_MODES.bash;
+      ['bash', 'ps', 'node', 'vite'].forEach(function (k) {
+        const btn = document.getElementById('cli-btn-' + k);
+        if (!btn) return;
+        const active = k === modeKey;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      const descEl = document.getElementById('cli-description');
+      const codeEl = document.getElementById('cli-code-block');
+      const msgEl = document.getElementById('cli-copy-msg');
+      if (descEl) descEl.textContent = mode.desc;
+      if (codeEl) codeEl.textContent = mode.code;
+      if (msgEl) msgEl.textContent = '';
+    }
+
+    function copyCliCommand() {
+      const codeEl = document.getElementById('cli-code-block');
+      const msgEl = document.getElementById('cli-copy-msg');
+      if (!codeEl) return;
+      const text = codeEl.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (msgEl) {
+            msgEl.textContent = `Comando copiado.`;
+            msgEl.className = 'feedback-inline feedback-inline--ok';
+          }
+        }).catch(function () {
+          fallbackCopyText(text, function (ok) {
+            if (msgEl) {
+              msgEl.textContent = ok ? `Comando copiado.` : `Copia el comando manualmente.`;
+              msgEl.className = 'feedback-inline ' + (ok ? 'feedback-inline--ok' : 'feedback-inline--err');
+            }
+          });
+        });
+      } else {
+        fallbackCopyText(text, function (ok) {
+          if (msgEl) {
+            msgEl.textContent = ok ? `Comando copiado.` : `Copia el comando manualmente.`;
+            msgEl.className = 'feedback-inline ' + (ok ? 'feedback-inline--ok' : 'feedback-inline--err');
+          }
+        });
+      }
+    }
+
+    function updateChecklistProgress() {
+      const boxes = document.querySelectorAll('#preflight-checklist .checklist__input');
+      const total = boxes.length;
+      let checked = 0;
+      boxes.forEach(function (box) {
+        if (box.checked) checked += 1;
+      });
+      const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+      const counterEl = document.getElementById('checklist-counter');
+      const fillEl = document.getElementById('checklist-progress-fill');
+      if (counterEl) {
+        counterEl.textContent = checked + ' de ' + total + ' comprobaciones completadas (' + pct + '%)';
+      }
+      if (fillEl) {
+        fillEl.style.width = pct + '%';
+      }
+    }
+
+    function selectSymptom(key) {
+      const sym = SYMPTOMS[key] || SYMPTOMS.css;
+      ['css', 'js', 'utf8', '404'].forEach(function (k) {
+        const btn = document.getElementById('diag-btn-' + k);
+        if (!btn) return;
+        const active = k === key;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      const box = document.getElementById('symptom-result');
+      if (!box) return;
+      box.innerHTML =
+        '<h4>' + escapeTitleText(sym.title) + '</h4>' +
+        '<p><strong>Por qué ocurre:</strong> ' + escapeTitleText(sym.cause) + '</p>' +
+        '<div class="inset inset--positive"><span class="inset__title">Cómo resolverlo</span><p>' + escapeTitleText(sym.fix) + '</p></div>';
+    }
+
+    function selectPublisher(key) {
+      const pub = PUBLISHERS[key] || PUBLISHERS.netlify;
+      ['netlify', 'github', 'cloudflare', 'vercel'].forEach(function (k) {
+        const btn = document.getElementById('pub-btn-' + k);
+        if (!btn) return;
+        const active = k === key;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
+      const box = document.getElementById('publisher-detail');
+      if (!box) return;
+      const listHtml = pub.steps.map(function (st) {
+        return '<li>' + escapeTitleText(st) + '</li>';
+      }).join('');
+
+      box.innerHTML =
+        '<span class="status-tag">' + escapeTitleText(pub.badge) + '</span>' +
+        '<h3>' + escapeTitleText(pub.title) + '</h3>' +
+        '<p><strong>Qué necesitas antes de empezar:</strong> ' + escapeTitleText(pub.requirements) + '</p>' +
+        '<ol>' + listHtml + '</ol>' +
+        '<div class="inset inset--plain"><span class="inset__title">Consejo clave</span><p>' + escapeTitleText(pub.tip) + '</p></div>';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      selectAnatomyZone('head');
+      loadPreset('tarjeta');
+      selectCliMode('bash');
+      updateChecklistProgress();
+      selectSymptom('css');
+      selectPublisher('netlify');
+    });
+  </script>
+</body>
+</html>
